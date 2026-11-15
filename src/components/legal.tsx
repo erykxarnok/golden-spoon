@@ -5,7 +5,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
   return (
     <PageShell>
       <article className="prose-legal mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
-        <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{title}</h1>
+        <h1 className="text-4xl font-medium tracking-tight text-fg sm:text-5xl">{title}</h1>
         <p className="mt-2 text-sm text-subtle">Last updated: {updated}</p>
         <div className="mt-6">
           <Notice tone="warn" title="Template pending legal review">

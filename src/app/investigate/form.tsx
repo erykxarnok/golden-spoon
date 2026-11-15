@@ -12,8 +12,8 @@ const EMPTY: Fields = { websiteUrl: "", businessName: "", industry: "", country:
 
 const inputCls = (err?: string) =>
   cx(
-    "block w-full rounded-[10px] border bg-surface px-3.5 py-3 text-[15px] text-fg placeholder:text-subtle transition-colors focus:outline-none focus:ring-2 focus:ring-lime/40",
-    err ? "border-danger/70" : "border-line-strong focus:border-lime/60",
+    "block w-full rounded-[14px] border bg-bg px-4 py-3.5 text-[15px] text-fg placeholder:text-subtle transition-[border-color,box-shadow] focus:outline-none focus:ring-4",
+    err ? "border-danger/70 focus:ring-danger/10" : "border-line focus:border-ink focus:bg-surface focus:ring-ink/[0.06]",
   );
 
 function Field({ id, label, hint, error, children, optional }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode; optional?: boolean }) {
@@ -37,9 +37,9 @@ function Field({ id, label, hint, error, children, optional }: { id: string; lab
   );
 }
 
-export function InvestigationForm() {
+export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) {
   const router = useRouter();
-  const [f, setF] = useState<Fields>(EMPTY);
+  const [f, setF] = useState<Fields>({ ...EMPTY, websiteUrl: initialUrl });
   const [competitors, setCompetitors] = useState<string[]>([]);
   const [compDraft, setCompDraft] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -152,7 +152,8 @@ export function InvestigationForm() {
           <input id="businessName" autoComplete="organization" placeholder="Acme Inc." value={f.businessName} onChange={(e) => set("businessName", e.target.value)} onBlur={() => validateOne("businessName")} aria-invalid={Boolean(errors.businessName)} className={inputCls(errors.businessName)} required />
         </Field>
         <Field id="industry" label="Industry" error={errors.industry}>
-          <select id="industry" value={f.industry} onChange={(e) => set("industry", e.target.value)} onBlur={() => validateOne("industry")} aria-invalid={Boolean(errors.industry)} className={cx(inputCls(errors.industry), "appearance-none", !f.industry && "text-subtle")} required>
+          <div className="relative">
+          <select id="industry" value={f.industry} onChange={(e) => set("industry", e.target.value)} onBlur={() => validateOne("industry")} aria-invalid={Boolean(errors.industry)} className={cx(inputCls(errors.industry), "appearance-none pr-11", !f.industry && "text-subtle")} required>
             <option value="" disabled>
               Select…
             </option>
@@ -162,6 +163,10 @@ export function InvestigationForm() {
               </option>
             ))}
           </select>
+          <svg viewBox="0 0 16 16" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden>
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          </div>
         </Field>
       </div>
 
@@ -207,11 +212,11 @@ export function InvestigationForm() {
         <input id="company_fax" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
       </div>
 
-      <div className="border-t border-line pt-6">
+      <div className="border-t border-line pt-7">
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submitting}>
           {submitting ? (
             <>
-              <span className="size-4 animate-spin rounded-full border-2 border-lime-ink/30 border-t-lime-ink" aria-hidden />
+              <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden />
               Starting investigation…
             </>
           ) : (
