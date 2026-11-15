@@ -1,1 +1,139 @@
-# golden-spoon
+# StealMySpot
+
+**Your competitors own the answers. Take your spot.**
+
+StealMySpot is an AI search visibility and competitive intelligence product. A business enters its website. StealMySpot asks the AI platforms (OpenAI, Gemini and Perplexity, through their official APIs) the questions its buyers ask, and records who gets recommended and which sources are cited. It then sells a one-time, evidence-backed report with ranked opportunities and execution plans. Payment is in crypto. Customers need no account.
+
+## Customer journey
+
+Homepage → `/investigate` (form) → `/i/<token>` (live progress → free preview → package selection) → crypto invoice → `/order/<id>` (return page) → verified webhook unlocks → `/i/<token>/report` (full report) → PDF (`/api/i/<token>/report.pdf`).
+
+## Architecture
+
+| Layer | Where |
+|---|---|
+| Frontend (Next.js 15 App Router, Tailwind 4) | `src/app`, `src/components` |
+| Research connectors (OpenAI web search, Gemini Search grounding, Perplexity Sonar, simulated) | `src/lib/research/connectors.ts` |
+| Website fetching (SSRF-safe, redirects re-validated) | `src/lib/research/fetch-site.ts` |
+| Question generation | `src/lib/research/questions.ts` |
+| Analysis engine (mentions, sources, scoring, report, actions, plans) | `src/lib/analysis/*` |
+| Pipeline and background jobs (Postgres queue, `FOR UPDATE SKIP LOCKED`, retries) | `src/lib/pipeline.ts`, `src/lib/jobs.ts`, `src/lib/worker.ts` |
+| Payments (provider adapter: NOWPayments and test; idempotent webhook processing) | `src/lib/payments/*` |
+| PDF generation (pdfkit) | `src/lib/pdf.ts` |
+| Admin (separate auth, 404 when unauthenticated) | `src/app/admin`, `src/middleware.ts`, `src/lib/admin-auth.ts` |
+| Database schema | `migrations/001_init.sql` |
+
+### Evidence model
+
+Every statement in a report is tagged with one of four labels:
+
+- **Observed**: stored answers, quotes and citations.
+- **Calculated**: rates, share of voice and scores.
+- **AI interpretation**: must cite answer IDs; any insight that cites an unknown ID is dropped.
+- **Recommendation**: rule-based actions tied to opportunities.
+
+Competitors are either the ones the user listed or names found in collected answers; nothing else is ever added. Each platform's results are stored and reported separately, with model and timestamp. The opportunity score is a published, configurable formula (`src/lib/analysis/scoring.ts`) and is shown on `/methodology`. It is labelled a priority index, never a probability.
+
+### Free vs paid
+
+- The **preview** asks 4 questions on every configured platform. The client receives only the `toPreview()` subset: locked items are counted, never sent.
+- A **paid run** asks 15, 35 or 60 questions, depending on the package. It also fetches competitor pages and adds the AI interpretation.
+- **Agency and Growth** packs add a "Prepared by" line on the PDF and re-check runs.
+
+### Security
+
+- **Access links:** random 256-bit tokens. Only their SHA-256 hash is stored. They expire after 180 days and an admin can revoke or reissue them.
+- **Rate limits** live in Postgres, so they hold across all instances.
+- **Spam and CSRF protection:** a honeypot field, zod validation shared by client and server, and same-origin checks on every POST.
+- **SSRF protection:** private, loopback and link-local addresses are blocked when the connection is made, so DNS rebinding can't get around it.
+- **Webhook verification:** NOWPayments IPN must carry a valid HMAC-SHA512 over the key-sorted body. The payment is then **re-read from the NOWPayments API**, and amount and currency are checked against the order.
+- **Payment processing:** idempotent on `(payment_id, status)`. Out-of-order status regressions are ignored, and a second paid order on the same investigation is flagged for refund.
+- **Admin access:** an HMAC-signed, httpOnly, SameSite=Strict cookie, plus an optional IP allowlist. Unauthenticated requests get a 404.
+- **Headers:** security headers on every response, and `noindex` on private pages.
+- **Secrets** are only read server-side (`src/lib/env.ts`). No `NEXT_PUBLIC_` secrets exist.
+
+## Local setup
+
+Requirements: Node 22+ and PostgreSQL 14+.
+
+```bash
+npm install
+cp .env.example .env          # fill in DATABASE_URL, TOKEN_SECRET, ADMIN_PASSWORD
+npm run migrate
+npm run dev                   # http://localhost:3000 (worker runs in-process if RUN_WORKER_IN_PROCESS=true)
+```
+
+Without API keys, set these to try the whole journey locally:
+
+```
+SIMULATED_RESEARCH=true
+PAYMENT_PROVIDER=test
+UNSAFE_ALLOW_PRIVATE_FETCH=true   # only if you point it at a localhost site
+```
+
+Every simulated artefact is stamped "SIMULATED DATA", and every test payment is stamped "TEST MODE", in the UI, the PDF and the admin.
+
+### Tests
+
+```bash
+npm test                                                        # unit tests
+TEST_DATABASE_URL=postgres://.../stealmyspot_test npm test      # + payment/token integration tests
+npm run typecheck && npm run build
+```
+
+## Deployment
+
+The app needs one long-running worker for investigations. Pick one of these setups:
+
+**A. Single Node service (Render, Railway, Fly.io or a VM): simplest**
+
+1. Create a managed PostgreSQL database.
+2. Deploy with the included `Dockerfile`, which runs migrations and then `next start`. Without Docker, use build `npm ci && npm run build` and start `npm run migrate && npm start`.
+3. Set these environment variables:
+   - `DATABASE_URL`
+   - `APP_URL=https://stealmyspot.com`
+   - `TOKEN_SECRET` (`openssl rand -base64 48`)
+   - `ADMIN_PASSWORD`
+   - `TRUST_PROXY=true`
+   - `RUN_WORKER_IN_PROCESS=true`
+   - At least one of `OPENAI_API_KEY`, `GEMINI_API_KEY` or `PERPLEXITY_API_KEY`
+   - `PAYMENT_PROVIDER=nowpayments`, `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET`
+   - `PAY_CURRENCY` (`usdc`, or e.g. `usdcsol` / `usdcmatic` for cheaper networks)
+4. Leave `SIMULATED_RESEARCH`, `ALLOW_TEST_PAYMENTS`, `UNSAFE_ALLOW_PRIVATE_FETCH` and `NOWPAYMENTS_SANDBOX` **unset**.
+
+**B. Vercel (web) + separate worker**
+
+Serverless functions can't run the background worker. Deploy the web app to Vercel with `RUN_WORKER_IN_PROCESS=false`. Then run `npm run worker` on any always-on host (Render background worker, Railway or a VM) with the same environment variables. Several workers can run safely at once.
+
+**NOWPayments setup**
+
+1. Create an account and generate an API key.
+2. Under Store Settings → IPN, generate the IPN secret key.
+3. Choose your payout wallet. The IPN callback URL is sent automatically with each invoice (`<APP_URL>/api/payments/nowpayments/webhook`). It must be publicly reachable over HTTPS.
+4. Test end to end with `NOWPAYMENTS_SANDBOX=true` and sandbox keys before going live.
+5. Check the current field names in the [NOWPayments API docs](https://documenter.getpostman.com/view/7907941/2s93JusNJt). The integration was written from the documented invoice, IPN and payment-status APIs but has not been run against the live service.
+
+**After deploying:** open `/admin/login`. The overview lists any configuration warnings (test payments on, simulated research, missing keys) and the live API status.
+
+## API reference
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/investigations` | Create an investigation. Body `{websiteUrl, businessName, industry, country, description, competitors[]}`. Returns `{token}` with status 201, 400 with `fields` on validation errors, or 429 when rate limited. |
+| GET | `/api/i/:token` | Status, progress, preview (preview subset only), orders and unlock state. |
+| POST | `/api/i/:token/checkout` | `{package: spot\|agency\|growth, preparedBy?}`. Returns `{orderId, invoiceUrl, testMode}`. Reuses an open invoice. |
+| POST | `/api/i/:token/recheck` | Starts a re-check run (Agency and Growth packs). |
+| GET | `/api/i/:token/report.pdf` | PDF of the full report (403 until paid). |
+| GET | `/api/order/:orderId` | Minimal public order status for the payment return page. |
+| POST | `/api/payments/nowpayments/webhook` | NOWPayments IPN (signature verified, then re-confirmed through the API). |
+| POST | `/api/payments/test/simulate` | Test mode only: `{orderId, outcome}` sends a signed event through the real handler. |
+| GET | `/api/health` | Database health check. |
+| POST | `/api/admin/login`, `/api/admin/logout`, `/api/admin/actions` | Admin session and actions: regenerate, rerun, reissue/revoke link, refund status. |
+
+## Known limitations
+
+- **Research APIs:** the request and response formats follow the providers' current public docs. They were not exercised against live keys in this build environment, which had no outbound internet access, and model names are set by environment variables. Run one real investigation per platform after adding keys, and check `/admin` → API status.
+- **Competitor discovery:** the deterministic extractor uses list items and bold names in answers. It can miss competitors named only in plain prose; the user-supplied competitor list covers that.
+- **Refunds:** crypto refunds are sent manually from the NOWPayments dashboard or your wallet. Admin records the refund status, which revokes access.
+- **Customer email:** there is none, by design (no login). Customers must keep their link. Admin can reissue a link after the customer proves the payment with their order ID.
+- **Legal pages:** these are templates with `[PLACEHOLDERS]` and need review by a lawyer for your jurisdiction.

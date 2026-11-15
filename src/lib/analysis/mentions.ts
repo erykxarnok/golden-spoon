@@ -1,0 +1,99 @@
+// Deterministic mention extraction. Everything here is "observed evidence": literal text from AI answers.
+
+export interface Mention {
+  name: string;
+  position: number; // 1 = first entity named in the answer
+  snippet: string;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function nameRegex(name: string): RegExp {
+  // Word boundaries that also work for names ending in punctuation (e.g. "Acme.io", "C3 AI").
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(name.trim())}(?![\\p{L}\\p{N}])`, "giu");
+}
+
+export function sentences(text: string): string[] {
+  return text
+    .replace(/\*\*/g, "")
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 3);
+}
+
+/** Aliases for the customer's brand: business name, hostname, and the domain stem when distinctive. */
+export function brandAliases(businessName: string, websiteUrl: string): string[] {
+  const aliases = new Set<string>([businessName.trim()]);
+  try {
+    const host = new URL(websiteUrl).hostname.replace(/^www\./, "");
+    aliases.add(host);
+    const stem = host.split(".")[0];
+    if (stem.length >= 5) aliases.add(stem);
+  } catch {
+    /* ignore */
+  }
+  return [...aliases].filter(Boolean);
+}
+
+/** Returns the first index of any alias in the text, or -1. */
+export function firstIndex(text: string, aliases: string[]): number {
+  let best = -1;
+  for (const a of aliases) {
+    const m = nameRegex(a).exec(text);
+    if (m && (best < 0 || m.index < best)) best = m.index;
+  }
+  return best;
+}
+
+export function snippetFor(text: string, aliases: string[]): string {
+  const s = sentences(text).find((sen) => aliases.some((a) => nameRegex(a).test(sen)));
+  return (s ?? "").slice(0, 400);
+}
+
+const GENERIC = /^(the|a|an|best|top|pros|cons|pricing|price|features|overview|summary|conclusion|key|why|how|what|which|when|note|tip|bottom line|final|option|options|cost|ease of use|support|integrations?|verdict|recommendation|recommendations|step|example|considerations?)\b/i;
+
+/**
+ * Candidate business names from list items and bold text in an AI answer.
+ * Heuristic: AI answers usually name recommendations as list items or in bold.
+ */
+export function extractCandidateNames(text: string): string[] {
+  const found: string[] = [];
+  const push = (raw: string) => {
+    const n = raw.replace(/[*_`#]/g, "").replace(/\s+/g, " ").trim().replace(/[.,;:]+$/, "");
+    if (n.length < 2 || n.length > 50) return;
+    if (n.split(" ").length > 5) return;
+    if (!/^[\p{Lu}\p{N}]/u.test(n)) return;
+    if (GENERIC.test(n)) return;
+    if (/https?:|www\./i.test(n)) return;
+    found.push(n);
+  };
+  for (const line of text.split("\n")) {
+    const m = line.match(/^\s*(?:\d+[.)]|[-*•])\s+(?:\*\*)?([^*:\n—–(]{2,60}?)(?:\*\*)?\s*(?:[:—–(]|\s-\s|$)/);
+    if (m) push(m[1]);
+  }
+  for (const m of text.matchAll(/\*\*([^*\n]{2,50})\*\*/g)) push(m[1]);
+  return [...new Set(found)];
+}
+
+/** Mentions of each known name, ordered by first appearance (position). */
+export function mentionsIn(text: string, names: { name: string; aliases: string[] }[]): Mention[] {
+  const hits = names
+    .map((n) => ({ name: n.name, idx: firstIndex(text, n.aliases), aliases: n.aliases }))
+    .filter((h) => h.idx >= 0)
+    .sort((a, b) => a.idx - b.idx);
+  return hits.map((h, i) => ({ name: h.name, position: i + 1, snippet: snippetFor(text, h.aliases) }));
+}
+
+const NEGATIVE_CUE = /\b(however|but|although|expensive|pricey|costly|limited|lacks?|lacking|complex|complicated|steep learning curve|slow|downsides?|drawbacks?|cons\b|not ideal|poor|outdated|clunky|difficult|hidden fees|confusing|restrictive)\b/i;
+
+/** Sentences that mention a name together with a negative cue. Observed, quoted evidence of weaknesses. */
+export function weaknessSentences(text: string, aliases: string[]): string[] {
+  return sentences(text)
+    .filter((s) => aliases.some((a) => nameRegex(a).test(s)) && NEGATIVE_CUE.test(s))
+    .map((s) => s.slice(0, 400));
+}
+
+/** Loosely normalized key for matching names across answers ("HubSpot CRM" ~ "hubspot crm"). */
+export function nameKey(name: string): string {
+  return name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
