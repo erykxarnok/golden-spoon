@@ -1,10 +1,14 @@
 import { z } from "zod";
+import { after } from "next/server";
+import { processInBackground } from "@/lib/runner";
 import { errorJson, json, route, sameOrigin } from "@/lib/api";
 import { q1 } from "@/lib/db";
 import { handlePaymentNotification } from "@/lib/payments/orders";
 import { hmacHex, testPaymentsAllowed, testProvider, testSecret, type PaymentEvent } from "@/lib/payments/provider";
 
 const schema = z.object({ orderId: z.uuid(), outcome: z.enum(["paid", "failed", "expired", "partially_paid", "confirming"]) });
+
+export const maxDuration = 300;
 
 // TEST MODE ONLY. Produces a signed test event and sends it through the real webhook handler.
 export const POST = route("payments.test.simulate", async (req: Request) => {
@@ -27,5 +31,6 @@ export const POST = route("payments.test.simulate", async (req: Request) => {
   const raw = JSON.stringify(event);
   const headers = new Headers({ "x-test-signature": hmacHex("sha256", testSecret(), raw) });
   const result = await handlePaymentNotification(testProvider(), raw, headers);
+  if (result === "processed") after(processInBackground);
   return json({ result, testMode: true });
 });

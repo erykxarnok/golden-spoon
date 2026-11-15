@@ -7,7 +7,7 @@ export function pool(): Pool {
   if (!globalForPool.__smsPool) {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL is not set.");
-    globalForPool.__smsPool = new Pool({ connectionString, max: Number(process.env.DB_POOL_MAX ?? 10) });
+    globalForPool.__smsPool = new Pool({ connectionString, max: Number(process.env.DB_POOL_MAX ?? (process.env.VERCEL ? 3 : 10)), idleTimeoutMillis: 10_000 });
   }
   return globalForPool.__smsPool;
 }

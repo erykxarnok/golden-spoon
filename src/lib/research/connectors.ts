@@ -30,11 +30,12 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 90_000;
+// 2 attempts × 75s + backoff, started before the 110s chunk deadline, stays under the 300s function limit.
+const TIMEOUT_MS = 75_000;
 
 async function postJson(url: string, headers: Record<string, string>, body: unknown): Promise<unknown> {
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
@@ -191,6 +192,9 @@ export const simulatedConnector = (): Connector => ({
   label: "Simulated platform (synthetic data)",
   model: "simulated-v1",
   async ask(prompt) {
+    // Optional artificial latency for testing time-boxed (serverless) job chunks.
+    const delay = Number(process.env.SIMULATED_LATENCY_MS ?? 0);
+    if (delay > 0) await new Promise((r) => setTimeout(r, delay));
     const seed = [...prompt].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
     const names = ["Northwind Labs", "Contoso Cloud", "Fabrikam Suite", "Tailspin Digital", "Litware Pro"];
     const pick = names.filter((_, i) => (seed >> i) & 1).slice(0, 3);

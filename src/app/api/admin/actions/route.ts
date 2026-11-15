@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { processInBackground } from "@/lib/runner";
 import { z } from "zod";
 import { errorJson, isAdmin, route, sameOrigin } from "@/lib/api";
 import { q, tx } from "@/lib/db";
@@ -14,6 +15,8 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("refund_status"), orderId: z.uuid(), refundStatus: z.enum(["none", "requested", "processing", "refunded", "denied"]), note: z.string().max(500).optional() }),
 ]);
 
+export const maxDuration = 300;
+
 // Admin-only mutations. Form posts; responds with a redirect back to the referring admin page.
 export const POST = route("api.admin.actions", async (req: Request) => {
   if (!(await isAdmin())) return errorJson("Not found", 404);
@@ -22,6 +25,7 @@ export const POST = route("api.admin.actions", async (req: Request) => {
   const parsed = schema.safeParse(form);
   if (!parsed.success) return errorJson("Invalid action.", 400);
   const a = parsed.data;
+  after(processInBackground);
   const back = (params: Record<string, string> = {}) => {
     const target = new URL(String(form.back ?? "/admin").startsWith("/admin") ? String(form.back ?? "/admin") : "/admin", req.url);
     for (const [k, v] of Object.entries(params)) target.searchParams.set(k, v);

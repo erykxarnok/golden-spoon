@@ -16,9 +16,14 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
   return (row?.count ?? 0) <= limit;
 }
 
-/** Client IP for rate limiting. Only trusts X-Forwarded-For behind a known proxy (TRUST_PROXY=true). */
+/** True behind a proxy that sets X-Forwarded-For itself (TRUST_PROXY=true, or Vercel, which overwrites it). */
+export function trustProxy(): boolean {
+  return process.env.TRUST_PROXY === "true" || process.env.VERCEL === "1";
+}
+
+/** Client IP for rate limiting. Only trusts X-Forwarded-For behind a known proxy. */
 export function clientIp(headers: Headers): string {
-  if (process.env.TRUST_PROXY === "true") {
+  if (trustProxy()) {
     const fwd = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
     if (fwd) return fwd;
     const real = headers.get("x-real-ip");

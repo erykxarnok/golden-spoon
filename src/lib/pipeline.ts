@@ -1,5 +1,5 @@
 import { q, q1 } from "./db";
-import { completeJob, failJob, type Job } from "./jobs";
+import { completeJob, failJob, saveJobState, yieldJob, type Job } from "./jobs";
 import { logError } from "./log";
 import { PACKAGES, PREVIEW_LIMITS, type PackageId } from "./packages";
 import { analysisConnector, researchConnectors, type Citation, type Connector } from "./research/connectors";
@@ -31,6 +31,14 @@ async function setProgress(id: string, status: string | null, step: string, done
   // Heartbeat: keeps long runs from being reclaimed as "stuck" by another worker.
   await q(`UPDATE jobs SET locked_at = now() WHERE investigation_id = $1 AND status = 'running'`, [id]);
 }
+
+/** Thrown when a time-boxed (serverless) run must stop; the job resumes from stored progress. */
+export class YieldSignal extends Error {
+  constructor() {
+    super("Time budget reached; job will resume.");
+  }
+}
+const pastDeadline = (deadline?: number) => deadline !== undefined && Date.now() > deadline;
 
 /** Runs async tasks with a concurrency limit. */
 async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
@@ -77,13 +85,18 @@ async function crawlCustomer(inv: InvestigationRow, runId: string): Promise<{ pa
 }
 
 /** Asks every question on every platform. Rows already stored for this run are reused (retry-safe). */
-async function research(inv: InvestigationRow, runId: string, questions: Question[], connectors: Connector[]) {
+async function research(inv: InvestigationRow, runId: string, questions: Question[], connectors: Connector[], deadline?: number) {
   const tasks = questions.flatMap((qq) => connectors.map((c) => ({ qq, c })));
   const existing = await q<{ question_key: string; platform: string }>(`SELECT question_key, platform FROM ai_queries WHERE run_id = $1 AND status = 'ok'`, [runId]);
   const have = new Set(existing.map((e) => `${e.question_key}|${e.platform}`));
   let done = have.size;
   await setProgress(inv.id, null, "Asking AI platforms", done, tasks.length);
+  let stopped = false;
   await pool(tasks.filter((t) => !have.has(`${t.qq.key}|${t.c.platform}`)), 4, async ({ qq, c }) => {
+    if (pastDeadline(deadline)) {
+      stopped = true; // leave remaining questions for the next chunk
+      return;
+    }
     const prompt = qq.text.includes(inv.country) || inv.country === "Global" ? qq.text : `${qq.text} (I am based in ${inv.country}.)`;
     const started = Date.now();
     try {
@@ -106,6 +119,7 @@ async function research(inv: InvestigationRow, runId: string, questions: Questio
     done++;
     await setProgress(inv.id, null, "Asking AI platforms", done, tasks.length);
   });
+  if (stopped) throw new YieldSignal();
 }
 
 async function loadRows(runId: string): Promise<QueryRow[]> {
@@ -125,7 +139,7 @@ async function storeMentions(rows: QueryRow[], aliases: string[], competitors: C
 }
 
 /** Competitor pages to investigate: pages the AI cited from a competitor's own domain, plus known homepages. */
-async function crawlCompetitors(inv: InvestigationRow, runId: string, rows: QueryRow[], competitors: CompetitorDef[], max: number) {
+async function crawlCompetitors(inv: InvestigationRow, runId: string, rows: QueryRow[], competitors: CompetitorDef[], max: number, deadline?: number) {
   const targets: { competitor: string; url: string }[] = [];
   for (const c of competitors) {
     const keys = c.aliases.map((a) => a.toLowerCase().replace(/[^a-z0-9]/g, "")).filter((k) => k.length >= 4);
@@ -139,31 +153,44 @@ async function crawlCompetitors(inv: InvestigationRow, runId: string, rows: Quer
     });
     for (const url of [...new Set([...(c.website ? [c.website] : []), ...cited])].slice(0, 2)) targets.push({ competitor: c.name, url });
   }
-  const out: { competitor: string; page: PageData }[] = [];
+  const tried = new Set((await q<{ url: string }>(`SELECT url FROM pages WHERE run_id = $1 AND owner = 'competitor'`, [runId])).map((r) => r.url));
   for (const t of targets.slice(0, max)) {
+    if (tried.has(t.url)) continue;
+    if (pastDeadline(deadline)) throw new YieldSignal();
     try {
       const page = await fetchPage(t.url);
-      out.push({ competitor: t.competitor, page });
       await q(`INSERT INTO pages (investigation_id, run_id, owner, competitor, url, status, data) VALUES ($1,$2,'competitor',$3,$4,'ok',$5) ON CONFLICT (run_id, url) DO NOTHING`, [inv.id, runId, t.competitor, page.finalUrl, page]);
     } catch (e) {
       await q(`INSERT INTO pages (investigation_id, run_id, owner, competitor, url, status, error) VALUES ($1,$2,'competitor',$3,$4,'error',$5) ON CONFLICT (run_id, url) DO NOTHING`, [inv.id, runId, t.competitor, t.url, e instanceof Error ? e.message : String(e)]);
     }
   }
-  return out;
+  return (await loadPages(runId, "competitor")).map((p) => ({ competitor: p.competitor ?? "", page: p.data }));
 }
 
 async function loadPages(runId: string, owner: "customer" | "competitor") {
   return q<{ competitor: string | null; data: PageData }>(`SELECT competitor, data FROM pages WHERE run_id = $1 AND owner = $2 AND status = 'ok' ORDER BY id`, [runId, owner]);
 }
 
-export async function runJob(job: Job): Promise<void> {
+/**
+ * Runs (or resumes) a job. With a deadline (serverless), work stops starting new steps after it and
+ * the job is re-queued with its progress kept; returns "yielded" in that case.
+ */
+export async function runJob(job: Job, deadline?: number): Promise<"done" | "yielded" | "failed"> {
   const inv = await q1<InvestigationRow>(`SELECT * FROM investigations WHERE id = $1`, [job.investigation_id]);
-  if (!inv) return completeJob(job.id);
+  if (!inv) {
+    await completeJob(job.id);
+    return "done";
+  }
   try {
     if (job.kind === "regenerate") await regenerate(inv);
-    else await investigate(inv, job);
+    else await investigate(inv, job, deadline);
     await completeJob(job.id);
+    return "done";
   } catch (e) {
+    if (e instanceof YieldSignal) {
+      await yieldJob(job.id);
+      return "yielded";
+    }
     const msg = e instanceof Error ? e.message : String(e);
     await logError("pipeline", e, { jobId: job.id, investigationId: inv.id, kind: job.kind, attempt: job.attempts });
     const final = await failJob(job, msg);
@@ -172,10 +199,17 @@ export async function runJob(job: Job): Promise<void> {
     } else {
       await setProgress(inv.id, null, `Retrying after an error (attempt ${job.attempts} of ${job.max_attempts})`);
     }
+    return "failed";
   }
 }
 
-async function investigate(inv: InvestigationRow, job: Job) {
+interface RunPlan {
+  profile: BusinessProfile;
+  questions: Question[];
+  siteError?: string;
+}
+
+async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
   const full = job.kind === "full";
   const runId = `${job.kind}-${job.id}`;
   const pkg = inv.package ? PACKAGES[inv.package] : null;
@@ -187,18 +221,35 @@ async function investigate(inv: InvestigationRow, job: Job) {
   const simulated = connectors.some((c) => c.platform === "simulated");
   const llm = analysisConnector();
 
-  await setProgress(inv.id, full ? "full_running" : "running", "Reading your website");
-  const crawl = await crawlCustomer(inv, runId);
+  // The plan (profile + questions) is computed once and saved, so resumed chunks ask the same questions.
+  let plan = (job.state?.plan as RunPlan | undefined) ?? null;
+  let customerPages: PageData[];
+  if (!plan) {
+    await setProgress(inv.id, full ? "full_running" : "running", "Reading your website");
+    const crawl = await crawlCustomer(inv, runId);
+    customerPages = crawl.pages;
 
-  await setProgress(inv.id, null, "Understanding your business");
-  const profile = llm ? await aiProfile(llm, { businessName: inv.business_name, industry: inv.industry, description: inv.description }, crawl.pages[0] ?? null) : rulesProfile(inv.industry, inv.description);
-  await q(`UPDATE investigations SET site_profile = $2, simulated = simulated OR $3 WHERE id = $1`, [inv.id, { profile, siteError: crawl.error }, simulated]);
+    await setProgress(inv.id, null, "Understanding your business");
+    const profile = llm ? await aiProfile(llm, { businessName: inv.business_name, industry: inv.industry, description: inv.description }, crawl.pages[0] ?? null) : rulesProfile(inv.industry, inv.description);
+    await q(`UPDATE investigations SET site_profile = $2, simulated = simulated OR $3 WHERE id = $1`, [inv.id, { profile, siteError: crawl.error }, simulated]);
 
-  await setProgress(inv.id, null, "Writing buyer questions");
-  const extra = full && llm ? await aiExtraQuestions(llm, { businessName: inv.business_name, country: inv.country, profile, count: Math.max(0, limits.questions - 12) }) : [];
-  const questions = buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions, extra });
+    await setProgress(inv.id, null, "Writing buyer questions");
+    const base = buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions });
+    // Top up with AI-written buyer questions so paid runs reach the package's promised count.
+    const missing = limits.questions - base.length;
+    const extra = full && llm && missing > 0 ? await aiExtraQuestions(llm, { businessName: inv.business_name, country: inv.country, profile, count: missing + 5 }) : [];
+    const questions = buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions, extra });
+    plan = { profile, questions, siteError: crawl.error };
+    job.state = { ...job.state, plan };
+    await saveJobState(job.id, job.state);
+  } else {
+    await setProgress(inv.id, full ? "full_running" : "running", "Asking AI platforms");
+    customerPages = (await loadPages(runId, "customer")).map((p) => p.data);
+  }
+  const { profile, questions } = plan;
+  const crawl = { pages: customerPages, error: plan.siteError };
 
-  await research(inv, runId, questions, connectors);
+  await research(inv, runId, questions, connectors, deadline);
   const rows = await loadRows(runId);
   if (!rows.some((r) => r.status === "ok")) {
     const sample = rows.find((r) => r.error)?.error ?? "no answers";
@@ -211,7 +262,7 @@ async function investigate(inv: InvestigationRow, job: Job) {
   if (llm) competitors = await filterCompetitors(llm, competitors, profile.category);
   await storeMentions(rows, aliases, competitors);
 
-  const competitorPages = full ? await crawlCompetitors(inv, runId, rows, competitors, limits.competitorPages) : [];
+  const competitorPages = full ? await crawlCompetitors(inv, runId, rows, competitors, limits.competitorPages, deadline) : [];
 
   await setProgress(inv.id, null, "Building your report");
   const report = buildReport({
@@ -227,6 +278,8 @@ async function investigate(inv: InvestigationRow, job: Job) {
     platformInfo: connectors.map((c) => ({ platform: c.platform, label: c.label, model: c.model })),
     siteError: crawl.error,
   });
+  if (full && questions.length < limits.questions)
+    report.limitations.push(`This run asked ${questions.length} of the ${limits.questions} questions in your package: fewer distinct buyer questions could be generated for this business. Contact support for a re-run or partial refund.`);
   if (full && llm) report.executiveSummary.aiNarrative = await interpret(llm, report);
 
   await q(`INSERT INTO reports (investigation_id, kind, run_id, content) VALUES ($1,$2,$3,$4)`, [inv.id, report.kind, runId, report]);

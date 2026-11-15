@@ -45,7 +45,6 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [hp, setHp] = useState("");
 
   const set = (k: keyof Fields, v: string) => {
     setF((p) => ({ ...p, [k]: v }));
@@ -87,7 +86,9 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
     e.preventDefault();
     setFormError(null);
     const allComps = compDraft.trim() ? [...new Set([...competitors, ...compDraft.split(",").map((s) => s.trim()).filter(Boolean)])] : competitors;
-    const payload = { ...f, competitors: allComps, company_fax: hp };
+    // Honeypot is read from the DOM: bots fill inputs directly, which never updates React state.
+    const trap = (e.currentTarget as HTMLFormElement).elements.namedItem("company_fax") as HTMLInputElement | null;
+    const payload = { ...f, competitors: allComps, company_fax: trap?.value ?? "" };
     const parsed = investigationSchema.safeParse(payload);
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
@@ -206,11 +207,21 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
         <textarea id="description" rows={4} maxLength={1500} placeholder="We help B2B SaaS companies automate customer onboarding with…" value={f.description} onChange={(e) => set("description", e.target.value)} onBlur={() => validateOne("description")} aria-invalid={Boolean(errors.description)} className={cx(inputCls(errors.description), "resize-y")} required />
       </Field>
 
-      {/* Honeypot: hidden from people, visible to naive bots */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="company_fax">Company fax</label>
-        <input id="company_fax" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
-      </div>
+      {/*
+        Honeypot for bots. No visible text, hidden with inline styles (works even if CSS fails),
+        skipped by keyboard and screen readers, and ignored by password managers.
+      */}
+      <input
+        type="text"
+        name="company_fax"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        data-1p-ignore
+        data-lpignore="true"
+        defaultValue=""
+        style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden", opacity: 0, pointerEvents: "none" }}
+      />
 
       <div className="border-t border-line pt-7">
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submitting}>

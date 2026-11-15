@@ -30,7 +30,7 @@ export const env = {
   adminAllowedIps: str("ADMIN_ALLOWED_IPS").split(",").map((s) => s.trim()).filter(Boolean),
 
   runWorkerInProcess: bool("RUN_WORKER_IN_PROCESS"),
-  trustProxy: bool("TRUST_PROXY"),
+  trustProxy: bool("TRUST_PROXY") || process.env.VERCEL === "1",
 };
 
 export function requireTokenSecret(): string {

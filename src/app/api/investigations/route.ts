@@ -1,9 +1,13 @@
+import { after } from "next/server";
+import { processInBackground } from "@/lib/runner";
 import { errorJson, json, route, sameOrigin } from "@/lib/api";
 import { createInvestigation } from "@/lib/investigations";
 import { clientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { fieldErrors, investigationSchema } from "@/lib/validation";
 import { researchConnectors } from "@/lib/research/connectors";
 import { logError } from "@/lib/log";
+
+export const maxDuration = 300;
 
 export const POST = route("api.investigations.create", async (req: Request) => {
   if (!sameOrigin(req)) return errorJson("Cross-origin request blocked.", 403);
@@ -22,5 +26,6 @@ export const POST = route("api.investigations.create", async (req: Request) => {
   if (parsed.data.company_fax) return json({ token: null }, 202); // honeypot hit: pretend success, do nothing
 
   const token = await createInvestigation(parsed.data, ipHash);
+  after(processInBackground);
   return json({ token }, 201);
 });
