@@ -144,17 +144,20 @@ export default function Home() {
             <h3 className="text-xl font-medium tracking-tight">It isn’t random</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">AI leans on specific review sites, lists and forums. Your competitors are on them.</p>
             <div className="mt-6 rounded-2xl bg-surface p-4 pt-5 md:mt-auto shadow-[var(--shadow-soft)]">
+              {/* Same illustrative example as the hero: citations g2 9, reddit 6, list article 4, other 2. */}
               <div className="flex h-24 items-end gap-2.5" aria-hidden>
-                {[62, 88, 54, 72, 30].map((h, i) => (
-                  <div key={i} className={`hatch flex-1 rounded-md ${i === 1 ? "bg-ink" : "bg-lime"}`} style={{ height: `${h}%` }} />
+                {[9, 6, 4, 2].map((n, i) => (
+                  <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1" style={{ height: "100%" }}>
+                    <span className="text-[9px] tabular-nums text-subtle">{n}</span>
+                    <div className={`hatch w-full rounded-md ${i === 0 ? "bg-ink" : "bg-lime"}`} style={{ height: `${(n / 9) * 80}%` }} />
+                  </div>
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-[10px] text-subtle">
+              <div className="mt-2 grid grid-cols-4 text-center text-[10px] text-subtle">
                 <span>Reviews</span>
-                <span>Lists</span>
                 <span>Forums</span>
-                <span>Video</span>
-                <span>Docs</span>
+                <span>Lists</span>
+                <span>Other</span>
               </div>
             </div>
           </div>

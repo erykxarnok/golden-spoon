@@ -60,7 +60,7 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
           </Notice>
         )}
         {pollError && <Notice tone="danger" title="Connection problem">We could not refresh the status. We will keep trying; your investigation continues on our servers.</Notice>}
-        <SaveLink token={token} />
+        <SaveLink token={token} expiresAt={s.linkExpiresAt} />
       </div>
 
       {s.status === "failed" && (
@@ -88,15 +88,47 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
   );
 }
 
-function SaveLink({ token }: { token: string }) {
+function SaveLink({ token, expiresAt }: { token: string; expiresAt: string | null }) {
   const [copied, setCopied] = useState(false);
   const [url, setUrl] = useState(`/i/${token}`);
-  useEffect(() => setUrl(`${window.location.origin}/i/${token}`), [token]);
+  const [rotated, setRotated] = useState(false);
+  const [rotating, setRotating] = useState(false);
+  const [rotateError, setRotateError] = useState<string | null>(null);
+  useEffect(() => {
+    setUrl(`${window.location.origin}/i/${token}`);
+    setRotated(new URLSearchParams(window.location.search).has("rotated"));
+  }, [token]);
+
+  async function rotate() {
+    if (!confirm("Create a new private link? Your current link, and any copy of it you have shared, will stop working immediately.")) return;
+    setRotating(true);
+    setRotateError(null);
+    const res = await fetch(`/api/i/${token}/rotate`, { method: "POST" }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
+    if (!res?.ok || !data?.token) {
+      setRotateError(data?.error ?? "Could not create a new link. Please try again.");
+      setRotating(false);
+      return;
+    }
+    try {
+      const map = JSON.parse(localStorage.getItem("sms:orders") ?? "{}");
+      for (const k of Object.keys(map)) if (map[k] === token) map[k] = data.token;
+      localStorage.setItem("sms:orders", JSON.stringify(map));
+    } catch {
+      /* storage unavailable */
+    }
+    window.location.replace(`/i/${data.token}?rotated=1`);
+  }
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">Save your private link</p>
-        <p className="text-xs text-subtle">No account needed. This link is the only way back to your preview and report. Keep it private.</p>
+        <p className="text-xs text-subtle">
+          No account needed. This link is the only way back to your preview and report. Keep it private.
+          {expiresAt && ` Valid until ${new Date(expiresAt).toLocaleDateString()}.`}
+        </p>
+        {rotated && <p className="mt-1 text-xs font-medium text-accent">New link created. Your old link no longer works. Save this one.</p>}
+        {rotateError && <p className="mt-1 text-xs text-danger" role="alert">{rotateError}</p>}
       </div>
       <div className="flex min-w-0 items-center gap-2">
         <code className="min-w-0 truncate rounded-md bg-surface-3 px-2 py-1.5 font-mono text-xs text-muted sm:max-w-[16rem]">{url}</code>
@@ -114,6 +146,9 @@ function SaveLink({ token }: { token: string }) {
           }}
         >
           {copied ? "Copied" : "Copy"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={rotate} disabled={rotating} title="Replace this link if you think someone else has it">
+          {rotating ? "Replacing…" : "Replace link"}
         </Button>
       </div>
     </div>
@@ -425,9 +460,16 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
           {err}
         </p>
       )}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button size="lg" onClick={pay} disabled={busy}>
-          {busy ? "Creating invoice…" : `Pay $${selected.priceUsd} with crypto →`}
+      {!s.checkout.open && (
+        <div className="mt-6">
+          <Notice tone="info" title="Paid reports open soon">
+            Checkout is not available yet. Your free preview and this private link stay valid; come back to unlock the full report.
+          </Notice>
+        </div>
+      )}
+      <div className={cx("mt-6 flex flex-col gap-3 sm:flex-row sm:items-center", !s.checkout.open && "hidden")}>
+        <Button size="lg" onClick={pay} disabled={busy || !s.checkout.open}>
+          {busy ? "Creating invoice…" : `Pay $${selected.priceUsd} with crypto${s.checkout.testMode ? " (test mode)" : ""} →`}
         </Button>
         <p className="text-xs text-subtle">
           Secure checkout by our payment processor. See the <Link href="/refunds" className="underline underline-offset-2">refund policy</Link>.

@@ -29,7 +29,7 @@ export default function Privacy() {
       </ul>
       <p>We do not sell personal data.</p>
       <h2>Retention</h2>
-      <p>Access links expire after 180 days. Investigation and research data is kept for [RETENTION PERIOD] and then deleted. Payment records are kept for [PERIOD REQUIRED BY ACCOUNTING LAW].</p>
+      <p>Access links expire after 180 days, or for paid packages with re-checks, 30 days after the re-check period ends (up to 395 days after payment). You can replace your link at any time, which immediately disables the old one. Investigation and research data is kept for [RETENTION PERIOD] and then deleted. Payment records are kept for [PERIOD REQUIRED BY ACCOUNTING LAW].</p>
       <h2>Your rights</h2>
       <p>Depending on where you live, you may have rights to access, correct, delete or object to processing of your personal data. Contact [PRIVACY CONTACT EMAIL] with your investigation link or order ID. [ADD SUPERVISORY AUTHORITY / JURISDICTION-SPECIFIC RIGHTS.]</p>
       <h2>Cookies</h2>

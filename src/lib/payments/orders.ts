@@ -3,7 +3,8 @@ import { env } from "../env";
 import { enqueue } from "../jobs";
 import { logError } from "../log";
 import { PACKAGES, type PackageId } from "../packages";
-import { activeProvider, type OrderStatus, type PaymentEvent, type PaymentProvider } from "./provider";
+import { paidAccessDays } from "../tokens";
+import { activeProvider, checkoutStatus, type OrderStatus, type PaymentEvent, type PaymentProvider } from "./provider";
 
 export interface OrderRow {
   id: string;
@@ -41,6 +42,7 @@ export async function createCheckout(investigationId: string, pkgId: PackageId, 
   if (inv.package) throw new CheckoutError("This report is already unlocked.", 409);
   if (inv.status !== "preview_ready") throw new CheckoutError("Your free preview must finish before checkout.", 409);
 
+  if (!checkoutStatus().open) throw new CheckoutError("Paid reports are not available yet. Your free preview stays available.", 503);
   const provider = activeProvider();
   // Never take real money for a report built on synthetic development data.
   if (inv.simulated && !provider.testMode) throw new CheckoutError("This investigation used simulated development data and cannot be purchased.", 409);
@@ -155,12 +157,21 @@ export async function handlePaymentNotification(provider: PaymentProvider, rawBo
           pkg.limits.rechecks,
         ]);
         await enqueue(order.investigation_id, "full", c);
+        // Keep the customer's links valid for the whole re-check entitlement (plus 30 days).
+        await c.query(
+          `UPDATE access_tokens SET expires_at = GREATEST(expires_at, now() + ($2 || ' days')::interval) WHERE investigation_id = $1 AND revoked_at IS NULL`,
+          [order.investigation_id, String(paidAccessDays(pkg.limits.recheckWindowDays))],
+        );
       }
     }
     if (confirmed.status === "refunded") {
       // A refunded order no longer grants access unless another paid order exists.
       const { rows: other } = await c.query(`SELECT 1 FROM orders WHERE investigation_id = $1 AND status = 'paid' AND id <> $2`, [order.investigation_id, order.id]);
-      if (other.length === 0) await c.query(`UPDATE investigations SET package = NULL, updated_at = now() WHERE id = $1 AND package IS NOT NULL`, [order.investigation_id]);
+      if (other.length === 0) {
+        await c.query(`UPDATE investigations SET package = NULL, updated_at = now() WHERE id = $1 AND package IS NOT NULL`, [order.investigation_id]);
+        // Refund ends the paid entitlement: links fall back to the standard 180-day lifetime.
+        await c.query(`UPDATE access_tokens SET expires_at = LEAST(expires_at, created_at + interval '180 days') WHERE investigation_id = $1`, [order.investigation_id]);
+      }
     }
     return { r: "processed" as const, id: order.id };
   });

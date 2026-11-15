@@ -127,6 +127,10 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
       [{ label: "Competitor", w: 0.34 }, { label: "Source", w: 0.16 }, { label: "Answers", w: 0.14 }, { label: "Rate", w: 0.12 }, { label: "Share of voice", w: 0.14 }, { label: "Avg pos.", w: 0.1 }],
       r.competitors.map((c) => [c.name, c.source === "user" ? "You listed" : "Found in answers", String(c.answers), `${c.rate}%`, `${c.shareOfVoice}%`, c.avgPosition == null ? "-" : String(c.avgPosition)]),
     );
+  for (const c of r.competitors.filter((x) => (x.evidence ?? []).length > 0).slice(0, 10)) {
+    const e = c.evidence[0];
+    p(`${c.name}: "${e.quote.slice(0, 220)}" (answer #${e.queryId}${c.evidence.length > 1 ? `; also #${c.evidence.slice(1).map((x) => x.queryId).join(", #")}` : ""})`, MUTED, 8);
+  }
 
   // ---- 4. AI recommendation analysis ----
   h2(4, "AI recommendation analysis");

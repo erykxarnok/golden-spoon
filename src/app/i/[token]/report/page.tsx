@@ -258,6 +258,16 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                           <td className="px-5 py-3">
                             {c.name}
                             <span className="block text-xs text-subtle">{c.source === "user" ? "You listed" : "Found in answers"}</span>
+                            {(c.evidence ?? []).length > 0 && (
+                              <span className="mt-1 block text-xs text-subtle">
+                                Evidence:{" "}
+                                {(c.evidence ?? []).map((e) => (
+                                  <a key={e.queryId} href={`#ans-${e.queryId}`} title={e.quote} className="mr-1.5 underline underline-offset-2 hover:text-fg">
+                                    #{e.queryId}
+                                  </a>
+                                ))}
+                              </span>
+                            )}
                           </td>
                           <td className="tabular-nums">{c.answers}</td>
                           <td className="pr-6">

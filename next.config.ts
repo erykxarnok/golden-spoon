@@ -14,6 +14,8 @@ const config: NextConfig = {
   // pdfkit loads its built-in font metrics from disk at runtime; serverless bundles must ship them.
   outputFileTracingIncludes: {
     "/api/i/[token]/report.pdf": ["./node_modules/pdfkit/js/data/**/*"],
+    // Admin compares applied migrations with the files on disk.
+    "/admin": ["./migrations/*.sql"],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

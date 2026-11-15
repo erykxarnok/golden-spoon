@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { q, q1 } from "./db";
+import { q, q1, tx } from "./db";
 
 export const TOKEN_TTL_DAYS = 180;
 
@@ -31,6 +31,33 @@ export async function resolveToken(token: string): Promise<string | null> {
     [hashToken(token)],
   );
   return row?.investigation_id ?? null;
+}
+
+/**
+ * How long links of a paid investigation stay valid after payment: the re-check window plus 30 days
+ * to read the last report, and never less than the standard 180 days.
+ */
+export function paidAccessDays(recheckWindowDays: number): number {
+  return Math.max(TOKEN_TTL_DAYS, recheckWindowDays + 30);
+}
+
+/**
+ * Replaces every active link with one new link that keeps the latest expiry (so paid entitlements
+ * survive). Used when a customer suspects their link was shared. Returns the new raw token.
+ */
+export async function rotateToken(investigationId: string): Promise<string | null> {
+  const token = newToken();
+  const ok = await tx(async (c) => {
+    const { rows } = await c.query<{ exp: Date | null }>(
+      `UPDATE access_tokens SET revoked_at = now() WHERE investigation_id = $1 AND revoked_at IS NULL AND expires_at > now() RETURNING expires_at AS exp`,
+      [investigationId],
+    );
+    const exp = rows.reduce<Date | null>((m, r) => (r.exp && (!m || r.exp > m) ? r.exp : m), null);
+    if (!exp) return false;
+    await c.query(`INSERT INTO access_tokens (token_hash, investigation_id, expires_at) VALUES ($1, $2, $3)`, [hashToken(token), investigationId, exp]);
+    return true;
+  });
+  return ok ? token : null;
 }
 
 export async function revokeTokens(investigationId: string): Promise<void> {

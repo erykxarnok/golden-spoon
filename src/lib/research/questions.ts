@@ -153,11 +153,15 @@ export function buildQuestions(opts: {
 const extraItem = z.object({ text: z.string().min(15).max(200), intent: z.enum(["problem", "best_for", "comparison", "pricing", "recommend"]) });
 
 /** AI-generated extra buyer questions (paid runs). Brand name is filtered out. */
-export async function aiExtraQuestions(llm: Connector, opts: { businessName: string; country: string; profile: BusinessProfile; count: number }): Promise<Question[]> {
+export async function aiExtraQuestions(
+  llm: Connector,
+  opts: { businessName: string; country: string; profile: BusinessProfile; count: number; avoid?: string[]; round?: number },
+): Promise<Question[]> {
+  const avoid = (opts.avoid ?? []).slice(-80);
   try {
     const out = await llm.complete(
       "You write realistic questions that buyers type into AI assistants before choosing a provider. Reply with JSON only.",
-      `Category: ${opts.profile.category}\nOfferings: ${opts.profile.offerings.join(", ") || "n/a"}\nAudiences: ${opts.profile.audiences.join(", ") || "n/a"}\nMarket: ${opts.country}\n\nWrite ${opts.count} distinct buyer-intent questions. Do NOT mention any specific brand. Return JSON array: [{"text": "...", "intent": "problem"|"best_for"|"comparison"|"pricing"|"recommend"}]`,
+      `Category: ${opts.profile.category}\nOfferings: ${opts.profile.offerings.join(", ") || "n/a"}\nAudiences: ${opts.profile.audiences.join(", ") || "n/a"}\nMarket: ${opts.country}\n\nWrite ${opts.count} distinct buyer-intent questions. Do NOT mention any specific brand.${avoid.length ? `\nDo not repeat or rephrase these existing questions:\n${avoid.map((a) => `- ${a}`).join("\n")}` : ""} Return JSON array: [{"text": "...", "intent": "problem"|"best_for"|"comparison"|"pricing"|"recommend"}]`,
     );
     const raw = parseJsonLoose(out);
     const list = (Array.isArray(raw) ? raw : []).slice(0, 100).flatMap((item) => {
@@ -167,7 +171,7 @@ export async function aiExtraQuestions(llm: Connector, opts: { businessName: str
     const brand = opts.businessName.toLowerCase();
     return list
       .filter((q) => !q.text.toLowerCase().includes(brand))
-      .map((q, i) => ({ key: `ai-${i}-${slug(q.text)}`, text: q.text, intent: q.intent, source: "ai_generated" as const }));
+      .map((q, i) => ({ key: `ai${opts.round ?? 0}-${i}-${slug(q.text)}`, text: q.text, intent: q.intent, source: "ai_generated" as const }));
   } catch {
     return [];
   }

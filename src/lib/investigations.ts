@@ -2,6 +2,7 @@ import { q, q1, tx } from "./db";
 import { enqueue } from "./jobs";
 import { PACKAGES, type PackageId } from "./packages";
 import { issueToken } from "./tokens";
+import { checkoutStatus } from "./payments/provider";
 import { toPreview, type PreviewData, type Report } from "./analysis/report";
 import type { InvestigationInput } from "./validation";
 
@@ -33,6 +34,9 @@ export interface InvestigationState {
   preview: PreviewData | null;
   fullReady: boolean;
   orders: { id: string; package: PackageId; status: string; invoiceUrl: string | null; testMode: boolean; createdAt: string }[];
+  checkout: { open: boolean; testMode: boolean };
+  /** When the customer's private link(s) stop working. */
+  linkExpiresAt: string | null;
   error: string | null;
 }
 
@@ -55,6 +59,7 @@ export async function getState(id: string): Promise<InvestigationState | null> {
     [id],
   );
   const paid = orders.find((o) => o.status === "paid");
+  const link = await q1<{ exp: Date | null }>(`SELECT max(expires_at) AS exp FROM access_tokens WHERE investigation_id = $1 AND revoked_at IS NULL`, [id]);
   const windowDays = inv.package ? PACKAGES[inv.package].limits.recheckWindowDays : 0;
   return {
     status: inv.status,
@@ -69,6 +74,8 @@ export async function getState(id: string): Promise<InvestigationState | null> {
     testPayment: Boolean(paid?.test_mode),
     preview: preview ? toPreview(preview.content) : null,
     fullReady: Boolean(full) && Boolean(inv.package),
+    checkout: (({ open, testMode }) => ({ open, testMode }))(checkoutStatus()),
+    linkExpiresAt: link?.exp ? link.exp.toISOString() : null,
     orders: orders.map((o) => ({ id: o.id, package: o.package, status: o.status, invoiceUrl: o.status === "pending" || o.status === "waiting" ? o.invoice_url : null, testMode: o.test_mode, createdAt: o.created_at.toISOString() })),
     // Customer-facing message only; technical detail stays in the admin view.
     error: inv.status === "failed" ? (inv.package ? "Your paid report hit a problem. Our team has been alerted and will regenerate it; your link stays valid." : "We could not complete this investigation. You can start a new one, or contact support.") : null,

@@ -9,7 +9,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Do I need to create an account?",
-    a: "No. You get a private, unguessable link to your investigation. Bookmark it: it is how you come back to your preview and your paid report. Links expire after 180 days.",
+    a: "No. You get a private, unguessable link to your investigation. Bookmark it: it is how you come back to your preview and your paid report. Links last 180 days, or until 30 days after your re-check period ends on the Agency and Growth packs. If you think someone else has your link, use “Replace link” to disable it and get a new one.",
   },
   {
     q: "What is free and what is paid?",
