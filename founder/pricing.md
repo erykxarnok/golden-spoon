@@ -1,3 +1,42 @@
+# Pricing: StealMySpot (v2, after the upgrade)
+
+*Simulated buyers choose what to test. They don't prove what will sell. The v1 analysis is kept below for comparison.*
+
+## The ladder that is now built
+
+| tier | price | questions per platform | competitors | re-checks | contribution (cfo tool) |
+|---|---:|---:|---:|---|---:|
+| AI Spot Report | $149 | 15 | 5 | 1 within 60 days | $129.14 |
+| Agency (white-label PDF) | $299 | 35 | 10 | 2 within 120 days | $279.14* |
+| Growth | $499 | 60 | 15 | 4 within 365 days | $479.14* |
+| Extra re-check (add-on) | $49 | same questions | — | +1, valid 365 days | ~$44 |
+
+\* The what-ifs keep the $149 tier's API cost, so they overstate these by roughly $5–$15.
+
+- **Why step up:** Agency adds the client-ready "Prepared by" PDF and enough re-checks for a retainer. Growth is the quarterly tracker. Re-checks are what builds the time-stamped history the board asked for.
+- **No fake anchors:** there is no "was $X" price anywhere.
+
+## What the re-run panel said (panel v2, same seed 48200, 20 buyers)
+
+| | v1 | v2 |
+|---|---:|---:|
+| buy | 1 (5%) | 5 (25%) |
+| payment named as the problem | 20 | 2 |
+| median "bargain" / "expensive" / "too expensive" | $99 / $299 / $600 | $79 / $249 / $450 |
+
+- **The price itself is still not why people pass.** The top remaining objections are "API answers vs what I see in the app" (17), trust and proof (11), staleness (9), the guarantee seen as weak (7), and habit ("waiting for Semrush") (6).
+- **The answers to those objections:** the copy-the-question check-it-yourself button and the model/date label on every answer cover API-vs-app. One real case study covers proof (founder action; never fabricate it). Included re-checks cover staleness.
+
+## What to test with real buyers
+
+1. **$149 vs $99** for the Spot Report: two landing variants, same preview, a real checkout in Stripe test mode first, then live.
+2. **The guarantee wording:** "refund if no competitor gap" vs "refund if you don't find one fix worth doing". Each refund gives back $149 and keeps the ~$8 of API spend and fees already paid, which is more than one sale's $129 contribution. Don't widen the guarantee until real refund data exists.
+3. **Launch offer:** the first 20 agency buyers get one extra re-check free, ending on a fixed date. That's a bonus, not a discount, so it doesn't train buyers to wait.
+
+---
+
+# v1 (before the upgrade)
+
 # Pricing: StealMySpot
 
 Inputs: `pricing-curve.md` (20 simulated buyers), `competitors.md` (public prices, gathered through web search) and the board's conditions. **Missing: `numbers.json`.** `/founder-cfo` has not run, so the cost per report (API calls, payment fees, hosting) and the margin at each price are **unknown**. Nothing below claims a margin. Every recommendation is provisional until the CFO runs.

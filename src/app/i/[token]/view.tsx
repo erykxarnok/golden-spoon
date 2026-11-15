@@ -27,6 +27,34 @@ async function startCheckout(token: string, body: Record<string, unknown>): Prom
   window.location.assign(data.invoiceUrl);
 }
 
+/** Lets the buyer verify the finding in the consumer apps themselves (the panel's top doubt). */
+function CheckYourself({ question }: { question: string }) {
+  const [copied, setCopied] = useState(false);
+  const q = question.replace(/\s*\(I am based in [^)]*\)\s*$/, "");
+  return (
+    <div className="mt-4 flex flex-col gap-2 rounded-xl bg-white/[0.06] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-white/70">
+        Check it yourself: ask <span className="text-white">{"\u201c"}{q}{"\u201d"}</span> in ChatGPT, Claude, Gemini or Perplexity. Consumer apps personalise answers, so expect some differences.
+      </p>
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(q);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          } catch {
+            /* clipboard blocked: the question is visible to copy by hand */
+          }
+        }}
+        className="flex-none rounded-full border border-white/20 px-3 py-1 text-xs text-white hover:bg-white/10"
+      >
+        {copied ? "Copied" : "Copy question"}
+      </button>
+    </div>
+  );
+}
+
 function MethodPicker({ methods, value, onChange }: { methods: Method[]; value: Method; onChange: (m: Method) => void }) {
   if (methods.length < 2) return null;
   return (
@@ -254,6 +282,7 @@ function Preview({ s }: { s: InvestigationState }) {
               <span className="mt-1 block text-xs text-white/45">{PLATFORM[p.heroFinding.evidence.platform] ?? p.heroFinding.evidence.platform} answer, quoted as returned</span>
             </blockquote>
           )}
+          {p.heroFinding.question && <CheckYourself question={p.heroFinding.question} />}
           <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
             {p.heroFinding.source && (
               <div className="rounded-xl bg-white/[0.06] px-4 py-3">

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The free preview with no account is exactly what I'd use, and I'd run it on every prospect before a pitch to show them the gap. That already gets me the 'wow' slide, so I don't see why I'd pay $299 this month when 4 questions per platform does the selling for me.",
+  "objection": "AI answers change every week, so a paid report goes stale fast, and two re-checks don't make it something I can resell to clients as ongoing work. I'd also want to know the API answers actually match what my clients see when they open ChatGPT themselves.",
+  "would_change_my_mind": "A client actually signing on because of the free preview and asking for the full report. Then the $299 white-label PDF pays for itself and I'd pass the cost on to them.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 249,
+  "price_too_expensive": 450
+}

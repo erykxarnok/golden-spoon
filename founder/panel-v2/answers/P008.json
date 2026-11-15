@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Good, they take cards and send an invoice, so that's not the problem anymore. I'd probably run the free preview out of curiosity, but I'm not paying $149 to a company I've never heard of with no reviews, no case studies and nobody's name on it.",
+  "objection": "I can't tell who's behind this or whether anyone has actually gotten clients from following the report. API answers might not even match what my prospects see in ChatGPT, so I could be paying to fix a problem that isn't real.",
+  "would_change_my_mind": "A case study from a firm like mine, with a named company, showing that fixing the gaps actually got them recommended and brought in leads, plus a free preview that turns up a real competitor beating me.",
+  "price_too_cheap": 25,
+  "price_cheap": 79,
+  "price_expensive": 199,
+  "price_too_expensive": 400
+}

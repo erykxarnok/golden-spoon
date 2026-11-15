@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd probably run the free preview out of curiosity, but I'm not paying $299 and putting my agency's name on a PDF for clients from a tool with no reviews, no case studies and no company I can look up. The re-checks help with my worry that AI answers go stale, but they don't fix the fact that I've never heard of these people.",
+  "objection": "Who is behind this? There's no proof anywhere that the reports are accurate or that fixing the gaps actually changed what ChatGPT or Perplexity recommend for anyone. And API answers can differ from what my clients see in the apps, so I could hand a client something that doesn't match what they check themselves.",
+  "would_change_my_mind": "A couple of named agency case studies showing a before-and-after re-check where the client actually started getting recommended, plus a real company and founder I can look up.",
+  "price_too_cheap": 39,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 549
+}

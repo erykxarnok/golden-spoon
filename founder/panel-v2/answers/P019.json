@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I'd run the free preview first, and if it shows a competitor getting recommended over us I'd put the $149 on the company card without thinking twice. Asking all four platforms the same questions with web search on, saving the sources and dating it all is the tedious part I'd never get round to doing myself.",
+  "objection": "Honestly I could ask ChatGPT these questions myself, and API answers might not match what our buyers actually see in the apps, so I'm worried I'm paying for a spreadsheet of prompts I could have run in an afternoon.",
+  "would_change_my_mind": "If the free preview only gives back generic answers with no named competitors or cited sources, I wouldn't pay.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

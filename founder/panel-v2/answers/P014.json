@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd run the free preview, probably on us and a couple of clients, and stop there. Diagnosis is cheap and plenty of free graders already show me gaps; I won't pay until I see proof that doing the plan actually moves what ChatGPT says.",
+  "objection": "The guarantee only promises they'll find a gap, which is almost guaranteed. It says nothing about whether following the 7-day and 30-day plan changes the answers, and API results may not even match what my clients' buyers see in the app.",
+  "would_change_my_mind": "Real before-and-after re-check data from other agencies showing their clients started getting recommended after following the plan, or a guarantee tied to the re-check showing improvement.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 249,
+  "price_too_expensive": 450
+}

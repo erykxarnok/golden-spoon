@@ -25,16 +25,18 @@ Members' memos: `board/offers.md`, `board/monopoly.md`, `board/product.md`. Brie
 
 ## Conditions checklist
 
-- [ ] **Payments:** add a card option, or show buyer evidence that the first segment will pay in crypto. → `/founder-consumer`
-- [ ] **Unit economics:** measure the API cost per report and per free preview, and confirm the margin at each tier. → `/founder-cfo`
+*Status after the upgrade (2026-11-15): [x] done, [~] partly done, [ ] open. Founder-only items: real runs, proof, distribution, legal.*
+
+- [x] **Payments:** *(done in code: Stripe card checkout with invoice and receipt, crypto kept as an option; panel v2 payment complaints 20 → 2. Live keys still needed.)* — add a card option, or show buyer evidence that the first segment will pay in crypto. → `/founder-consumer`
+- [~] **Unit economics:** *(modelled in `cfo.md`: $129.14 contribution, 87%; API costs are estimates until the 10 real runs.)* — measure the API cost per report and per free preview, and confirm the margin at each tier. → `/founder-cfo`
 - [ ] **Real runs:** run end-to-end reports on at least 10 real businesses with live API keys; the founder judges each one "I would pay for this".
 - [ ] **Proof:** get one documented before-and-after case (AI recommendations changed after following the plan), and lead the offer with it.
-- [ ] **Guarantee:** offer one the margin can pay for (e.g. a free re-check and a refund if the report finds fewer than N fixable gaps), with its cost signed off. → `/founder-offer`, `/founder-cfo`
-- [ ] **Focus:** choose one first segment (the board leans towards agencies) and build the stack around it: white-label, re-checks for client retainers, a client pitch script.
-- [ ] **One hero finding:** redesign the report's first screen around the single finding that matters most, with the rest below it.
-- [ ] **Competitors:** map them with real prices, and identify a gap nobody holds. → `/founder-competitors`
+- [~] **Guarantee:** *(findings guarantee live in terms and copy: refund if no competitor gap is found; included re-check on every tier. Panel v2: 7 of 20 still call it weak; a stronger one needs real refund data first.)* — offer one the margin can pay for (e.g. a free re-check and a refund if the report finds fewer than N fixable gaps), with its cost signed off. → `/founder-offer`, `/founder-cfo`
+- [~] **Focus:** *(agency tier has white-label "Prepared by" PDF and 2 re-checks; the client pitch script is still open.)* — choose one first segment (the board leans towards agencies) and build the stack around it: white-label, re-checks for client retainers, a client pitch script.
+- [x] **One hero finding:** *(done: "Your biggest gap" leads the preview, report and PDF, with a copy-the-question check-it-yourself button.)* — redesign the report's first screen around the single finding that matters most, with the rest below it.
+- [x] **Competitors:** map them with real prices, and identify a gap nobody holds. → `/founder-competitors`
 - [ ] **Distribution:** name a tested route to the first 100 customers with a known cost per customer. → `/founder-marketing`
-- [ ] **Data that builds up:** plan recurring tracking that grows a time-stamped history of AI answers by category, which a copycat can't recreate later. → `/founder-pricing` (recurring tier vs one-time)
+- [~] **Data that builds up:** *(like-for-like re-checks with a "What changed" section and $49 add-on; recurring subscription not built.)* — plan recurring tracking that grows a time-stamped history of AI answers by category, which a copycat can't recreate later. → `/founder-pricing` (recurring tier vs one-time)
 - [ ] **Legal:** complete and review the legal documents so checkout and refunds are trustworthy.
 
 ## The strongest version the board can see

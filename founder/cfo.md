@@ -1,3 +1,79 @@
+# CFO's note: StealMySpot after the upgrade (v2)
+
+*Not financial, tax or legal advice: an accountant should check structure, payroll and tax before money moves. Revenue is before tax; card checkout may add sales tax or VAT. Numbers come from `numbers.json` (v2) via the founder-cfo tool. Sources and estimates are in `cfo-sources.md`. The v1 note is kept below for comparison.*
+
+- **The margin.** Each $149 report leaves **$129.14 (87%)** after four AI platforms, an included re-check, the free previews behind it and the Stripe card fee. At 1 report a day, the profit margin is **75%**. **Break-even is about 4 reports a month** (0.14 a day).
+- **What changed against v1.** Contribution is down $6.25 a sale ($135.39 → $129.14): +Claude, +re-check, card fee instead of crypto, previews modelled at 10% instead of 5%. The year-1 result is $16,808 versus $18,055 at the same volume. The simulated panel's buy rate rose from 5% to 25%. If even part of that holds with real buyers, volume, the line that matters most, rises far more than $6 a sale is lost.
+- **Upper tiers.** Agency $299 contributes $279.14 and Growth $499 contributes $479.14. The tool's what-ifs keep the same per-unit API costs, so they understate the extra questions and re-checks by roughly $5–$15 a sale.
+- **Cash.** **$2,669** before it pays for itself; payback in month 6 at the assumed ramp.
+- **Still unproven:** volume (the ramp), the real preview-to-paid rate, real API cost (estimates until the 10 real runs), and the cost to acquire a customer.
+
+---
+
+# Unit economics: StealMySpot (AI Spot Report after the founder-pack upgrade)
+
+Every number below comes from the input file. Nothing is looked up or guessed.
+
+## One paid AI Spot Report
+
+| line | per paid AI Spot Report |
+| --- | ---: |
+| Price | $149.00 |
+| OpenAI answers with web search, 15 x ~$0.07 (estimate) | -$1.05 |
+| Claude answers with web search, 15 x ~$0.09 (estimate: $10/1K searches + Opus 5.5 tokens at $4/$20 per MTok) | -$1.35 |
+| Gemini grounded answers, 15 x ~$0.04 (published $35/1K prompts + tokens) | -$0.60 |
+| Perplexity Sonar answers, 15 x ~$0.01 (estimate) | -$0.15 |
+| Analysis calls, 4 x ~$0.03 (estimate) | -$0.12 |
+| Included re-check: same API cost again, assuming every buyer uses it (estimate) | -$3.27 |
+| Free previews behind each sale: 10 previews x ~$0.87 (10% preview-to-paid; panel v2 said 25%, an upper bound) | -$8.70 |
+| Stripe card fee, 2.9% + $0.30 (published) | -$4.62 |
+| **Contribution** (what each paid AI Spot Report leaves to pay the fixed costs) | **$129.14** (87%) |
+
+## The margin that matters
+
+Fixed costs: $536 a month (Vercel Pro (published $20/mo) $20, Neon Postgres, typical small spend (Neon's own estimate) $15, Domain, ~$15/year (estimate) $1, Marketing (assumed $500/mo; founder had no preference) $500, Salaries (assumed none in year 1; founder had no preference) $0).
+
+- **Break-even: 1 paid AI Spot Reports a day.** Below that you lose money every month.
+- **Profit margin at your plan** (1 a day): **75%** of every sale, after every cost.
+
+## Year 1, month by month
+
+| month | paid AI Spot Reports a day | revenue | profit | cumulative (after $2,520 startup) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | $447 | -$149 | -$2,669 |
+| 2 | 0 | $670 | $45 | -$2,624 |
+| 3 | 0 | $894 | $239 | -$2,385 |
+| 4 | 0 | $1,341 | $626 | -$1,759 |
+| 5 | 0 | $1,788 | $1,013 | -$746 |
+| 6 | 0 | $2,235 | $1,401 | $655 |
+| 7 | 1 | $2,682 | $1,788 | $2,443 |
+| 8 | 1 | $3,129 | $2,176 | $4,619 |
+| 9 | 1 | $3,576 | $2,563 | $7,182 |
+| 10 | 1 | $4,023 | $2,951 | $10,133 |
+| 11 | 1 | $4,470 | $3,338 | $13,470 |
+| 12 | 1 | $4,470 | $3,338 | $16,808 |
+
+- **Year 1 operating profit: $19,328** on $29,726 of revenue.
+- After the $2,520 startup spend: $16,808.
+- Startup money earned back: month 6.
+- Cash you need before it pays for itself: **$2,669**.
+
+## What if
+
+| scenario | margin at plan | break-even a day | year 1 profit |
+| --- | ---: | ---: | ---: |
+| Base plan | 75% | 1 | $19,328 |
+| Price -10% | 72% | 1 | $16,356 |
+| Volume -20% | 72% | 1 | $14,176 |
+| Unit costs +15% | 73% | 1 | $18,734 |
+
+No red flags in these numbers. They are only as good as the inputs: check every cost against a real quote.
+
+
+---
+
+# v1 (before the upgrade, kept for comparison)
+
 # CFO's note: StealMySpot
 
 *Not financial, tax or legal advice. An accountant should check the company structure, any payroll and tax before money moves. Revenue below is **before tax**: digital services often carry sales tax or VAT depending on where the buyer is, which this model does not include. Every number comes from `numbers.json` (sources in `cfo-sources.md`) or from a what-if run of the tool. Most costs are estimates, and the volume, marketing, salary and startup figures are assumptions you did not set.*
