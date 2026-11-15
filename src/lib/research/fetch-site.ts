@@ -113,6 +113,9 @@ export async function fetchHtml(rawUrl: string): Promise<{ finalUrl: string; htm
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
     if (url.protocol !== "http:" && url.protocol !== "https:") throw new FetchError("Only http(s) URLs are allowed");
     if (url.port && !["80", "443"].includes(url.port) && !allowPrivate()) throw new FetchError("Non-standard ports are not allowed");
+    // Node skips DNS lookup (and so safeLookup) for IP-literal hosts: check them here.
+    const literal = url.hostname.replace(/^\[|\]$/g, "");
+    if (net.isIP(literal) && !isPublicIp(literal) && !allowPrivate()) throw new FetchError(`Blocked non-public address ${literal}`);
     const res = await getOnce(url);
     if (res.location) {
       url = new URL(res.location, url);

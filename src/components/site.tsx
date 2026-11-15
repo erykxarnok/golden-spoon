@@ -36,9 +36,12 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <ButtonLink href="/investigate" size="sm" className="hidden sm:inline-flex">
-            Check My Competitors
-          </ButtonLink>
+          {/* Wrapper carries the breakpoint: the button's own inline-flex would override `hidden`. */}
+          <span className="hidden sm:inline-flex">
+            <ButtonLink href="/investigate" size="sm">
+              Check My Competitors
+            </ButtonLink>
+          </span>
           <MobileNav />
         </div>
       </div>

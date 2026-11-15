@@ -1,6 +1,28 @@
 import { z } from "zod";
 import { parseJsonLoose, type Connector } from "../research/connectors";
-import type { Report } from "./report";
+import type { CompetitorDef, Report } from "./report";
+
+/**
+ * Removes discovered "competitors" that are not businesses or products (e.g. a bold heading such as
+ * "Affordable plans"). Removal only: it can never add a name. User-supplied competitors are always kept.
+ * On any failure the list is returned unchanged.
+ */
+export async function filterCompetitors(llm: Connector, comps: CompetitorDef[], category: string): Promise<CompetitorDef[]> {
+  const discovered = comps.filter((c) => c.source === "discovered").map((c) => c.name);
+  if (discovered.length === 0) return comps;
+  try {
+    const out = await llm.complete(
+      "You check whether strings are names of companies, brands or products. Reply with JSON only.",
+      `Category context: ${category}\nCandidates: ${JSON.stringify(discovered)}\nReturn {"businesses": [the candidates that are names of a company, brand or product, copied exactly]}`,
+    );
+    const parsed = z.object({ businesses: z.array(z.string()) }).safeParse(parseJsonLoose(out));
+    if (!parsed.success) return comps;
+    const keep = new Set(parsed.data.businesses);
+    return comps.filter((c) => c.source === "user" || keep.has(c.name));
+  } catch {
+    return comps;
+  }
+}
 
 const schema = z.object({
   insights: z.array(z.object({ text: z.string().min(20).max(600), evidence: z.array(z.number().int()).min(1).max(6) })).max(6),

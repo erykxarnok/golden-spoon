@@ -9,8 +9,7 @@
     "worker": "tsx --env-file-if-exists=.env scripts/worker.ts",
     "migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "lint": "next lint"
+    "test": "vitest run"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

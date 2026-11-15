@@ -13,7 +13,7 @@ const PLATFORM: Record<string, string> = { openai: "OpenAI", gemini: "Gemini", p
 export function InvestigationView({ token, initial }: { token: string; initial: InvestigationState }) {
   const [s, setS] = useState(initial);
   const [pollError, setPollError] = useState(false);
-  const running = s.status === "queued" || s.status === "running" || (s.package !== null && !s.fullReady && s.status !== "failed");
+  const running = s.status === "queued" || s.status === "running" || s.status === "full_running" || (s.package !== null && !s.fullReady && s.status !== "failed");
   const awaitingPayment = s.orders.some((o) => ["pending", "waiting", "confirming", "partially_paid"].includes(o.status)) && !s.package;
   const fails = useRef(0);
 
@@ -46,7 +46,11 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
           <p className="text-sm text-subtle">{s.websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{s.businessName}</h1>
         </div>
-        {s.packageName && <Badge tone="lime">{s.packageName}</Badge>}
+        {s.packageName && (
+          <span className="self-start sm:self-auto">
+            <Badge tone="lime">{s.packageName}</Badge>
+          </span>
+        )}
       </div>
 
       <div className="mt-6 space-y-3">
@@ -171,7 +175,7 @@ function Preview({ s }: { s: InvestigationState }) {
       </div>
       <p className="mt-2 text-lg text-muted">{p.headline}</p>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr]">
+      <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr] [&>*]:min-w-0">
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">Brand visibility</p>
@@ -211,7 +215,7 @@ function Preview({ s }: { s: InvestigationState }) {
               <li>
                 <div className="mb-1 flex justify-between text-sm">
                   <span className="text-lime">{s.businessName} (you)</span>
-                  <span className="tabular-nums text-subtle">{p.brandVisibility.mentioned} answers</span>
+                  <span className="tabular-nums text-subtle">{p.brandVisibility.mentioned} {p.brandVisibility.mentioned === 1 ? "answer" : "answers"}</span>
                 </div>
                 <Bar value={p.brandVisibility.mentioned} max={maxComp} />
               </li>
@@ -221,7 +225,7 @@ function Preview({ s }: { s: InvestigationState }) {
                     <span className="truncate text-fg">
                       {c.name} {c.source === "discovered" && <span className="text-xs text-subtle">· found in answers</span>}
                     </span>
-                    <span className="flex-none tabular-nums text-subtle">{c.answers} answers</span>
+                    <span className="flex-none tabular-nums text-subtle">{c.answers} {c.answers === 1 ? "answer" : "answers"}</span>
                   </div>
                   <Bar value={c.answers} max={maxComp} tone="muted" />
                 </li>
@@ -258,7 +262,7 @@ function Preview({ s }: { s: InvestigationState }) {
         )}
       </Card>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">Sample citation sources</p>

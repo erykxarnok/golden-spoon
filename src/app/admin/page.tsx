@@ -46,6 +46,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   if (env.paymentProvider === "nowpayments" && (!env.nowpaymentsKey || !env.nowpaymentsIpnSecret)) warnings.push("NOWPayments is selected but NOWPAYMENTS_API_KEY or NOWPAYMENTS_IPN_SECRET is missing.");
   if (env.paymentProvider === "nowpayments" && env.nowpaymentsSandbox) warnings.push("NOWPayments sandbox is on: payments are not real.");
   if (!platforms.some((p) => p.configured)) warnings.push("No AI research platform is configured. Investigations will fail.");
+  if (!env.trustProxy && process.env.NODE_ENV === "production") warnings.push("TRUST_PROXY is off: behind a load balancer every visitor shares one rate-limit bucket. Set TRUST_PROXY=true when a proxy sets X-Forwarded-For.");
   if (!env.runWorkerInProcess) warnings.push("RUN_WORKER_IN_PROCESS is off: make sure a separate worker (npm run worker) is running, or jobs will stay queued.");
 
   const count = (rows: { status: string; n: string }[], s: string) => Number(rows.find((r) => r.status === s)?.n ?? 0);

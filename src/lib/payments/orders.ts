@@ -36,12 +36,14 @@ export class CheckoutError extends Error {
  */
 export async function createCheckout(investigationId: string, pkgId: PackageId, preparedBy: string | null): Promise<OrderRow> {
   const pkg = PACKAGES[pkgId];
-  const inv = await q1<{ status: string; package: string | null }>(`SELECT status, package FROM investigations WHERE id = $1`, [investigationId]);
+  const inv = await q1<{ status: string; package: string | null; simulated: boolean }>(`SELECT status, package, simulated FROM investigations WHERE id = $1`, [investigationId]);
   if (!inv) throw new CheckoutError("Investigation not found.", 404);
   if (inv.package) throw new CheckoutError("This report is already unlocked.", 409);
   if (inv.status !== "preview_ready") throw new CheckoutError("Your free preview must finish before checkout.", 409);
 
   const provider = activeProvider();
+  // Never take real money for a report built on synthetic development data.
+  if (inv.simulated && !provider.testMode) throw new CheckoutError("This investigation used simulated development data and cannot be purchased.", 409);
   const reusable = await q1<OrderRow>(
     `SELECT * FROM orders WHERE investigation_id = $1 AND package = $2 AND provider = $3 AND status IN ('pending','waiting') AND expires_at > now() AND invoice_url IS NOT NULL ORDER BY created_at DESC LIMIT 1`,
     [investigationId, pkgId, provider.id],
@@ -122,6 +124,10 @@ export async function handlePaymentNotification(provider: PaymentProvider, rawBo
     const { rows } = await c.query<OrderRow & { prepared_by: string | null }>(`SELECT * FROM orders WHERE id::text = $1 FOR UPDATE`, [confirmed.orderId]);
     const order = rows[0];
     if (!order || order.provider !== provider.id) return { r: "unknown_order" as const, id: null };
+    if (confirmed.invoiceId && order.provider_invoice_id && confirmed.invoiceId !== order.provider_invoice_id) {
+      await c.query(`UPDATE orders SET admin_note = $2, updated_at = now() WHERE id = $1`, [order.id, `Invoice mismatch: payment for invoice ${confirmed.invoiceId}`]);
+      return { r: "mismatch" as const, id: order.id };
+    }
     if (Math.abs(Number(order.price_usd) - confirmed.priceAmount) > 0.009 || confirmed.priceCurrency !== "usd") {
       await c.query(`UPDATE orders SET admin_note = $2, updated_at = now() WHERE id = $1`, [order.id, `Amount mismatch: ${confirmed.priceAmount} ${confirmed.priceCurrency}`]);
       return { r: "mismatch" as const, id: order.id };
