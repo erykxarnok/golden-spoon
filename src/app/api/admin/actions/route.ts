@@ -5,7 +5,8 @@ import { errorJson, isAdmin, route, sameOrigin } from "@/lib/api";
 import { q, tx } from "@/lib/db";
 import { enqueue } from "@/lib/jobs";
 import { env } from "@/lib/env";
-import { issueToken, revokeTokens } from "@/lib/tokens";
+import { hashToken, issueToken, paidAccessDays, revokeTokens } from "@/lib/tokens";
+import { PACKAGES, type PackageId } from "@/lib/packages";
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("regenerate"), investigationId: z.uuid() }),
@@ -45,6 +46,18 @@ export const POST = route("api.admin.actions", async (req: Request) => {
     case "reissue_link": {
       await revokeTokens(a.investigationId);
       const token = await issueToken(a.investigationId);
+      // A reissued link keeps any paid entitlement (re-check window + 30 days from payment).
+      const paid = await q<{ package: PackageId; paid_at: Date }>(
+        `SELECT i.package, o.paid_at FROM investigations i JOIN orders o ON o.investigation_id = i.id AND o.status = 'paid' WHERE i.id = $1 AND i.package IS NOT NULL ORDER BY o.paid_at LIMIT 1`,
+        [a.investigationId],
+      );
+      if (paid[0]) {
+        await q(`UPDATE access_tokens SET expires_at = GREATEST(expires_at, $2::timestamptz + ($3 || ' days')::interval) WHERE token_hash = $1`, [
+          hashToken(token),
+          paid[0].paid_at,
+          String(paidAccessDays(PACKAGES[paid[0].package].limits.recheckWindowDays)),
+        ]);
+      }
       return back({ link: `${env.appUrl}/i/${token}`, msg: "Old links revoked. Send the new link to the customer; it is shown only once." });
     }
     case "revoke_link":
@@ -59,6 +72,10 @@ export const POST = route("api.admin.actions", async (req: Request) => {
         if (a.refundStatus === "refunded" && rows[0]) {
           await c.query(
             `UPDATE investigations SET package = NULL WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM orders WHERE investigation_id = $1 AND status = 'paid')`,
+            [rows[0].investigation_id],
+          );
+          await c.query(
+            `UPDATE access_tokens SET expires_at = LEAST(expires_at, created_at + interval '180 days') WHERE investigation_id = $1 AND NOT EXISTS (SELECT 1 FROM orders WHERE investigation_id = $1 AND status = 'paid')`,
             [rows[0].investigation_id],
           );
         }

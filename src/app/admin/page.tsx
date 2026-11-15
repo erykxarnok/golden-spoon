@@ -5,7 +5,9 @@ import { Card, Notice, Stat } from "@/components/ui";
 import { q } from "@/lib/db";
 import { env } from "@/lib/env";
 import { platformStatus } from "@/lib/research/connectors";
-import { testPaymentsAllowed } from "@/lib/payments/provider";
+import { checkoutStatus, testPaymentsAllowed } from "@/lib/payments/provider";
+import fs from "node:fs";
+import path from "node:path";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -47,8 +49,34 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   if (env.paymentProvider === "nowpayments" && env.nowpaymentsSandbox) warnings.push("NOWPayments sandbox is on: payments are not real.");
   if (!platforms.some((p) => p.configured)) warnings.push("No AI research platform is configured. Investigations will fail.");
   if (!env.trustProxy && process.env.NODE_ENV === "production") warnings.push("TRUST_PROXY is off: behind a load balancer every visitor shares one rate-limit bucket. Set TRUST_PROXY=true when a proxy sets X-Forwarded-For.");
-  if (process.env.VERCEL === "1" && !process.env.CRON_SECRET) warnings.push("CRON_SECRET is not set: long paid reports only progress while the customer's page is open or once a day via cron. Set CRON_SECRET (16+ characters) so jobs continue on their own.");
-  if (!env.runWorkerInProcess && process.env.VERCEL !== "1") warnings.push("RUN_WORKER_IN_PROCESS is off: make sure a separate worker (npm run worker) is running, or jobs will stay queued.");
+  // Jobs run inside requests on Vercel, or whenever no in-process worker is configured.
+  const inlineJobs = process.env.VERCEL === "1" || !env.runWorkerInProcess;
+  if (inlineJobs && !process.env.CRON_SECRET) warnings.push("CRON_SECRET is not set: jobs run inside requests, so long paid reports only progress while the customer's page is open (or at the daily cron). Set CRON_SECRET (16+ characters) so jobs continue on their own.");
+  if (inlineJobs && process.env.VERCEL !== "1") warnings.push("No in-process worker: jobs run inside requests. For long-running servers, RUN_WORKER_IN_PROCESS=true (or `npm run worker`) is more efficient.");
+
+  // Production configuration: presence only, never values.
+  const set = (k: string) => Boolean((process.env[k] ?? "").trim());
+  const required = ["DATABASE_URL", "APP_URL", "TOKEN_SECRET", "ADMIN_PASSWORD", "CRON_SECRET", "OPENAI_API_KEY", "GEMINI_API_KEY", "PERPLEXITY_API_KEY", "NOWPAYMENTS_API_KEY", "NOWPAYMENTS_IPN_SECRET"];
+  const mustBeOff = ["SIMULATED_RESEARCH", "ALLOW_TEST_PAYMENTS", "UNSAFE_ALLOW_PRIVATE_FETCH", "NOWPAYMENTS_SANDBOX"];
+  const isOn = (k: string) => ["1", "true", "yes"].includes((process.env[k] ?? "").trim().toLowerCase());
+  let pendingMigrations: string[] = [];
+  try {
+    const files = fs.readdirSync(path.join(process.cwd(), "migrations")).filter((f) => f.endsWith(".sql"));
+    const done = new Set((await q<{ name: string }>(`SELECT name FROM schema_migrations`)).map((r) => r.name));
+    pendingMigrations = files.filter((f) => !done.has(f));
+  } catch {
+    pendingMigrations = ["(could not check)"];
+  }
+  const checkout = checkoutStatus();
+  const config: [string, boolean, string][] = [
+    ...required.map((k): [string, boolean, string] => [k, set(k), set(k) ? "set" : "missing"]),
+    ...mustBeOff.map((k): [string, boolean, string] => [`${k}=false`, !isOn(k), isOn(k) ? "ON (unsafe in production)" : "off"]),
+    ["PAYMENT_PROVIDER=nowpayments", env.paymentProvider === "nowpayments", env.paymentProvider],
+    ["LEGAL_DOCS_APPROVED=true", isOn("LEGAL_DOCS_APPROVED"), isOn("LEGAL_DOCS_APPROVED") ? "approved" : "real checkout closed"],
+    ["APP_URL is https", env.appUrl.startsWith("https://"), env.appUrl.startsWith("https://") ? "yes" : "no"],
+    ["Database migrations applied", pendingMigrations.length === 0, pendingMigrations.length ? `pending: ${pendingMigrations.join(", ")}` : "all applied"],
+    ["Real checkout open", checkout.open && !checkout.testMode, checkout.open ? (checkout.testMode ? "test/sandbox only" : "open") : (checkout.reason ?? "closed")],
+  ];
 
   const count = (rows: { status: string; n: string }[], s: string) => Number(rows.find((r) => r.status === s)?.n ?? 0);
 
@@ -62,6 +90,23 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           ))}
         </div>
       )}
+
+      <Card className="mt-6 overflow-x-auto p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-medium">Production configuration</h2>
+          <p className="text-xs text-subtle">
+            {process.env.VERCEL === "1" ? `Vercel (${process.env.VERCEL_ENV ?? "unknown"}) · jobs run in-request · Fluid compute and pooling can’t be detected here` : "Self-hosted"} · values are never shown
+          </p>
+        </div>
+        <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {config.map(([k, ok, note]) => (
+            <li key={k} className="flex items-center justify-between gap-3 border-b border-line py-1.5">
+              <span className="font-mono text-xs">{k}</span>
+              <span className={ok ? "text-accent" : "text-danger"}>{ok ? "✓" : "✗"} <span className="text-xs text-subtle">{note}</span></span>
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">

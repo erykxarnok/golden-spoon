@@ -100,6 +100,7 @@ The app needs one long-running worker for investigations. Pick one of these setu
    - `PAYMENT_PROVIDER=nowpayments`, `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET`
    - `PAY_CURRENCY` (`usdc`, or e.g. `usdcsol` / `usdcmatic` for cheaper networks)
 4. Leave `SIMULATED_RESEARCH`, `ALLOW_TEST_PAYMENTS`, `UNSAFE_ALLOW_PRIVATE_FETCH` and `NOWPAYMENTS_SANDBOX` **unset**.
+5. Real-money checkout stays closed until you set `LEGAL_DOCS_APPROVED=true`, after the legal pages are completed and reviewed. `/admin` shows a production configuration checklist: which variables are set (never their values), which unsafe flags are on, pending migrations, and whether real checkout is open.
 
 **B. Vercel (serverless)**
 
@@ -140,6 +141,7 @@ Setup:
 | GET | `/api/i/:token` | Status, progress, preview (preview subset only), orders and unlock state. |
 | POST | `/api/i/:token/checkout` | `{package: spot\|agency\|growth, preparedBy?}`. Returns `{orderId, invoiceUrl, testMode}`. Reuses an open invoice. |
 | POST | `/api/i/:token/recheck` | Starts a re-check run (Agency and Growth packs). |
+| POST | `/api/i/:token/rotate` | Replaces the customer's private link: all old links stop working; the new one keeps the same expiry. |
 | GET | `/api/i/:token/report.pdf` | PDF of the full report (403 until paid). |
 | GET | `/api/order/:orderId` | Minimal public order status for the payment return page. |
 | POST | `/api/payments/nowpayments/webhook` | NOWPayments IPN (signature verified, then re-confirmed through the API). |
@@ -154,4 +156,5 @@ Setup:
 - **Competitor discovery:** the deterministic extractor uses list items and bold names in answers. It can miss competitors named only in plain prose; the user-supplied competitor list covers that.
 - **Refunds:** crypto refunds are sent manually from the NOWPayments dashboard or your wallet. Admin records the refund status, which revokes access.
 - **Customer email:** there is none, by design (no login). Customers must keep their link. Admin can reissue a link after the customer proves the payment with their order ID.
+- **Link lifetime:** links last 180 days. For paid packages they last until 30 days after the re-check window ends (Agency: 120 days, Growth: 395 days from payment). A refund caps them back to 180 days from creation. Customers can replace a leaked link from their investigation page, and admins can revoke or reissue links; reissued links keep the paid entitlement.
 - **Legal pages:** these are templates with `[PLACEHOLDERS]` and need review by a lawyer for your jurisdiction.

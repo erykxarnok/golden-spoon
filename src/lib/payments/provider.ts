@@ -164,6 +164,20 @@ export function testProvider(): PaymentProvider {
   };
 }
 
+/**
+ * Whether customers can start a checkout right now. Real-money checkout stays closed until the
+ * operator confirms the legal documents are complete and reviewed (LEGAL_DOCS_APPROVED=true).
+ * Test mode and the NOWPayments sandbox move no real money, so they are not gated.
+ */
+export function checkoutStatus(): { open: boolean; testMode: boolean; reason?: string } {
+  if (env.paymentProvider === "nowpayments") {
+    if (!env.nowpaymentsKey || !env.nowpaymentsIpnSecret) return { open: false, testMode: env.nowpaymentsSandbox, reason: "payments_not_configured" };
+    if (!env.nowpaymentsSandbox && process.env.LEGAL_DOCS_APPROVED !== "true") return { open: false, testMode: false, reason: "legal_review_pending" };
+    return { open: true, testMode: env.nowpaymentsSandbox };
+  }
+  return testPaymentsAllowed() ? { open: true, testMode: true } : { open: false, testMode: true, reason: "payments_not_configured" };
+}
+
 export function activeProvider(): PaymentProvider {
   return env.paymentProvider === "nowpayments" ? nowpayments() : testProvider();
 }

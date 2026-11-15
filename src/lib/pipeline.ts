@@ -234,11 +234,17 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
     await q(`UPDATE investigations SET site_profile = $2, simulated = simulated OR $3 WHERE id = $1`, [inv.id, { profile, siteError: crawl.error }, simulated]);
 
     await setProgress(inv.id, null, "Writing buyer questions");
-    const base = buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions });
-    // Top up with AI-written buyer questions so paid runs reach the package's promised count.
-    const missing = limits.questions - base.length;
-    const extra = full && llm && missing > 0 ? await aiExtraQuestions(llm, { businessName: inv.business_name, country: inv.country, profile, count: missing + 5 }) : [];
-    const questions = buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions, extra });
+    // Top up with AI-written buyer questions until the package's promised count is reached
+    // (up to 3 rounds, each told which questions already exist, so duplicates are not re-sent).
+    const build = (extra: Question[]) => buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions, extra });
+    const extra: Question[] = [];
+    let questions = build(extra);
+    for (let round = 0; full && llm && questions.length < limits.questions && round < 3; round++) {
+      const more = await aiExtraQuestions(llm, { businessName: inv.business_name, country: inv.country, profile, count: limits.questions - questions.length + 5, avoid: questions.map((x) => x.text), round });
+      if (more.length === 0) break;
+      extra.push(...more);
+      questions = build(extra);
+    }
     plan = { profile, questions, siteError: crawl.error };
     job.state = { ...job.state, plan };
     await saveJobState(job.id, job.state);

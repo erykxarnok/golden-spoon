@@ -23,7 +23,7 @@ export const POST = route("api.investigations.create", async (req: Request) => {
   const body = await req.json().catch(() => null);
   const parsed = investigationSchema.safeParse(body);
   if (!parsed.success) return errorJson("Please fix the highlighted fields.", 400, { fields: fieldErrors(parsed.error) });
-  if (parsed.data.company_fax) return json({ token: null }, 202); // honeypot hit: pretend success, do nothing
+  if (parsed.data.ref_code) return json({ token: null }, 202); // honeypot hit: pretend success, create nothing
 
   const token = await createInvestigation(parsed.data, ipHash);
   after(processInBackground);

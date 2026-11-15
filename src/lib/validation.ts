@@ -60,8 +60,9 @@ export const investigationSchema = z.object({
     .max(10, "Add at most 10 competitors.")
     .default([])
     .transform((list) => [...new Set(list.filter(Boolean))]),
-  // Honeypot: real users never fill this.
-  company_fax: z.string().max(0).optional().default(""),
+  // Honeypot: real users never fill this. Accepted by the schema so a filled trap is dropped
+  // silently by the API (no error tells the bot what tripped it).
+  ref_code: z.string().max(500).optional().default(""),
 });
 
 export type InvestigationInput = z.infer<typeof investigationSchema>;

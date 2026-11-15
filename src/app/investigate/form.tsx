@@ -87,8 +87,8 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
     setFormError(null);
     const allComps = compDraft.trim() ? [...new Set([...competitors, ...compDraft.split(",").map((s) => s.trim()).filter(Boolean)])] : competitors;
     // Honeypot is read from the DOM: bots fill inputs directly, which never updates React state.
-    const trap = (e.currentTarget as HTMLFormElement).elements.namedItem("company_fax") as HTMLInputElement | null;
-    const payload = { ...f, competitors: allComps, company_fax: trap?.value ?? "" };
+    const trap = (e.currentTarget as HTMLFormElement).elements.namedItem("ref_code") as HTMLInputElement | null;
+    const payload = { ...f, competitors: allComps, ref_code: trap?.value ?? "" };
     const parsed = investigationSchema.safeParse(payload);
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
@@ -213,7 +213,7 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
       */}
       <input
         type="text"
-        name="company_fax"
+        name="ref_code"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
@@ -235,7 +235,9 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
           )}
         </Button>
         <p className="mt-3 text-xs text-subtle">
-          We only read your public website. By continuing you agree to our <a href="/terms" className="underline underline-offset-2 hover:text-fg">terms</a> and <a href="/privacy" className="underline underline-offset-2 hover:text-fg">privacy policy</a>.
+          We read publicly accessible pages of your website. Paid reports also read public pages of competitors that AI answers cite or that you list. We never log in or bypass access restrictions. See our{" "}
+          <a href="/methodology" className="underline underline-offset-2 hover:text-fg">methodology</a>. By continuing you agree to our <a href="/terms" className="underline underline-offset-2 hover:text-fg">terms</a> and{" "}
+          <a href="/privacy" className="underline underline-offset-2 hover:text-fg">privacy policy</a>.
         </p>
       </div>
     </form>

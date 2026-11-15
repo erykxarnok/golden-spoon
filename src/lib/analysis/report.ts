@@ -95,6 +95,8 @@ export interface Report {
     shareOfVoice: number;
     avgPosition: number | null;
     byPlatform: Record<string, number>;
+    /** Quoted sentences from stored answers that name this competitor (observed evidence). */
+    evidence: { queryId: number; platform: string; quote: string }[];
   }[];
   answers: {
     queryId: number;
@@ -292,8 +294,16 @@ export function buildReport(input: BuildInput): Report {
         shareOfVoice: pct(hits.length, totalMentions),
         avgPosition: avg(hits.map((r) => r.competitor_mentions.find((m) => m.name === c.name)?.position ?? 0).filter((x) => x > 0)),
         byPlatform: byP,
+        evidence: hits.slice(0, 3).map((r) => ({
+          queryId: r.id,
+          platform: r.platform,
+          quote: r.competitor_mentions.find((m) => m.name === c.name)?.snippet || excerpt(r.response_text, 240),
+        })),
       };
     })
+    // A competitor found in answers must be backed by at least one stored answer; user-listed
+    // competitors are always shown (with 0 when AI never named them).
+    .filter((c) => c.source === "user" || c.answers > 0)
     .sort((a, b) => b.answers - a.answers);
 
   // --- Answers (AI recommendation analysis) ---
