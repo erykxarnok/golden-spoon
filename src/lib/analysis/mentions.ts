@@ -50,7 +50,8 @@ export function snippetFor(text: string, aliases: string[]): string {
   return (s ?? "").slice(0, 400);
 }
 
-const GENERIC = /^(the|a|an|best|top|pros|cons|pricing|price|features|overview|summary|conclusion|key|why|how|what|which|when|note|tip|bottom line|final|option|options|cost|ease of use|support|integrations?|verdict|recommendation|recommendations|step|example|considerations?)\b/i;
+const GENERIC = /^(the|a|an|best|top|pros|cons|pricing|price|prices|features?|overview|summary|conclusion|key|why|how|what|which|when|who|note|tip|tips|bottom line|final|option|options|cost|costs|ease|support|integrations?|verdict|recommendations?|step|example|considerations?|affordable|free|budget|easy|great|good|strong|ideal|notable|standout|drawbacks?|downsides?|highlights?|limitations?|benefits?|advantages?|disadvantages?|use cases?|target|scalability|security|performance|reporting|automation|analytics|customization|reviews?|ratings?|small|large|enterprise|startups?|teams?|businesses|agencies|other|more|also|yes|no|cheap|premium|paid|trial|setup|onboarding|compliance|reliability|value|quality|speed|experience|expertise|location|availability|services?|products?|solutions?|tools?|platforms?|software|apps?)\b/i;
+const CONNECTORS = new Set(["and", "of", "for", "the", "by", "with", "de", "&", "+"]);
 
 /**
  * Candidate business names from list items and bold text in an AI answer.
@@ -64,6 +65,8 @@ export function extractCandidateNames(text: string): string[] {
     if (n.split(" ").length > 5) return;
     if (!/^[\p{Lu}\p{N}]/u.test(n)) return;
     if (GENERIC.test(n)) return;
+    // Brand names are capitalised; a lowercase word after the first marks a label ("Ease of use").
+    if (n.split(" ").slice(1).some((w) => /^[a-z]{2,}$/.test(w) && !CONNECTORS.has(w))) return;
     if (/https?:|www\./i.test(n)) return;
     found.push(n);
   };

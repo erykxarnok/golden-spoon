@@ -23,22 +23,22 @@ export function MobileNav() {
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((o) => !o)}
-        className="grid size-9 place-items-center rounded-lg border border-line text-muted hover:text-fg"
+        className="grid size-10 place-items-center rounded-full border border-line bg-surface text-fg shadow-[var(--shadow-soft)]"
       >
         <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
           {open ? <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" /> : <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.6" />}
         </svg>
       </button>
       {open && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-16 border-b border-line bg-bg px-4 pb-6 pt-2">
+        <div id="mobile-menu" className="absolute inset-x-3 top-[76px] rounded-[22px] border border-line bg-surface px-4 pb-4 pt-2 shadow-[var(--shadow-float)]">
           <nav className="flex flex-col" aria-label="Mobile">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b border-line/60 py-3.5 text-[15px] text-fg">
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b border-line py-3.5 text-[16px] text-fg last:border-0">
                 {l.label}
               </Link>
             ))}
           </nav>
-          <Link href="/investigate" onClick={() => setOpen(false)} className="mt-5 flex h-12 items-center justify-center rounded-[10px] bg-lime text-[15px] font-medium text-lime-ink">
+          <Link href="/investigate" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-medium text-white">
             Check My Competitors
           </Link>
         </div>

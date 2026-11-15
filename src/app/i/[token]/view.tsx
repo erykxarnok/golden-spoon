@@ -13,7 +13,7 @@ const PLATFORM: Record<string, string> = { openai: "OpenAI", gemini: "Gemini", p
 export function InvestigationView({ token, initial }: { token: string; initial: InvestigationState }) {
   const [s, setS] = useState(initial);
   const [pollError, setPollError] = useState(false);
-  const running = s.status === "queued" || s.status === "running" || (s.package !== null && !s.fullReady && s.status !== "failed");
+  const running = s.status === "queued" || s.status === "running" || s.status === "full_running" || (s.package !== null && !s.fullReady && s.status !== "failed");
   const awaitingPayment = s.orders.some((o) => ["pending", "waiting", "confirming", "partially_paid"].includes(o.status)) && !s.package;
   const fails = useRef(0);
 
@@ -44,9 +44,13 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
       <div className="mt-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-subtle">{s.websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{s.businessName}</h1>
+          <h1 className="mt-1 text-4xl font-medium tracking-tight sm:text-5xl">{s.businessName}</h1>
         </div>
-        {s.packageName && <Badge tone="lime">{s.packageName}</Badge>}
+        {s.packageName && (
+          <span className="self-start sm:self-auto">
+            <Badge tone="lime">{s.packageName}</Badge>
+          </span>
+        )}
       </div>
 
       <div className="mt-6 space-y-3">
@@ -134,7 +138,7 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
           const state = idx < 0 ? (i === 0 && step !== "Queued" ? "active" : "todo") : i < idx ? "done" : i === idx ? "active" : "todo";
           return (
             <li key={label} className="flex items-center gap-3 text-sm">
-              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-lime bg-lime text-lime-ink" : state === "active" ? "border-lime text-lime" : "border-line-strong text-subtle")} aria-hidden>
+              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-lime bg-lime text-lime-ink" : state === "active" ? "border-lime text-accent" : "border-line-strong text-subtle")} aria-hidden>
                 {state === "done" ? "✓" : i + 1}
               </span>
               <span className={state === "todo" ? "text-subtle" : "text-fg"}>
@@ -162,7 +166,7 @@ function Preview({ s }: { s: InvestigationState }) {
   return (
     <section className="mt-10" aria-labelledby="preview-h">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="preview-h" className="text-2xl font-semibold tracking-tight">
+        <h2 id="preview-h" className="text-3xl font-medium tracking-tight">
           Free preview
         </h2>
         <p className="text-xs text-subtle">
@@ -171,13 +175,13 @@ function Preview({ s }: { s: InvestigationState }) {
       </div>
       <p className="mt-2 text-lg text-muted">{p.headline}</p>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr]">
+      <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr] [&>*]:min-w-0">
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">Brand visibility</p>
             <KindBadge kind="calculated" />
           </div>
-          <p className="mt-4 text-5xl font-semibold tracking-tight tabular-nums">
+          <p className="mt-4 text-6xl font-medium tracking-tight tabular-nums">
             {p.brandVisibility.rate}
             <span className="text-2xl text-subtle">%</span>
           </p>
@@ -210,8 +214,8 @@ function Preview({ s }: { s: InvestigationState }) {
             <ul className="mt-5 space-y-3.5">
               <li>
                 <div className="mb-1 flex justify-between text-sm">
-                  <span className="text-lime">{s.businessName} (you)</span>
-                  <span className="tabular-nums text-subtle">{p.brandVisibility.mentioned} answers</span>
+                  <span className="text-accent">{s.businessName} (you)</span>
+                  <span className="tabular-nums text-subtle">{p.brandVisibility.mentioned} {p.brandVisibility.mentioned === 1 ? "answer" : "answers"}</span>
                 </div>
                 <Bar value={p.brandVisibility.mentioned} max={maxComp} />
               </li>
@@ -221,7 +225,7 @@ function Preview({ s }: { s: InvestigationState }) {
                     <span className="truncate text-fg">
                       {c.name} {c.source === "discovered" && <span className="text-xs text-subtle">· found in answers</span>}
                     </span>
-                    <span className="flex-none tabular-nums text-subtle">{c.answers} answers</span>
+                    <span className="flex-none tabular-nums text-subtle">{c.answers} {c.answers === 1 ? "answer" : "answers"}</span>
                   </div>
                   <Bar value={c.answers} max={maxComp} tone="muted" />
                 </li>
@@ -249,7 +253,7 @@ function Preview({ s }: { s: InvestigationState }) {
                 </div>
                 <p className="mt-2 text-sm font-medium">“{e.question}”</p>
                 <p className="mt-1 text-sm text-muted">
-                  Named: {e.named.join(", ")} · {e.brandMentioned ? <span className="text-lime">{s.businessName} mentioned</span> : <span>{s.businessName} not mentioned</span>}
+                  Named: {e.named.join(", ")} · {e.brandMentioned ? <span className="text-accent">{s.businessName} mentioned</span> : <span>{s.businessName} not mentioned</span>}
                 </p>
                 <p className="mt-2 line-clamp-4 whitespace-pre-line border-l-2 border-line-strong pl-3 text-sm text-subtle">{e.excerpt}</p>
               </li>
@@ -258,7 +262,7 @@ function Preview({ s }: { s: InvestigationState }) {
         )}
       </Card>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">Sample citation sources</p>
@@ -353,7 +357,7 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
 
   return (
     <section id="unlock" className="mt-12 scroll-mt-20" aria-labelledby="unlock-h">
-      <h2 id="unlock-h" className="text-2xl font-semibold tracking-tight">
+      <h2 id="unlock-h" className="text-3xl font-medium tracking-tight">
         Unlock the full report
       </h2>
       <p className="mt-2 text-muted">One-time payment in crypto (USDC preferred). Your report unlocks automatically once the payment is confirmed.</p>
@@ -399,7 +403,7 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
       <ul className="mt-4 grid gap-1.5 text-sm text-muted sm:grid-cols-2">
         {selected.includes.map((i) => (
           <li key={i} className="flex gap-2">
-            <span className="text-lime" aria-hidden>
+            <span className="text-accent" aria-hidden>
               ✓
             </span>
             {i}
@@ -441,8 +445,8 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
     <Card className="mt-8 border-lime/40 p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-lime">Payment verified{s.testPayment ? " (TEST MODE: no real payment)" : ""}</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight">Your full report is ready</h2>
+          <p className="text-sm text-accent">Payment verified{s.testPayment ? " (TEST MODE: no real payment)" : ""}</p>
+          <h2 className="mt-1 text-3xl font-medium tracking-tight">Your full report is ready</h2>
           {s.status === "full_running" && <p className="mt-1 text-sm text-muted">A re-check run is in progress. You are viewing the previous report until it finishes.</p>}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">

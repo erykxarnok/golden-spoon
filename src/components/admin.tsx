@@ -49,7 +49,7 @@ export function AdminShell({ children, active, msg, link }: { children: React.Re
 export function StatusPill({ s }: { s: string }) {
   const tone =
     s === "paid" || s === "full_ready" || s === "done" || s === "ok" || s === "refunded"
-      ? "border-lime/40 text-lime"
+      ? "border-lime/40 text-accent"
       : s === "failed" || s === "expired" || s === "error"
         ? "border-danger/40 text-danger"
         : s === "partially_paid" || s === "requested" || s === "processing"

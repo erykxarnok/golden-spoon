@@ -7,7 +7,7 @@ import { fetchPage, type PageData } from "./research/fetch-site";
 import { aiExtraQuestions, aiProfile, buildQuestions, rulesProfile, type BusinessProfile, type Question } from "./research/questions";
 import { brandAliases } from "./analysis/mentions";
 import { buildReport, computeMentions, resolveCompetitors, type CompetitorDef, type QueryRow } from "./analysis/report";
-import { interpret } from "./analysis/interpret";
+import { filterCompetitors, interpret } from "./analysis/interpret";
 
 interface InvestigationRow {
   id: string;
@@ -28,6 +28,8 @@ async function setProgress(id: string, status: string | null, step: string, done
     `UPDATE investigations SET status = COALESCE($2, status), progress = $3, updated_at = now() WHERE id = $1`,
     [id, status, { step, done: done ?? null, total: total ?? null, at: new Date().toISOString() }],
   );
+  // Heartbeat: keeps long runs from being reclaimed as "stuck" by another worker.
+  await q(`UPDATE jobs SET locked_at = now() WHERE investigation_id = $1 AND status = 'running'`, [id]);
 }
 
 /** Runs async tasks with a concurrency limit. */
@@ -205,7 +207,8 @@ async function investigate(inv: InvestigationRow, job: Job) {
 
   await setProgress(inv.id, null, "Finding competitors and sources");
   const aliases = brandAliases(inv.business_name, inv.website_url);
-  const competitors = resolveCompetitors(rows, inv.competitors_input, aliases, limits.competitors, full ? 2 : 1);
+  let competitors = resolveCompetitors(rows, inv.competitors_input, aliases, limits.competitors, full ? 2 : 1);
+  if (llm) competitors = await filterCompetitors(llm, competitors, profile.category);
   await storeMentions(rows, aliases, competitors);
 
   const competitorPages = full ? await crawlCompetitors(inv, runId, rows, competitors, limits.competitorPages) : [];

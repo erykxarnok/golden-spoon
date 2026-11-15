@@ -2,9 +2,15 @@ import { errorJson, json, route, sameOrigin } from "@/lib/api";
 import { createInvestigation } from "@/lib/investigations";
 import { clientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { fieldErrors, investigationSchema } from "@/lib/validation";
+import { researchConnectors } from "@/lib/research/connectors";
+import { logError } from "@/lib/log";
 
 export const POST = route("api.investigations.create", async (req: Request) => {
   if (!sameOrigin(req)) return errorJson("Cross-origin request blocked.", 403);
+  if (researchConnectors().length === 0) {
+    await logError("api.investigations.create", "Refused: no AI research platform configured");
+    return errorJson("Investigations are temporarily unavailable. Please try again later.", 503);
+  }
   const ip = clientIp(req.headers);
   const ipHash = hashIp(ip);
   if (!(await rateLimit(`inv:ip:${ipHash}`, 5, 3600))) return errorJson("You have started several investigations recently. Please try again in an hour.", 429);
