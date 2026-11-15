@@ -2,7 +2,9 @@
 
 **Your competitors own the answers. Take your spot.**
 
-StealMySpot is an AI search visibility and competitive intelligence product. A business enters its website. StealMySpot asks the AI platforms (OpenAI, Gemini and Perplexity, through their official APIs) the questions its buyers ask, and records who gets recommended and which sources are cited. It then sells a one-time, evidence-backed report with ranked opportunities and execution plans. Payment is in crypto. Customers need no account.
+StealMySpot is an AI search visibility and competitive intelligence product. A business enters its website. StealMySpot asks the AI platforms (OpenAI, Anthropic Claude, Google Gemini and Perplexity, through their official APIs) the questions its buyers ask, and records who gets recommended and which sources are cited. It then sells a one-time, evidence-backed report with a headline finding, ranked opportunities, execution plans and included re-checks that show what changed. Customers pay by card (Stripe) or crypto (NOWPayments) and need no account.
+
+Pricing: AI Spot Report $149 (1 re-check), Agency Takeover Pack $299 (2 re-checks, white-label PDF), Growth Intelligence Pack $499 (4 re-checks), extra re-check $49. Findings guarantee: full refund if the report finds no opportunities. The reasoning for these choices is in `founder/` (board review, competitor map, simulated buyer panel, pricing and CFO model).
 
 ## Customer journey
 
@@ -96,8 +98,9 @@ The app needs one long-running worker for investigations. Pick one of these setu
    - `ADMIN_PASSWORD`
    - `TRUST_PROXY=true`
    - `RUN_WORKER_IN_PROCESS=true`
-   - At least one of `OPENAI_API_KEY`, `GEMINI_API_KEY` or `PERPLEXITY_API_KEY`
-   - `PAYMENT_PROVIDER=nowpayments`, `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET`
+   - At least one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` or `PERPLEXITY_API_KEY` (all four for full coverage)
+   - `PAYMENT_PROVIDER=live`, then `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (card) and/or `NOWPAYMENTS_API_KEY` + `NOWPAYMENTS_IPN_SECRET` (crypto)
+   - The business and legal details listed in `.env.example` (`LEGAL_ENTITY_NAME`, `SUPPORT_EMAIL`, …)
    - `PAY_CURRENCY` (`usdc`, or e.g. `usdcsol` / `usdcmatic` for cheaper networks)
 4. Leave `SIMULATED_RESEARCH`, `ALLOW_TEST_PAYMENTS`, `UNSAFE_ALLOW_PRIVATE_FETCH` and `NOWPAYMENTS_SANDBOX` **unset**.
 5. Real-money checkout stays closed until you set `LEGAL_DOCS_APPROVED=true`, after the legal pages are completed and reviewed. `/admin` shows a production configuration checklist: which variables are set (never their values), which unsafe flags are on, pending migrations, and whether real checkout is open.
@@ -123,7 +126,14 @@ Setup:
 6. Client IP detection for rate limits is automatic on Vercel. You don't need to set `TRUST_PROXY`.
 7. On the Pro plan you can change the cron schedule in `vercel.json` to every minute (`* * * * *`) for faster recovery. Hobby only allows daily crons.
 
-**NOWPayments setup**
+**Stripe setup (card payments)**
+
+1. In the Stripe Dashboard, copy the secret key into `STRIPE_SECRET_KEY` (start with an `sk_test_` key: test mode moves no real money and is not gated).
+2. Add a webhook endpoint `<APP_URL>/api/payments/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `charge.refunded`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+3. Buy a report with a [Stripe test card](https://docs.stripe.com/testing), check it unlocks, then refund it from `/admin/orders` ("Refund via Stripe") and check access is removed.
+4. Switch to live keys only after the legal pages are complete, and set `LEGAL_DOCS_APPROVED=true` after a lawyer's review.
+
+**NOWPayments setup (crypto, optional)**
 
 1. Create an account and generate an API key.
 2. Under Store Settings → IPN, generate the IPN secret key.
@@ -139,11 +149,12 @@ Setup:
 |---|---|---|
 | POST | `/api/investigations` | Create an investigation. Body `{websiteUrl, businessName, industry, country, description, competitors[]}`. Returns `{token}` with status 201, 400 with `fields` on validation errors, or 429 when rate limited. |
 | GET | `/api/i/:token` | Status, progress, preview (preview subset only), orders and unlock state. |
-| POST | `/api/i/:token/checkout` | `{package: spot\|agency\|growth, preparedBy?}`. Returns `{orderId, invoiceUrl, testMode}`. Reuses an open invoice. |
+| POST | `/api/i/:token/checkout` | `{package: spot\|agency\|growth\|recheck, method: card\|crypto, preparedBy?}`. `recheck` buys a $49 extra re-check for an unlocked report. Returns `{orderId, invoiceUrl, testMode}`. Reuses an open invoice. |
 | POST | `/api/i/:token/recheck` | Starts a re-check run (Agency and Growth packs). |
 | POST | `/api/i/:token/rotate` | Replaces the customer's private link: all old links stop working; the new one keeps the same expiry. |
 | GET | `/api/i/:token/report.pdf` | PDF of the full report (403 until paid). |
 | GET | `/api/order/:orderId` | Minimal public order status for the payment return page. |
+| POST | `/api/payments/stripe/webhook` | Stripe events (signature verified, then re-read from the Stripe API). |
 | POST | `/api/payments/nowpayments/webhook` | NOWPayments IPN (signature verified, then re-confirmed through the API). |
 | POST | `/api/payments/test/simulate` | Test mode only: `{orderId, outcome}` sends a signed event through the real handler. |
 | GET | `/api/health` | Database health check. |

@@ -67,7 +67,7 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
 export function PricingNotes() {
   return (
     <ul className="mx-auto mt-12 flex max-w-3xl flex-wrap justify-center gap-2 text-sm text-muted">
-      {["Paid in crypto (USDC preferred)", "No subscription, no account", "Free preview before you pay"].map((t) => (
+      {["Pay by card or crypto", "Re-check included in every report", "Refund if we find no opportunities", "No subscription, no account"].map((t) => (
         <li key={t} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5">
           <span className="size-1.5 rounded-full bg-lime ring-2 ring-lime/30" />
           {t}

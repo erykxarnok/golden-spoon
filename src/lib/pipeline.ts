@@ -6,7 +6,7 @@ import { analysisConnector, researchConnectors, type Citation, type Connector } 
 import { fetchPage, type PageData } from "./research/fetch-site";
 import { aiExtraQuestions, aiProfile, buildQuestions, rulesProfile, type BusinessProfile, type Question } from "./research/questions";
 import { brandAliases } from "./analysis/mentions";
-import { buildReport, computeMentions, resolveCompetitors, type CompetitorDef, type QueryRow } from "./analysis/report";
+import { buildReport, compareReports, computeMentions, resolveCompetitors, type CompetitorDef, type QueryRow, type Report } from "./analysis/report";
 import { filterCompetitors, interpret } from "./analysis/interpret";
 
 interface InvestigationRow {
@@ -181,6 +181,11 @@ export async function runJob(job: Job, deadline?: number): Promise<"done" | "yie
     await completeJob(job.id);
     return "done";
   }
+  if (job.kind === "full" && !inv.package) {
+    // Refunded (or never paid) before the job ran: nothing to deliver, so close the job quietly.
+    await completeJob(job.id);
+    return "done";
+  }
   try {
     if (job.kind === "regenerate") await regenerate(inv);
     else await investigate(inv, job, deadline);
@@ -221,36 +226,49 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
   const simulated = connectors.some((c) => c.platform === "simulated");
   const llm = analysisConnector();
 
+  // A re-check (a full run after an earlier full report) asks the same questions as that report,
+  // so "what changed" compares like with like.
+  const previous = full
+    ? await q1<{ run_id: string; content: Report }>(`SELECT run_id, content FROM reports WHERE investigation_id = $1 AND kind = 'full' ORDER BY created_at DESC LIMIT 1`, [inv.id])
+    : null;
+  const previousJobId = previous?.run_id.match(/^full-(\d+)$/)?.[1];
+  const previousPlan = previousJobId ? ((await q1<{ state: { plan?: RunPlan } }>(`SELECT state FROM jobs WHERE id = $1`, [previousJobId]))?.state?.plan ?? null) : null;
+
   // The plan (profile + questions) is computed once and saved, so resumed chunks ask the same questions.
   let plan = (job.state?.plan as RunPlan | undefined) ?? null;
   let customerPages: PageData[];
-  if (!plan) {
+  if (plan) {
+    await setProgress(inv.id, full ? "full_running" : "running", "Asking AI platforms");
+    customerPages = (await loadPages(runId, "customer")).map((p) => p.data);
+  } else {
     await setProgress(inv.id, full ? "full_running" : "running", "Reading your website");
     const crawl = await crawlCustomer(inv, runId);
     customerPages = crawl.pages;
 
-    await setProgress(inv.id, null, "Understanding your business");
-    const profile = llm ? await aiProfile(llm, { businessName: inv.business_name, industry: inv.industry, description: inv.description }, crawl.pages[0] ?? null) : rulesProfile(inv.industry, inv.description);
-    await q(`UPDATE investigations SET site_profile = $2, simulated = simulated OR $3 WHERE id = $1`, [inv.id, { profile, siteError: crawl.error }, simulated]);
+    if (previousPlan) {
+      // Re-check: a fresh read of the website (content gaps may have closed), same questions as last time.
+      plan = { profile: previousPlan.profile, questions: previousPlan.questions, siteError: crawl.error };
+    } else {
+      await setProgress(inv.id, null, "Understanding your business");
+      const profile = llm ? await aiProfile(llm, { businessName: inv.business_name, industry: inv.industry, description: inv.description }, crawl.pages[0] ?? null) : rulesProfile(inv.industry, inv.description);
+      await q(`UPDATE investigations SET site_profile = $2, simulated = simulated OR $3 WHERE id = $1`, [inv.id, { profile, siteError: crawl.error }, simulated]);
 
-    await setProgress(inv.id, null, "Writing buyer questions");
-    // Top up with AI-written buyer questions until the package's promised count is reached
-    // (up to 3 rounds, each told which questions already exist, so duplicates are not re-sent).
-    const build = (extra: Question[]) => buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions, extra });
-    const extra: Question[] = [];
-    let questions = build(extra);
-    for (let round = 0; full && llm && questions.length < limits.questions && round < 3; round++) {
-      const more = await aiExtraQuestions(llm, { businessName: inv.business_name, country: inv.country, profile, count: limits.questions - questions.length + 5, avoid: questions.map((x) => x.text), round });
-      if (more.length === 0) break;
-      extra.push(...more);
-      questions = build(extra);
+      await setProgress(inv.id, null, "Writing buyer questions");
+      // Top up with AI-written buyer questions until the package's promised count is reached
+      // (up to 3 rounds, each told which questions already exist, so duplicates are not re-sent).
+      const build = (extra: Question[]) => buildQuestions({ businessName: inv.business_name, country: inv.country, profile, competitors: inv.competitors_input, limit: limits.questions, extra });
+      const extra: Question[] = [];
+      let questions = build(extra);
+      for (let round = 0; full && llm && questions.length < limits.questions && round < 3; round++) {
+        const more = await aiExtraQuestions(llm, { businessName: inv.business_name, country: inv.country, profile, count: limits.questions - questions.length + 5, avoid: questions.map((x) => x.text), round });
+        if (more.length === 0) break;
+        extra.push(...more);
+        questions = build(extra);
+      }
+      plan = { profile, questions, siteError: crawl.error };
     }
-    plan = { profile, questions, siteError: crawl.error };
-    job.state = { ...job.state, plan };
+    job.state = { ...job.state, plan, ...(previousPlan ? { recheckOf: previous?.run_id } : {}) };
     await saveJobState(job.id, job.state);
-  } else {
-    await setProgress(inv.id, full ? "full_running" : "running", "Asking AI platforms");
-    customerPages = (await loadPages(runId, "customer")).map((p) => p.data);
   }
   const { profile, questions } = plan;
   const crawl = { pages: customerPages, error: plan.siteError };
@@ -284,6 +302,7 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
     platformInfo: connectors.map((c) => ({ platform: c.platform, label: c.label, model: c.model })),
     siteError: crawl.error,
   });
+  if (full && previous) report.progress = compareReports(previous.content, report);
   if (full && questions.length < limits.questions)
     report.limitations.push(`This run asked ${questions.length} of the ${limits.questions} questions in your package: fewer distinct buyer questions could be generated for this business. Contact support for a re-run or partial refund.`);
   if (full && llm) report.executiveSummary.aiNarrative = await interpret(llm, report);

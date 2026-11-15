@@ -21,7 +21,7 @@ export default function PricingPage() {
   return (
     <PageShell>
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHeading eyebrow="Pricing" title="Pay once. Keep the report." sub="Every package starts with a free preview, so you see real results before you pay anything. Prices are in US dollars, paid in crypto (USDC preferred)." center />
+        <SectionHeading eyebrow="Pricing" title="Pay once. Keep the report." sub="Every package starts with a free preview, so you see real results before you pay anything. Prices are in US dollars, paid by card or in crypto. Every report includes at least one re-check, and you get a refund if it finds no opportunities." center />
         <div className="mt-14">
           <PricingCards />
           <PricingNotes />

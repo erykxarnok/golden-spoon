@@ -92,9 +92,41 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
     if (opts.testPayment) doc.text("TEST MODE - unlocked by a test payment. No real payment was made.", { width: W });
   }
 
-  // ---- 1. Executive summary ----
+  // ---- Re-check: what changed ----
   doc.addPage();
+  if (r.progress) {
+    const pr = r.progress;
+    doc.font("Helvetica-Bold").fontSize(15).fillColor(INK).text(safe(`What changed since ${pr.previousGeneratedAt.slice(0, 10)}`), 56, doc.y, { width: W });
+    tag("calculated");
+    if (!pr.sameQuestions) p("The question set differs from the previous run, so changes are indicative.", MUTED, 9);
+    const delta = Math.round((pr.brandRate.after - pr.brandRate.before) * 10) / 10;
+    p(`Your visibility: ${pr.brandRate.before}% -> ${pr.brandRate.after}% (${delta > 0 ? "+" : ""}${delta} points).`, INK, 11);
+    for (const b of pr.byPlatform) p(`${b.label}: ${b.before === null ? "new" : `${b.before}%`} -> ${b.after}%`, MUTED, 9);
+    doc.moveDown(0.3);
+    table(
+      [{ label: "Competitor", w: 0.6 }, { label: "Before", w: 0.2 }, { label: "After", w: 0.2 }],
+      pr.competitors.slice(0, 10).map((c) => [c.name, String(c.before), String(c.after)]),
+    );
+    if (pr.nowCitedWithYou.length) p(`Now cited in answers that name you: ${pr.nowCitedWithYou.join(", ")}`, INK, 9);
+    if (pr.newSources.length) p(`New sources AI cites: ${pr.newSources.join(", ")}`, MUTED, 9);
+    if (pr.lostSources.length) p(`No longer cited: ${pr.lostSources.join(", ")}`, MUTED, 9);
+    doc.moveDown(1);
+  }
+
+  // ---- 1. Executive summary ----
   h2(1, "Executive summary");
+  if (r.heroFinding) {
+    const hf = r.heroFinding;
+    const y = doc.y;
+    doc.rect(56, y, W, 4).fill(LIME);
+    doc.moveDown(0.6);
+    doc.font("Helvetica-Bold").fontSize(8).fillColor(MUTED).text(`YOUR BIGGEST GAP  |  OPPORTUNITY INDEX ${hf.score}`, 56, doc.y, { width: W, characterSpacing: 0.6 });
+    doc.font("Helvetica-Bold").fontSize(13).fillColor(INK).text(safe(hf.headline), 56, doc.y, { width: W });
+    if (hf.evidence) p(`"${hf.evidence.quote.slice(0, 300)}" (answer #${hf.evidence.queryId})`, MUTED, 9);
+    if (hf.source) p(`Source behind it: ${hf.source}`, INK, 9);
+    if (hf.firstAction) p(`Do this first: ${hf.firstAction}`, INK, 10);
+    doc.moveDown(0.8);
+  }
   for (const pt of r.executiveSummary.points) {
     tag(pt.kind);
     p(pt.text);

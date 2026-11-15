@@ -134,6 +134,31 @@ export interface Report {
   plan30: { week: string; focus: string; tasks: { actionId: string; task: string }[] }[];
   limitations: string[];
   scoring: typeof SCORING_CONFIG;
+  /** The single most important finding, built only from stored answers (null when there is none). */
+  heroFinding?: HeroFinding | null;
+  /** Set on re-checks: what moved since the previous full report. */
+  progress?: Progress | null;
+}
+
+export interface HeroFinding {
+  headline: string;
+  competitor: string | null;
+  question: string | null;
+  source: string | null;
+  firstAction: string | null;
+  score: number;
+  evidence: Evidence | null;
+}
+
+export interface Progress {
+  previousGeneratedAt: string;
+  sameQuestions: boolean;
+  brandRate: { before: number; after: number };
+  byPlatform: { platform: string; label: string; before: number | null; after: number }[];
+  competitors: { name: string; before: number; after: number }[];
+  newSources: string[];
+  lostSources: string[];
+  nowCitedWithYou: string[];
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -459,6 +484,28 @@ export function buildReport(input: BuildInput): Report {
   const actions = buildActions(input.business.name, opportunities, contentGaps, labelOf);
   const { plan7, plan30 } = buildPlans(actions);
 
+  // --- Hero finding: the top opportunity, stated plainly, with its first fix and one quote ---
+  const top = opportunities[0];
+  let heroFinding: HeroFinding | null = null;
+  if (top) {
+    const competitor = top.competitors[0] ?? null;
+    const evidence = top.evidence[0] ?? null;
+    const fromAnswer = evidence ? ok.find((r) => r.id === evidence.queryId) : undefined;
+    const source = top.type === "source" ? (top.domain ?? null) : fromAnswer?.cited_urls[0] ? domainOf(fromAnswer.cited_urls[0].url, fromAnswer.cited_urls[0].title).domain : null;
+    heroFinding = {
+      headline:
+        top.type === "question"
+          ? `${competitor ?? "A competitor"} is recommended instead of ${input.business.name} for “${top.title}”`
+          : `${top.domain} is cited for ${competitor ?? "competitors"}, never for ${input.business.name}`,
+      competitor,
+      question: top.type === "question" ? top.title : null,
+      source,
+      firstAction: actions.find((a) => a.opportunityIds.includes(top.id))?.title ?? actions[0]?.title ?? null,
+      score: top.score,
+      evidence,
+    };
+  }
+
   // --- Limitations ---
   const limitations: string[] = [
     "Results come from official platform APIs with web search enabled. They can differ from what people see in consumer apps, which personalise answers and change over time.",
@@ -541,6 +588,8 @@ export function buildReport(input: BuildInput): Report {
     plan30,
     limitations,
     scoring: SCORING_CONFIG,
+    heroFinding,
+    progress: null,
   };
 }
 
@@ -675,6 +724,34 @@ function buildPlans(actions: Action[]) {
 }
 
 /** What the free preview reveals. Locked items are counted, never sent. */
+/** Compares a re-check with the previous full report. Observed counts only; no interpretation. */
+export function compareReports(prev: Report, cur: Report): Progress {
+  const prevQ = new Set(prev.answers.map((a) => a.question));
+  const curQ = new Set(cur.answers.map((a) => a.question));
+  const sameQuestions = prevQ.size === curQ.size && [...curQ].every((q) => prevQ.has(q));
+  const names = [...new Set([...prev.competitors.map((c) => c.name), ...cur.competitors.map((c) => c.name)])];
+  const prevDomains = new Set(prev.sources.topDomains.map((d) => d.domain));
+  const curDomains = new Set(cur.sources.topDomains.map((d) => d.domain));
+  const prevWithYou = new Set(prev.sources.topDomains.filter((d) => d.brandAlongside).map((d) => d.domain));
+  return {
+    previousGeneratedAt: prev.generatedAt,
+    sameQuestions,
+    brandRate: { before: prev.brandVisibility.rate, after: cur.brandVisibility.rate },
+    byPlatform: cur.brandVisibility.byPlatform.map((b) => ({
+      platform: b.platform,
+      label: b.label,
+      before: prev.brandVisibility.byPlatform.find((x) => x.platform === b.platform)?.rate ?? null,
+      after: b.rate,
+    })),
+    competitors: names
+      .map((name) => ({ name, before: prev.competitors.find((c) => c.name === name)?.answers ?? 0, after: cur.competitors.find((c) => c.name === name)?.answers ?? 0 }))
+      .sort((a, b) => b.after - a.after),
+    newSources: [...curDomains].filter((d) => !prevDomains.has(d)).slice(0, 10),
+    lostSources: [...prevDomains].filter((d) => !curDomains.has(d)).slice(0, 10),
+    nowCitedWithYou: cur.sources.topDomains.filter((d) => d.brandAlongside && !prevWithYou.has(d.domain)).map((d) => d.domain),
+  };
+}
+
 export function toPreview(r: Report) {
   return {
     kind: r.kind,
@@ -683,6 +760,9 @@ export function toPreview(r: Report) {
     business: r.business,
     coverage: r.coverage,
     headline: r.executiveSummary.headline,
+    // The preview shows the single most important finding and its first fix: something a quick
+    // manual check would not surface. The rest of the opportunities stay locked.
+    heroFinding: r.heroFinding ?? null,
     brandVisibility: { mentioned: r.brandVisibility.mentioned, total: r.brandVisibility.total, rate: r.brandVisibility.rate, byPlatform: r.brandVisibility.byPlatform },
     competitors: r.competitors.slice(0, 5).map((c) => ({ name: c.name, source: c.source, answers: c.answers, rate: c.rate })),
     evidence: r.answers.filter((a) => a.named.length > 0).slice(0, 3),

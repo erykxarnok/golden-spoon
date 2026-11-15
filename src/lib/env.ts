@@ -17,10 +17,15 @@ export const env = {
   geminiModel: str("GEMINI_MODEL", "gemini-2.5-flash"),
   perplexityKey: str("PERPLEXITY_API_KEY"),
   perplexityModel: str("PERPLEXITY_MODEL", "sonar"),
+  anthropicKey: str("ANTHROPIC_API_KEY"),
+  claudeModel: str("CLAUDE_MODEL", "claude-opus-5-5"),
   // Synthetic research data for local development. Every artefact is stamped "simulated".
   simulatedResearch: bool("SIMULATED_RESEARCH"),
 
-  paymentProvider: (str("PAYMENT_PROVIDER", "test") as "nowpayments" | "test"),
+  // "test" = clearly labelled test payments only; anything else = real providers (card and/or crypto).
+  paymentProvider: (str("PAYMENT_PROVIDER", "test") === "test" ? "test" : "live") as "live" | "test",
+  stripeKey: str("STRIPE_SECRET_KEY"),
+  stripeWebhookSecret: str("STRIPE_WEBHOOK_SECRET"),
   nowpaymentsKey: str("NOWPAYMENTS_API_KEY"),
   nowpaymentsIpnSecret: str("NOWPAYMENTS_IPN_SECRET"),
   nowpaymentsSandbox: bool("NOWPAYMENTS_SANDBOX"),

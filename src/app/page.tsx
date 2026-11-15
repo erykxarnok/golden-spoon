@@ -22,7 +22,7 @@ const STEPS = [
   {
     n: "02",
     t: "Discover their AI visibility",
-    d: "We ask OpenAI, Gemini and Perplexity the questions your buyers ask, and record who gets recommended and which sources they cite.",
+    d: "We ask ChatGPT’s, Claude’s, Gemini’s and Perplexity’s official APIs the questions your buyers ask, and record who gets recommended and which sources they cite.",
     art: (
       <div className="flex items-center" aria-hidden>
         <span className="relative z-40 grid size-16 place-items-center rounded-full bg-lime text-sm font-medium text-lime-ink ring-4 ring-bg">42%</span>
@@ -79,12 +79,12 @@ export default function Home() {
                   <span className="size-2 rounded-full bg-lime" /> OpenAI
                 </span>
                 <span className="ml-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-normal tracking-normal shadow-[var(--shadow-soft)]">
-                  <span className="size-2 rounded-full bg-ink" /> Gemini
+                  <span className="size-2 rounded-full bg-ink" /> Claude
                 </span>
               </span>
               <span className="absolute -right-4 bottom-3 hidden rotate-6 lg:block" aria-hidden>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-normal tracking-normal shadow-[var(--shadow-soft)]">
-                  <span className="size-2 rounded-full bg-line-strong" /> Perplexity
+                  <span className="size-2 rounded-full bg-line-strong" /> Gemini · Perplexity
                 </span>
               </span>
             </h1>
@@ -280,6 +280,7 @@ export default function Home() {
             <p className="text-xs text-subtle">Research runs through the official APIs of</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-12 gap-y-3 text-2xl font-medium tracking-tight text-fg/35">
               <span>OpenAI</span>
+              <span>Anthropic Claude</span>
               <span>Google Gemini</span>
               <span>Perplexity</span>
             </div>

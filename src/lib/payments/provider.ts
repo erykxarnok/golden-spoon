@@ -14,7 +14,7 @@ export interface PaymentEvent {
 }
 
 export interface PaymentProvider {
-  id: "nowpayments" | "test";
+  id: "nowpayments" | "stripe" | "test";
   testMode: boolean;
   createInvoice(o: { orderId: string; priceUsd: number; description: string; payCurrency: string }): Promise<{ invoiceId: string; invoiceUrl: string }>;
   /** Verifies the webhook signature and parses it. Returns null when the signature is invalid. */
@@ -164,26 +164,173 @@ export function testProvider(): PaymentProvider {
   };
 }
 
-/**
- * Whether customers can start a checkout right now. Real-money checkout stays closed until the
- * operator confirms the legal documents are complete and reviewed (LEGAL_DOCS_APPROVED=true).
- * Test mode and the NOWPayments sandbox move no real money, so they are not gated.
- */
-export function checkoutStatus(): { open: boolean; testMode: boolean; reason?: string } {
-  if (env.paymentProvider === "nowpayments") {
-    if (!env.nowpaymentsKey || !env.nowpaymentsIpnSecret) return { open: false, testMode: env.nowpaymentsSandbox, reason: "payments_not_configured" };
-    if (!env.nowpaymentsSandbox && process.env.LEGAL_DOCS_APPROVED !== "true") return { open: false, testMode: false, reason: "legal_review_pending" };
-    return { open: true, testMode: env.nowpaymentsSandbox };
-  }
-  return testPaymentsAllowed() ? { open: true, testMode: true } : { open: false, testMode: true, reason: "payments_not_configured" };
+// ---- Stripe (card payments) --------------------------------------------------------------------
+// Stripe Checkout in payment mode, with an invoice and receipt for the buyer's bookkeeping.
+// Docs: https://docs.stripe.com/api/checkout/sessions, https://docs.stripe.com/webhooks
+const STRIPE_API = "https://api.stripe.com/v1";
+const STRIPE_TOLERANCE_S = 300;
+
+async function stripeRequest<T>(method: "GET" | "POST", path: string, form?: Record<string, string>): Promise<T> {
+  if (!env.stripeKey) throw new Error("STRIPE_SECRET_KEY is not set.");
+  const res = await fetch(`${STRIPE_API}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${env.stripeKey}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: form ? new URLSearchParams(form).toString() : undefined,
+    signal: AbortSignal.timeout(20_000),
+  });
+  const data = (await res.json().catch(() => ({}))) as T & { error?: { message?: string } };
+  if (!res.ok) throw new Error(`Stripe ${path} failed (${res.status}): ${data.error?.message ?? "unknown error"}`);
+  return data;
 }
 
-export function activeProvider(): PaymentProvider {
-  return env.paymentProvider === "nowpayments" ? nowpayments() : testProvider();
+/** Verifies a Stripe-Signature header: HMAC-SHA256 of "<t>.<raw body>" with the endpoint secret. */
+export function verifyStripeSignature(rawBody: string, header: string, secret: string, nowS = Math.floor(Date.now() / 1000)): boolean {
+  if (!secret || !header) return false;
+  const parts = header.split(",").map((p) => p.trim().split("="));
+  const t = Number(parts.find(([k]) => k === "t")?.[1]);
+  if (!Number.isFinite(t) || Math.abs(nowS - t) > STRIPE_TOLERANCE_S) return false;
+  const expected = hmacHex("sha256", secret, `${t}.${rawBody}`);
+  return parts.filter(([k]) => k === "v1").some(([, v]) => /^[0-9a-f]+$/i.test(v ?? "") && safeEqualHex(expected, v.toLowerCase()));
+}
+
+type StripeSession = { id: string; status?: string; payment_status?: string; amount_total?: number; currency?: string; metadata?: Record<string, string>; payment_intent?: string | null };
+type StripeCharge = { id: string; refunded?: boolean; amount?: number; currency?: string; payment_intent?: string | null };
+type StripePI = { id: string; metadata?: Record<string, string> };
+
+function sessionStatus(s: StripeSession): OrderStatus | null {
+  if (s.status === "expired") return "expired";
+  if (s.status === "complete" && s.payment_status === "paid") return "paid";
+  if (s.status === "complete") return "confirming"; // async payment methods settle later
+  return null;
+}
+
+export function stripe(): PaymentProvider {
+  return {
+    id: "stripe",
+    testMode: env.stripeKey.startsWith("sk_test_"),
+    async createInvoice(o) {
+      const cents = String(Math.round(o.priceUsd * 100));
+      const session = await stripeRequest<{ id: string; url: string }>("POST", "/checkout/sessions", {
+        mode: "payment",
+        "line_items[0][quantity]": "1",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": cents,
+        "line_items[0][price_data][product_data][name]": o.description,
+        client_reference_id: o.orderId,
+        "metadata[order_id]": o.orderId,
+        "payment_intent_data[metadata][order_id]": o.orderId,
+        "invoice_creation[enabled]": "true",
+        success_url: `${env.appUrl}/order/${o.orderId}`,
+        cancel_url: `${env.appUrl}/order/${o.orderId}?cancelled=1`,
+      });
+      if (!session.id || !session.url) throw new Error("Stripe returned no checkout session.");
+      return { invoiceId: session.id, invoiceUrl: session.url };
+    },
+    verifyWebhook(rawBody, h) {
+      if (!verifyStripeSignature(rawBody, h.get("stripe-signature") ?? "", env.stripeWebhookSecret)) return null;
+      let evt: { type?: string; data?: { object?: StripeSession & StripeCharge } };
+      try {
+        evt = JSON.parse(rawBody);
+      } catch {
+        return null;
+      }
+      const obj = evt.data?.object;
+      if (!obj?.id) return null;
+      const statusByType: Record<string, OrderStatus> = {
+        "checkout.session.completed": "paid",
+        "checkout.session.async_payment_succeeded": "paid",
+        "checkout.session.async_payment_failed": "failed",
+        "checkout.session.expired": "expired",
+        "charge.refunded": "refunded",
+      };
+      const status = statusByType[evt.type ?? ""];
+      if (!status) return null;
+      const isCharge = evt.type === "charge.refunded";
+      // Every field is re-read from Stripe in confirm(); the body only says what to look up.
+      return {
+        paymentId: obj.id,
+        invoiceId: isCharge ? null : obj.id,
+        orderId: isCharge ? "" : (obj.metadata?.order_id ?? ""),
+        status,
+        priceAmount: 0,
+        priceCurrency: "",
+        amountPaid: null,
+      };
+    },
+    async confirm(event) {
+      if (event.status === "refunded") {
+        const charge = await stripeRequest<StripeCharge>("GET", `/charges/${encodeURIComponent(event.paymentId)}`);
+        if (!charge.refunded || !charge.payment_intent) throw new Error("Stripe charge is not fully refunded.");
+        const pi = await stripeRequest<StripePI>("GET", `/payment_intents/${encodeURIComponent(charge.payment_intent)}`);
+        return { paymentId: pi.id, invoiceId: null, orderId: pi.metadata?.order_id ?? "", status: "refunded", priceAmount: (charge.amount ?? 0) / 100, priceCurrency: (charge.currency ?? "").toLowerCase(), amountPaid: null };
+      }
+      const s = await stripeRequest<StripeSession>("GET", `/checkout/sessions/${encodeURIComponent(event.paymentId)}`);
+      const status = sessionStatus(s);
+      if (!status) throw new Error("Stripe session is not in a final state yet.");
+      return {
+        paymentId: s.payment_intent ?? s.id,
+        invoiceId: s.id,
+        orderId: s.metadata?.order_id ?? "",
+        status,
+        priceAmount: (s.amount_total ?? 0) / 100,
+        priceCurrency: (s.currency ?? "").toLowerCase(),
+        amountPaid: status === "paid" ? (s.amount_total ?? 0) / 100 : null,
+      };
+    },
+  };
+}
+
+/** Starts a full refund for a card order (admin action). The charge.refunded webhook finishes it. */
+export async function stripeRefund(paymentIntentId: string): Promise<void> {
+  await stripeRequest("POST", "/refunds", { payment_intent: paymentIntentId });
+}
+
+export type PayMethod = "card" | "crypto";
+
+const stripeConfigured = () => Boolean(env.stripeKey && env.stripeWebhookSecret);
+const nowpaymentsConfigured = () => Boolean(env.nowpaymentsKey && env.nowpaymentsIpnSecret);
+
+/**
+ * What customers can pay with right now. Real-money methods stay closed until the operator confirms
+ * the legal documents are complete and reviewed (LEGAL_DOCS_APPROVED=true). Test mode, Stripe test
+ * keys and the NOWPayments sandbox move no real money, so they are not gated.
+ */
+export function checkoutStatus(): { open: boolean; testMode: boolean; methods: PayMethod[]; reason?: string } {
+  if (env.paymentProvider === "test") {
+    return testPaymentsAllowed() ? { open: true, testMode: true, methods: ["card", "crypto"] } : { open: false, testMode: true, methods: [], reason: "payments_not_configured" };
+  }
+  const legal = process.env.LEGAL_DOCS_APPROVED === "true";
+  const methods: PayMethod[] = [];
+  let anyConfigured = false;
+  let testMode = true;
+  if (stripeConfigured()) {
+    anyConfigured = true;
+    const test = env.stripeKey.startsWith("sk_test_");
+    if (test || legal) {
+      methods.push("card");
+      testMode &&= test;
+    }
+  }
+  if (nowpaymentsConfigured()) {
+    anyConfigured = true;
+    if (env.nowpaymentsSandbox || legal) {
+      methods.push("crypto");
+      testMode &&= env.nowpaymentsSandbox;
+    }
+  }
+  if (methods.length) return { open: true, testMode, methods };
+  return { open: false, testMode: false, methods, reason: anyConfigured ? "legal_review_pending" : "payments_not_configured" };
+}
+
+/** The provider that handles a payment method in the current mode. */
+export function providerFor(method: PayMethod): PaymentProvider {
+  if (env.paymentProvider === "test") return testProvider();
+  return method === "card" ? stripe() : nowpayments();
 }
 
 export function providerById(id: string): PaymentProvider | null {
   if (id === "nowpayments") return nowpayments();
+  if (id === "stripe") return stripe();
   if (id === "test") return testProvider();
   return null;
 }

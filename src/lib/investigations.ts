@@ -1,10 +1,19 @@
 import { q, q1, tx } from "./db";
 import { enqueue } from "./jobs";
-import { PACKAGES, type PackageId } from "./packages";
+import { PACKAGES, RECHECK_ADDON, type OrderPackage, type PackageId } from "./packages";
 import { issueToken } from "./tokens";
 import { checkoutStatus } from "./payments/provider";
 import { toPreview, type PreviewData, type Report } from "./analysis/report";
 import type { InvestigationInput } from "./validation";
+
+/**
+ * Last day a re-check can be started: the package's window from the first report payment, or a
+ * year after the latest extra re-check purchase, whichever is later.
+ */
+const RECHECK_UNTIL_SQL = `SELECT GREATEST(
+    (SELECT min(paid_at) FROM orders WHERE investigation_id = $1 AND status = 'paid' AND package <> 'recheck') + ($2 || ' days')::interval,
+    (SELECT max(paid_at) FROM orders WHERE investigation_id = $1 AND status = 'paid' AND package = 'recheck') + ($3 || ' days')::interval
+  ) AS until`;
 
 export async function createInvestigation(input: InvestigationInput, ipHash: string): Promise<string> {
   return tx(async (c) => {
@@ -33,8 +42,8 @@ export interface InvestigationState {
   testPayment: boolean;
   preview: PreviewData | null;
   fullReady: boolean;
-  orders: { id: string; package: PackageId; status: string; invoiceUrl: string | null; testMode: boolean; createdAt: string }[];
-  checkout: { open: boolean; testMode: boolean };
+  orders: { id: string; package: OrderPackage; status: string; invoiceUrl: string | null; testMode: boolean; createdAt: string }[];
+  checkout: { open: boolean; testMode: boolean; methods: ("card" | "crypto")[] };
   /** When the customer's private link(s) stop working. */
   linkExpiresAt: string | null;
   error: string | null;
@@ -54,13 +63,14 @@ export async function getState(id: string): Promise<InvestigationState | null> {
   if (!inv) return null;
   const preview = await q1<{ content: Report }>(`SELECT content FROM reports WHERE investigation_id = $1 AND kind = 'preview' ORDER BY created_at DESC LIMIT 1`, [id]);
   const full = await q1<{ id: string }>(`SELECT id FROM reports WHERE investigation_id = $1 AND kind = 'full' LIMIT 1`, [id]);
-  const orders = await q<{ id: string; package: PackageId; status: string; invoice_url: string | null; test_mode: boolean; created_at: Date; paid_at: Date | null }>(
+  const orders = await q<{ id: string; package: OrderPackage; status: string; invoice_url: string | null; test_mode: boolean; created_at: Date; paid_at: Date | null }>(
     `SELECT id, package, status, invoice_url, test_mode, created_at, paid_at FROM orders WHERE investigation_id = $1 ORDER BY created_at DESC LIMIT 10`,
     [id],
   );
   const paid = orders.find((o) => o.status === "paid");
   const link = await q1<{ exp: Date | null }>(`SELECT max(expires_at) AS exp FROM access_tokens WHERE investigation_id = $1 AND revoked_at IS NULL`, [id]);
   const windowDays = inv.package ? PACKAGES[inv.package].limits.recheckWindowDays : 0;
+  const until = inv.package ? await q1<{ until: Date | null }>(RECHECK_UNTIL_SQL, [id, String(windowDays), String(RECHECK_ADDON.validDays)]) : null;
   return {
     status: inv.status,
     progress: inv.progress ?? {},
@@ -70,11 +80,11 @@ export async function getState(id: string): Promise<InvestigationState | null> {
     packageName: inv.package ? PACKAGES[inv.package].name : null,
     simulated: inv.simulated || Boolean(preview?.content.simulated),
     rechecksLeft: inv.rechecks_left,
-    recheckUntil: paid?.paid_at && windowDays ? new Date(paid.paid_at.getTime() + windowDays * 86400_000).toISOString() : null,
+    recheckUntil: until?.until ? until.until.toISOString() : null,
     testPayment: Boolean(paid?.test_mode),
     preview: preview ? toPreview(preview.content) : null,
     fullReady: Boolean(full) && Boolean(inv.package),
-    checkout: (({ open, testMode }) => ({ open, testMode }))(checkoutStatus()),
+    checkout: (({ open, testMode, methods }) => ({ open, testMode, methods }))(checkoutStatus()),
     linkExpiresAt: link?.exp ? link.exp.toISOString() : null,
     orders: orders.map((o) => ({ id: o.id, package: o.package, status: o.status, invoiceUrl: o.status === "pending" || o.status === "waiting" ? o.invoice_url : null, testMode: o.test_mode, createdAt: o.created_at.toISOString() })),
     // Customer-facing message only; technical detail stays in the admin view.
@@ -103,9 +113,8 @@ export async function requestRecheck(id: string): Promise<{ ok: true } | { ok: f
     if (!inv?.package) return { ok: false as const, error: "Re-checks are part of a paid package." };
     if (inv.rechecks_left <= 0) return { ok: false as const, error: "No re-check runs left on this package." };
     if (inv.status !== "full_ready") return { ok: false as const, error: "A run is already in progress." };
-    const { rows: paid } = await c.query<{ paid_at: Date }>(`SELECT paid_at FROM orders WHERE investigation_id = $1 AND status = 'paid' ORDER BY paid_at LIMIT 1`, [id]);
-    const windowDays = PACKAGES[inv.package].limits.recheckWindowDays;
-    if (!paid[0] || Date.now() > paid[0].paid_at.getTime() + windowDays * 86400_000) return { ok: false as const, error: "The re-check window for this package has ended." };
+    const { rows: win } = await c.query<{ until: Date | null }>(RECHECK_UNTIL_SQL, [id, String(PACKAGES[inv.package].limits.recheckWindowDays), String(RECHECK_ADDON.validDays)]);
+    if (!win[0]?.until || Date.now() > win[0].until.getTime()) return { ok: false as const, error: "The re-check window for this package has ended." };
     await c.query(`UPDATE investigations SET rechecks_left = rechecks_left - 1, status = 'full_running', updated_at = now() WHERE id = $1`, [id]);
     await enqueue(id, "full", c);
     return { ok: true as const };

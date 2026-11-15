@@ -26,7 +26,7 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
       <Shell>
         <p className="text-[11px] text-subtle">AI answers analysed</p>
         <p className="mt-3 text-[34px] font-medium leading-none tabular-nums">24</p>
-        <p className="mt-1 text-[11px] text-subtle">8 questions × 3 platforms</p>
+        <p className="mt-1 text-[11px] text-subtle">6 questions × 4 platforms</p>
       </Shell>
     ),
   },
@@ -109,9 +109,9 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
       <Shell>
         <p className="text-[11px] text-subtle">Platforms</p>
         <div className="mt-3 flex flex-col gap-1.5 text-[11px]">
-          {["OpenAI", "Gemini", "Perplexity"].map((p, i) => (
+          {["OpenAI", "Claude", "Gemini", "Perplexity"].map((p, i) => (
             <span key={p} className="inline-flex items-center gap-1.5">
-              <span className={`size-2 rounded-full ${["bg-lime", "bg-ink", "bg-line-strong"][i]}`} /> {p}
+              <span className={`size-2 rounded-full ${["bg-lime", "bg-ink", "bg-lime-dim", "bg-line-strong"][i]}`} /> {p}
             </span>
           ))}
         </div>

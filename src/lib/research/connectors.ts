@@ -1,6 +1,7 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { env } from "../env";
 
-export type Platform = "openai" | "gemini" | "perplexity" | "simulated";
+export type Platform = "openai" | "claude" | "gemini" | "perplexity" | "simulated";
 
 export interface Citation {
   url: string;
@@ -212,11 +213,74 @@ export const simulatedConnector = (): Connector => ({
   },
 });
 
+// ---- Anthropic Claude with the server-side web search tool -------------------------------------
+// Uses the official SDK. Server-side refusal fallbacks are enabled ("default" routing), so a
+// policy decline is retried on a fallback model inside the same call. Timeout and retries are
+// sized to fit the serverless chunk budget (see runner.ts).
+function claudeClient() {
+  return new Anthropic({ apiKey: env.anthropicKey, timeout: 75_000, maxRetries: 1 });
+}
+
+function claudeText(content: Anthropic.Beta.BetaContentBlock[]): { text: string; citations: Citation[] } {
+  let text = "";
+  const citations: Citation[] = [];
+  for (const block of content) {
+    if (block.type === "text") {
+      text += block.text;
+      for (const c of block.citations ?? []) {
+        if (c.type === "web_search_result_location") citations.push({ url: c.url, title: c.title ?? undefined });
+      }
+    } else if (block.type === "web_search_tool_result" && Array.isArray(block.content)) {
+      // Search errors arrive as an object, results as a list: only lists are sources.
+      for (const r of block.content) if (r.type === "web_search_result") citations.push({ url: r.url, title: r.title });
+    }
+  }
+  return { text, citations: dedupeCitations(citations) };
+}
+
+async function claudeCall(params: { system?: string; prompt: string; webSearch: boolean }): Promise<{ text: string; citations: Citation[]; raw: unknown }> {
+  const client = claudeClient();
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: params.prompt }];
+  const content: Anthropic.Beta.BetaContentBlock[] = [];
+  let last: Anthropic.Beta.BetaMessage | null = null;
+  // A long server-tool turn can pause; send it back so the server continues (max 3 resumes).
+  for (let i = 0; i < 4; i++) {
+    last = await client.beta.messages.create({
+      model: env.claudeModel,
+      max_tokens: 16000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      ...(params.system ? { system: params.system } : {}),
+      ...(params.webSearch ? { tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }] } : {}),
+      messages,
+    });
+    content.push(...last.content);
+    if (last.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: last.content });
+  }
+  if (last?.stop_reason === "refusal") throw new Error("Claude declined to answer this question (refusal).");
+  return { ...claudeText(content), raw: { id: last?.id, model: last?.model, stop_reason: last?.stop_reason, usage: last?.usage } };
+}
+
+export const claudeConnector = (): Connector => ({
+  platform: "claude",
+  label: "Anthropic Claude (web search)",
+  model: env.claudeModel,
+  async ask(prompt) {
+    const r = await claudeCall({ prompt, webSearch: true });
+    return { text: r.text, citations: r.citations, model: env.claudeModel, raw: r.raw };
+  },
+  async complete(system, user) {
+    return (await claudeCall({ system, prompt: user, webSearch: false })).text;
+  },
+});
+
 /** Research platforms that are configured. Simulated replaces them all when SIMULATED_RESEARCH=true. */
 export function researchConnectors(): Connector[] {
   if (env.simulatedResearch) return [simulatedConnector()];
   const list: Connector[] = [];
   if (env.openaiKey) list.push(openaiConnector());
+  if (env.anthropicKey) list.push(claudeConnector());
   if (env.geminiKey) list.push(geminiConnector());
   if (env.perplexityKey) list.push(perplexityConnector());
   return list;
@@ -226,6 +290,7 @@ export function researchConnectors(): Connector[] {
 export function analysisConnector(): Connector | null {
   if (env.simulatedResearch) return null;
   if (env.openaiKey) return openaiConnector();
+  if (env.anthropicKey) return claudeConnector();
   if (env.geminiKey) return geminiConnector();
   if (env.perplexityKey) return perplexityConnector();
   return null;
@@ -234,6 +299,7 @@ export function analysisConnector(): Connector | null {
 export function platformStatus(): { platform: Platform; label: string; model: string; configured: boolean }[] {
   return [
     { platform: "openai", label: "OpenAI (web search)", model: env.openaiModel, configured: Boolean(env.openaiKey) },
+    { platform: "claude", label: "Anthropic Claude (web search)", model: env.claudeModel, configured: Boolean(env.anthropicKey) },
     { platform: "gemini", label: "Google Gemini (Search grounding)", model: env.geminiModel, configured: Boolean(env.geminiKey) },
     { platform: "perplexity", label: "Perplexity (Sonar)", model: env.perplexityModel, configured: Boolean(env.perplexityKey) },
     { platform: "simulated", label: "Simulated (dev only)", model: "simulated-v1", configured: env.simulatedResearch },
@@ -242,6 +308,7 @@ export function platformStatus(): { platform: Platform; label: string; model: st
 
 export const PLATFORM_LABELS: Record<string, string> = {
   openai: "OpenAI",
+  claude: "Claude",
   gemini: "Gemini",
   perplexity: "Perplexity",
   simulated: "Simulated",

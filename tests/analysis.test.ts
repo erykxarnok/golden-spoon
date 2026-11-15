@@ -76,7 +76,11 @@ describe("report", () => {
     expect(rep.opportunities.every((o) => o.evidence.length > 0)).toBe(true);
     const preview = JSON.stringify(toPreview(rep));
     expect(preview).not.toContain("\"actions\":[");
-    expect(preview).not.toContain(rep.actions[0]?.title ?? "@@none@@");
+    // The preview reveals exactly one action (the hero finding's first step); every other action stays locked.
+    const hero = rep.heroFinding?.firstAction;
+    expect(hero).toBeTruthy();
+    for (const act of rep.actions.filter((x) => x.title !== hero)) expect(preview).not.toContain(act.title);
+    expect(rep.heroFinding?.headline).toContain("HubSpot");
   });
 });
 

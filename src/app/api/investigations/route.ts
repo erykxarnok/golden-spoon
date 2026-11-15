@@ -6,6 +6,7 @@ import { clientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { fieldErrors, investigationSchema } from "@/lib/validation";
 import { researchConnectors } from "@/lib/research/connectors";
 import { logError } from "@/lib/log";
+import { q1 } from "@/lib/db";
 
 export const maxDuration = 300;
 
@@ -20,6 +21,13 @@ export const POST = route("api.investigations.create", async (req: Request) => {
   if (!(await rateLimit(`inv:ip:${ipHash}`, 5, 3600))) return errorJson("You have started several investigations recently. Please try again in an hour.", 429);
   if (!(await rateLimit("inv:global", 300, 3600))) return errorJson("We are receiving unusually many requests. Please try again shortly.", 429);
 
+  // Cost guard: free previews are the largest API cost per sale (founder/cfo.md). Cap them per day.
+  const cap = Number(process.env.PREVIEW_DAILY_CAP ?? 200);
+  const today = await q1<{ n: string }>(`SELECT count(*) AS n FROM investigations WHERE created_at > date_trunc('day', now())`);
+  if (cap > 0 && Number(today?.n ?? 0) >= cap) {
+    await logError("api.investigations.create", "Daily free-preview cap reached", { cap });
+    return errorJson("We've reached today's limit for free previews. Please try again tomorrow.", 503);
+  }
   const body = await req.json().catch(() => null);
   const parsed = investigationSchema.safeParse(body);
   if (!parsed.success) return errorJson("Please fix the highlighted fields.", 400, { fields: fieldErrors(parsed.error) });

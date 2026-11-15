@@ -5,6 +5,7 @@ import { errorJson, isAdmin, route, sameOrigin } from "@/lib/api";
 import { q, tx } from "@/lib/db";
 import { enqueue } from "@/lib/jobs";
 import { env } from "@/lib/env";
+import { stripeRefund } from "@/lib/payments/provider";
 import { hashToken, issueToken, paidAccessDays, revokeTokens } from "@/lib/tokens";
 import { PACKAGES, type PackageId } from "@/lib/packages";
 
@@ -13,6 +14,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("rerun"), investigationId: z.uuid() }),
   z.object({ action: z.literal("reissue_link"), investigationId: z.uuid() }),
   z.object({ action: z.literal("revoke_link"), investigationId: z.uuid() }),
+  z.object({ action: z.literal("stripe_refund"), orderId: z.uuid() }),
   z.object({ action: z.literal("refund_status"), orderId: z.uuid(), refundStatus: z.enum(["none", "requested", "processing", "refunded", "denied"]), note: z.string().max(500).optional() }),
 ]);
 
@@ -63,6 +65,18 @@ export const POST = route("api.admin.actions", async (req: Request) => {
     case "revoke_link":
       await revokeTokens(a.investigationId);
       return back({ msg: "All links for this investigation are revoked." });
+    case "stripe_refund": {
+      const rows = await q<{ provider: string; status: string; provider_payment_id: string | null; refund_status: string }>(
+        `SELECT provider, status, provider_payment_id, refund_status FROM orders WHERE id = $1`,
+        [a.orderId],
+      );
+      const o = rows[0];
+      if (!o || o.provider !== "stripe" || o.status !== "paid" || !o.provider_payment_id) return back({ msg: "Only paid card (Stripe) orders can be refunded here." });
+      if (o.refund_status === "processing" || o.refund_status === "refunded") return back({ msg: "A refund is already in progress or done." });
+      await stripeRefund(o.provider_payment_id);
+      await q(`UPDATE orders SET refund_status = 'processing', admin_note = 'Stripe refund requested by admin', updated_at = now() WHERE id = $1`, [a.orderId]);
+      return back({ msg: "Stripe refund created. The order switches to refunded when Stripe confirms it (charge.refunded webhook)." });
+    }
     case "refund_status":
       await tx(async (c) => {
         const { rows } = await c.query<{ investigation_id: string }>(
