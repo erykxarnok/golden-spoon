@@ -1,0 +1,483 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { JourneySteps } from "@/components/journey";
+import { Badge, Bar, Button, Card, KindBadge, Notice, btnClass, cx } from "@/components/ui";
+import type { InvestigationState } from "@/lib/investigations";
+import { PACKAGE_LIST, type PackageId } from "@/lib/packages";
+
+const STEPS = ["Reading your website", "Understanding your business", "Writing buyer questions", "Asking AI platforms", "Finding competitors and sources", "Building your report"];
+const PLATFORM: Record<string, string> = { openai: "OpenAI", gemini: "Gemini", perplexity: "Perplexity", simulated: "Simulated" };
+
+export function InvestigationView({ token, initial }: { token: string; initial: InvestigationState }) {
+  const [s, setS] = useState(initial);
+  const [pollError, setPollError] = useState(false);
+  const running = s.status === "queued" || s.status === "running" || (s.package !== null && !s.fullReady && s.status !== "failed");
+  const awaitingPayment = s.orders.some((o) => ["pending", "waiting", "confirming", "partially_paid"].includes(o.status)) && !s.package;
+  const fails = useRef(0);
+
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/i/${token}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      setS(await res.json());
+      fails.current = 0;
+      setPollError(false);
+    } catch {
+      fails.current++;
+      if (fails.current >= 3) setPollError(true);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    if (!running && !awaitingPayment) return;
+    const t = setInterval(refresh, running ? 3000 : 5000);
+    return () => clearInterval(t);
+  }, [running, awaitingPayment, refresh]);
+
+  const stage = s.status === "failed" ? 1 : s.fullReady ? 3 : s.preview ? 2 : 1;
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+      <JourneySteps current={stage} />
+      <div className="mt-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm text-subtle">{s.websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{s.businessName}</h1>
+        </div>
+        {s.packageName && <Badge tone="lime">{s.packageName}</Badge>}
+      </div>
+
+      <div className="mt-6 space-y-3">
+        {s.simulated && (
+          <Notice tone="warn" title="Simulated data: development mode">
+            This investigation used the synthetic development connector. The answers, competitors and sources below are not real AI research.
+          </Notice>
+        )}
+        {pollError && <Notice tone="danger" title="Connection problem">We could not refresh the status. We will keep trying; your investigation continues on our servers.</Notice>}
+        <SaveLink token={token} />
+      </div>
+
+      {s.status === "failed" && (
+        <div className="mt-8">
+          <Notice tone="danger" title="This investigation could not be completed">
+            {s.error}
+            <div className="mt-3">
+              <Link href="/investigate" className={btnClass({ variant: "secondary", size: "sm" })}>
+                Start a new investigation
+              </Link>
+            </div>
+          </Notice>
+        </div>
+      )}
+
+      {(s.status === "queued" || s.status === "running") && <Progress s={s} />}
+      {s.package && !s.fullReady && s.status !== "failed" && <Progress s={s} paid />}
+
+      {s.fullReady && <FullReady token={token} s={s} onRecheck={refresh} />}
+
+      {s.preview && <Preview s={s} />}
+
+      {s.preview && !s.package && s.status === "preview_ready" && <Checkout token={token} s={s} onChange={refresh} />}
+    </div>
+  );
+}
+
+function SaveLink({ token }: { token: string }) {
+  const [copied, setCopied] = useState(false);
+  const [url, setUrl] = useState(`/i/${token}`);
+  useEffect(() => setUrl(`${window.location.origin}/i/${token}`), [token]);
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium">Save your private link</p>
+        <p className="text-xs text-subtle">No account needed. This link is the only way back to your preview and report. Keep it private.</p>
+      </div>
+      <div className="flex min-w-0 items-center gap-2">
+        <code className="min-w-0 truncate rounded-md bg-surface-3 px-2 py-1.5 font-mono text-xs text-muted sm:max-w-[16rem]">{url}</code>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(url);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {
+              /* clipboard blocked; the link is visible to copy manually */
+            }
+          }}
+        >
+          {copied ? "Copied" : "Copy"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
+  const step = s.progress.step ?? (paid ? "Queued" : "Queued");
+  const idx = STEPS.indexOf(step);
+  const pctDone = s.progress.total ? Math.round((100 * (s.progress.done ?? 0)) / s.progress.total) : null;
+  return (
+    <Card className="mt-8 p-6 sm:p-8">
+      <div className="flex items-center gap-3">
+        <span className="size-2 animate-pulse-dot rounded-full bg-lime" aria-hidden />
+        <h2 className="text-lg font-semibold">{paid ? "Payment confirmed. Building your full report." : "Investigating…"}</h2>
+      </div>
+      <p className="mt-1 text-sm text-muted">
+        {paid ? "We are asking the full question set on every platform. This usually takes 5–20 minutes. You can close this page and come back with your link." : "This usually takes 1–3 minutes. You can leave this page open."}
+      </p>
+      <ol className="mt-6 space-y-3" aria-live="polite">
+        {STEPS.map((label, i) => {
+          const state = idx < 0 ? (i === 0 && step !== "Queued" ? "active" : "todo") : i < idx ? "done" : i === idx ? "active" : "todo";
+          return (
+            <li key={label} className="flex items-center gap-3 text-sm">
+              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-lime bg-lime text-lime-ink" : state === "active" ? "border-lime text-lime" : "border-line-strong text-subtle")} aria-hidden>
+                {state === "done" ? "✓" : i + 1}
+              </span>
+              <span className={state === "todo" ? "text-subtle" : "text-fg"}>
+                {label}
+                {state === "active" && label === "Asking AI platforms" && s.progress.total ? ` (${s.progress.done ?? 0}/${s.progress.total})` : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {pctDone !== null && (
+        <div className="mt-6">
+          <Bar value={pctDone} />
+        </div>
+      )}
+      {idx < 0 && step !== "Queued" && <p className="mt-4 text-sm text-warn">{step}</p>}
+      {step === "Queued" && <p className="mt-4 text-sm text-subtle">Waiting for a free research worker…</p>}
+    </Card>
+  );
+}
+
+function Preview({ s }: { s: InvestigationState }) {
+  const p = s.preview!;
+  const maxComp = Math.max(1, ...p.competitors.map((c) => c.answers), p.brandVisibility.mentioned);
+  return (
+    <section className="mt-10" aria-labelledby="preview-h">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="preview-h" className="text-2xl font-semibold tracking-tight">
+          Free preview
+        </h2>
+        <p className="text-xs text-subtle">
+          {p.coverage.questions} questions · {p.coverage.answers} answers · {p.coverage.platforms.map((x) => PLATFORM[x.platform] ?? x.platform).join(", ")} · {new Date(p.generatedAt).toLocaleString()}
+        </p>
+      </div>
+      <p className="mt-2 text-lg text-muted">{p.headline}</p>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr]">
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Brand visibility</p>
+            <KindBadge kind="calculated" />
+          </div>
+          <p className="mt-4 text-5xl font-semibold tracking-tight tabular-nums">
+            {p.brandVisibility.rate}
+            <span className="text-2xl text-subtle">%</span>
+          </p>
+          <p className="mt-1 text-sm text-subtle">
+            Mentioned in {p.brandVisibility.mentioned} of {p.brandVisibility.total} buyer-question answers (preview sample)
+          </p>
+          <ul className="mt-6 space-y-3">
+            {p.brandVisibility.byPlatform.map((b) => (
+              <li key={b.platform}>
+                <div className="mb-1 flex justify-between text-sm">
+                  <span className="text-muted">{PLATFORM[b.platform] ?? b.label}</span>
+                  <span className="tabular-nums text-subtle">
+                    {b.mentioned}/{b.total}
+                  </span>
+                </div>
+                <Bar value={b.rate} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Competitor mentions</p>
+            <KindBadge kind="observed" />
+          </div>
+          {p.competitors.length === 0 ? (
+            <p className="mt-4 text-sm text-subtle">No competitors were named repeatedly in the preview answers, and none were supplied. The full report asks many more questions.</p>
+          ) : (
+            <ul className="mt-5 space-y-3.5">
+              <li>
+                <div className="mb-1 flex justify-between text-sm">
+                  <span className="text-lime">{s.businessName} (you)</span>
+                  <span className="tabular-nums text-subtle">{p.brandVisibility.mentioned} answers</span>
+                </div>
+                <Bar value={p.brandVisibility.mentioned} max={maxComp} />
+              </li>
+              {p.competitors.map((c) => (
+                <li key={c.name}>
+                  <div className="mb-1 flex justify-between gap-2 text-sm">
+                    <span className="truncate text-fg">
+                      {c.name} {c.source === "discovered" && <span className="text-xs text-subtle">· found in answers</span>}
+                    </span>
+                    <span className="flex-none tabular-nums text-subtle">{c.answers} answers</span>
+                  </div>
+                  <Bar value={c.answers} max={maxComp} tone="muted" />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
+      <Card className="mt-4 p-6">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium">AI recommendation evidence</p>
+          <KindBadge kind="observed" />
+        </div>
+        {p.evidence.length === 0 ? (
+          <p className="mt-4 text-sm text-subtle">No tracked competitor was named in the preview answers.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-line">
+            {p.evidence.map((e) => (
+              <li key={e.queryId} className="py-4 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
+                  <span className="rounded border border-line px-1.5 py-0.5 text-muted">{PLATFORM[e.platform] ?? e.platform}</span>
+                  <span>{e.model}</span>
+                  <span>· {new Date(e.askedAt).toLocaleString()}</span>
+                </div>
+                <p className="mt-2 text-sm font-medium">“{e.question}”</p>
+                <p className="mt-1 text-sm text-muted">
+                  Named: {e.named.join(", ")} · {e.brandMentioned ? <span className="text-lime">{s.businessName} mentioned</span> : <span>{s.businessName} not mentioned</span>}
+                </p>
+                <p className="mt-2 line-clamp-4 whitespace-pre-line border-l-2 border-line-strong pl-3 text-sm text-subtle">{e.excerpt}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Sample citation sources</p>
+            <KindBadge kind="observed" />
+          </div>
+          {p.sampleSources.length === 0 ? (
+            <p className="mt-4 text-sm text-subtle">The preview answers cited no sources.</p>
+          ) : (
+            <ul className="mt-4 space-y-2.5">
+              {p.sampleSources.map((d) => (
+                <li key={d.domain} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="truncate font-mono text-fg">{d.domain}</span>
+                  <span className="flex-none text-subtle">
+                    {d.label} · {d.citations}×
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {p.locked.sources > p.sampleSources.length && <p className="mt-4 text-xs text-subtle">+ {p.locked.sources - p.sampleSources.length} more domains in the full source analysis</p>}
+        </Card>
+
+        <Card className="relative overflow-hidden p-6">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Premium opportunities</p>
+            <span className="inline-flex items-center gap-1 text-xs text-subtle">
+              <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+                <rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+              Locked
+            </span>
+          </div>
+          <p className="mt-4 text-4xl font-semibold tabular-nums">{p.locked.opportunities}</p>
+          <p className="text-sm text-subtle">opportunities found in the preview sample</p>
+          {p.locked.opportunityTypes.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {p.locked.opportunityTypes.map((t) => (
+                <span key={t} className="rounded-md border border-line px-2 py-1 text-xs text-muted">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+          <p className="mt-4 text-xs text-subtle">
+            The full report re-runs research with the complete question set, then ranks every opportunity, with {p.locked.contentGaps} content gaps and {p.locked.weaknesses} competitor weaknesses already detected in this sample.
+          </p>
+        </Card>
+      </div>
+
+      <details className="mt-4 rounded-xl border border-line bg-surface px-5 py-4 text-sm">
+        <summary className="cursor-pointer text-muted">How to read these results</summary>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-subtle">
+          {p.limitations.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  );
+}
+
+function Checkout({ token, s, onChange }: { token: string; s: InvestigationState; onChange: () => void }) {
+  const [pkg, setPkg] = useState<PackageId>("spot");
+  const [preparedBy, setPreparedBy] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const open = s.orders.find((o) => ["pending", "waiting", "confirming", "partially_paid"].includes(o.status));
+  const selected = PACKAGE_LIST.find((p) => p.id === pkg)!;
+
+  async function pay() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch(`/api/i/${token}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ package: pkg, preparedBy: preparedBy || undefined }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.invoiceUrl) throw new Error(data.error ?? "Could not start checkout.");
+      try {
+        const map = JSON.parse(localStorage.getItem("sms:orders") ?? "{}");
+        map[data.orderId] = token;
+        localStorage.setItem("sms:orders", JSON.stringify(map));
+      } catch {
+        /* storage unavailable: the return page explains how to come back */
+      }
+      onChange();
+      window.location.assign(data.invoiceUrl);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not start checkout.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section id="unlock" className="mt-12 scroll-mt-20" aria-labelledby="unlock-h">
+      <h2 id="unlock-h" className="text-2xl font-semibold tracking-tight">
+        Unlock the full report
+      </h2>
+      <p className="mt-2 text-muted">One-time payment in crypto (USDC preferred). Your report unlocks automatically once the payment is confirmed.</p>
+
+      {open && (
+        <div className="mt-6">
+          <Notice tone="info" title={open.status === "partially_paid" ? "Partial payment received" : open.status === "confirming" ? "Payment detected, waiting for blockchain confirmation" : "Awaiting payment"}>
+            {open.status === "partially_paid" ? "The amount received is lower than the invoice. Complete the payment on the invoice page, or contact support." : "We are watching for your payment. This page updates automatically."}
+            {open.invoiceUrl && (
+              <div className="mt-3">
+                <a href={open.invoiceUrl} className={btnClass({ variant: "secondary", size: "sm" })}>
+                  Open invoice{open.testMode ? " (test mode)" : ""}
+                </a>
+              </div>
+            )}
+          </Notice>
+        </div>
+      )}
+
+      <div className="mt-6 grid gap-3 md:grid-cols-3" role="radiogroup" aria-label="Choose a package">
+        {PACKAGE_LIST.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={pkg === p.id}
+            onClick={() => setPkg(p.id)}
+            className={cx("rounded-[var(--radius-card)] border p-5 text-left transition-colors", pkg === p.id ? "border-lime bg-surface-2" : "border-line bg-surface hover:border-line-strong")}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold">{p.name}</span>
+              <span className={cx("grid size-4 place-items-center rounded-full border", pkg === p.id ? "border-lime" : "border-line-strong")} aria-hidden>
+                {pkg === p.id && <span className="size-2 rounded-full bg-lime" />}
+              </span>
+            </div>
+            <p className="mt-3 text-2xl font-semibold tabular-nums">${p.priceUsd}</p>
+            <p className="mt-1 text-xs text-subtle">
+              {p.limits.questions} questions · {p.limits.competitors} competitors{p.limits.rechecks ? ` · ${p.limits.rechecks} re-check${p.limits.rechecks > 1 ? "s" : ""}` : ""}
+            </p>
+          </button>
+        ))}
+      </div>
+      <ul className="mt-4 grid gap-1.5 text-sm text-muted sm:grid-cols-2">
+        {selected.includes.map((i) => (
+          <li key={i} className="flex gap-2">
+            <span className="text-lime" aria-hidden>
+              ✓
+            </span>
+            {i}
+          </li>
+        ))}
+      </ul>
+
+      {selected.limits.preparedBy && (
+        <div className="mt-6 max-w-md">
+          <label htmlFor="preparedBy" className="mb-2 block text-sm font-medium">
+            “Prepared by” name on the PDF <span className="font-normal text-subtle">(optional)</span>
+          </label>
+          <input id="preparedBy" maxLength={80} value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your agency name" className="block w-full rounded-[10px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] focus:border-lime/60 focus:outline-none focus:ring-2 focus:ring-lime/40" />
+        </div>
+      )}
+
+      {err && (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {err}
+        </p>
+      )}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button size="lg" onClick={pay} disabled={busy}>
+          {busy ? "Creating invoice…" : `Pay $${selected.priceUsd} with crypto →`}
+        </Button>
+        <p className="text-xs text-subtle">
+          Secure checkout by our payment processor. See the <Link href="/refunds" className="underline underline-offset-2">refund policy</Link>.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationState; onRecheck: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const canRecheck = s.rechecksLeft > 0 && s.status === "full_ready" && (!s.recheckUntil || new Date(s.recheckUntil) > new Date());
+  return (
+    <Card className="mt-8 border-lime/40 p-6 sm:p-8">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm text-lime">Payment verified{s.testPayment ? " (TEST MODE: no real payment)" : ""}</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight">Your full report is ready</h2>
+          {s.status === "full_running" && <p className="mt-1 text-sm text-muted">A re-check run is in progress. You are viewing the previous report until it finishes.</p>}
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link href={`/i/${token}/report`} className={btnClass({ size: "lg" })}>
+            Open full report
+          </Link>
+          <a href={`/api/i/${token}/report.pdf`} className={btnClass({ variant: "secondary", size: "lg" })}>
+            Download PDF
+          </a>
+        </div>
+      </div>
+      {s.rechecksLeft > 0 && (
+        <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted">
+            {s.rechecksLeft} re-check run{s.rechecksLeft > 1 ? "s" : ""} left{s.recheckUntil ? ` until ${new Date(s.recheckUntil).toLocaleDateString()}` : ""}. Re-run the research to measure progress.
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={!canRecheck || busy}
+            onClick={async () => {
+              if (!confirm("Start a re-check run now? This uses one of your re-checks.")) return;
+              setBusy(true);
+              const res = await fetch(`/api/i/${token}/recheck`, { method: "POST" });
+              const data = await res.json().catch(() => ({}));
+              setMsg(res.ok ? "Re-check started." : data.error ?? "Could not start a re-check.");
+              setBusy(false);
+              onRecheck();
+            }}
+          >
+            Start re-check
+          </Button>
+        </div>
+      )}
+      {msg && <p className="mt-3 text-sm text-muted" role="status">{msg}</p>}
+    </Card>
+  );
+}
