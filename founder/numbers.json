@@ -1,0 +1,27 @@
+{
+  "business": "StealMySpot (AI Spot Report, the entry tier)",
+  "unit": "paid AI Spot Report",
+  "price": 149.00,
+  "variable": [
+    {"label": "OpenAI answers with web search, 15 x ~$0.07 (estimate)", "cost": 1.05},
+    {"label": "Gemini grounded answers, 15 x ~$0.04 (published $35/1K prompts + tokens)", "cost": 0.60},
+    {"label": "Perplexity Sonar answers, 15 x ~$0.01 (estimate)", "cost": 0.15},
+    {"label": "Analysis calls (profile, questions, filter, interpretation), 4 x ~$0.03 (estimate)", "cost": 0.12},
+    {"label": "Free previews behind each sale: 20 previews x ~$0.51 (5% preview-to-paid, panel upper bound)", "cost": 10.20},
+    {"label": "NOWPayments fee, 1% of $149 (published)", "cost": 1.49}
+  ],
+  "fixed_monthly": [
+    {"label": "Vercel Pro (published $20/mo)", "cost": 20},
+    {"label": "Neon Postgres, typical small spend (Neon's own estimate)", "cost": 15},
+    {"label": "Domain, ~$15/year (estimate)", "cost": 1.25},
+    {"label": "Marketing (assumed $500/mo; founder had no preference)", "cost": 500},
+    {"label": "Salaries (assumed none in year 1; founder had no preference)", "cost": 0}
+  ],
+  "startup": [
+    {"label": "Lawyer review of privacy, terms, refunds + launch costs (assumed; founder had no preference)", "cost": 2500},
+    {"label": "10 real end-to-end test reports before launch (board condition), API cost (estimate)", "cost": 20}
+  ],
+  "days_per_month": 30,
+  "plan_per_day": 1,
+  "ramp_per_day": [0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.0]
+}
