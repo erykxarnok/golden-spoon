@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I might run the free preview out of curiosity, but I'm not paying an unknown company with no reviews or case studies, and certainly not in crypto. I've never bought anything with crypto and I'm not setting up a wallet to buy a report.",
+  "objection": "Crypto-only payment from a brand I've never heard of looks like a scam or a fly-by-night outfit, and there's no refund path. On top of that, AI answers shift every week, so a one-off snapshot goes stale fast, and it's API results, not what my clients' buyers actually see in ChatGPT.",
+  "would_change_my_mind": "Card payment through a normal processor with a refund guarantee, plus named agency case studies showing the action plan actually moved their AI visibility.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

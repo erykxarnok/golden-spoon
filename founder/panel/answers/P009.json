@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd probably run the free preview out of curiosity, but I'm not paying $149, let alone $499, to a company with no name, no reviews and no case studies. Crypto-only with no card option looks exactly like something I'd never get back if it went wrong.",
+  "objection": "Who is behind this? I can't find any reviews, and crypto-only payment means no chargeback and no proper invoice for my books. That's a red flag, not a feature.",
+  "would_change_my_mind": "A named company with real case studies from agencies like mine, plus a card payment option with a proper invoice.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 199,
+  "price_too_expensive": 450
+}

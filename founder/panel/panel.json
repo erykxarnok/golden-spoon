@@ -1,0 +1,98 @@
+{
+ "n": 20,
+ "seed": 48200,
+ "customer": {
+  "business": "StealMySpot, an online AI search visibility report (sold one-time, paid in crypto)",
+  "target": "Owners and marketing leads of small agencies, SaaS companies, e-commerce brands and B2B service firms who suspect AI assistants recommend their competitors",
+  "where": "Online, English-speaking markets (US, UK, Canada, Australia, EU)",
+  "age": [
+   26,
+   55
+  ],
+  "segments": [
+   {
+    "name": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+    "share": 0.35,
+    "income": [
+     55000,
+     180000
+    ]
+   },
+   {
+    "name": "Marketing lead at a SaaS or software company",
+    "share": 0.25,
+    "income": [
+     85000,
+     170000
+    ]
+   },
+   {
+    "name": "Founder of an e-commerce brand",
+    "share": 0.2,
+    "income": [
+     40000,
+     160000
+    ]
+   },
+   {
+    "name": "Owner of a B2B service business (consulting, IT, legal, accounting)",
+    "share": 0.2,
+    "income": [
+     60000,
+     220000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Already pays for an SEO suite",
+    "share": 0.2,
+    "how": "Has Semrush or Ahrefs and expects new features to show up there first."
+   },
+   {
+    "name": "Free tools first",
+    "share": 0.2,
+    "how": "Tries every free checker and grader before paying for anything."
+   },
+   {
+    "name": "Needs proof",
+    "share": 0.15,
+    "how": "Wants reviews, case studies or a named company behind a product before buying."
+   },
+   {
+    "name": "Justifies every dollar",
+    "share": 0.15,
+    "how": "Must explain each tool cost to a client, a boss or a partner."
+   },
+   {
+    "name": "Early adopter of AI tools",
+    "share": 0.15,
+    "how": "Buys new AI tools quickly and experiments with them."
+   },
+   {
+    "name": "Pays on a company card with expense rules",
+    "share": 0.15,
+    "how": "Needs an invoice and a normal card payment that bookkeeping accepts."
+   }
+  ],
+  "objections": [
+   "HubSpot has a free AI grader, why pay?",
+   "AI answers change every week, so a one-off report goes stale",
+   "Crypto only? I pay with a company card",
+   "Will following the plan actually change what ChatGPT says about us?",
+   "Why not a monthly tracker like Peec or Otterly instead?",
+   "It doesn't cover Claude or Google AI Overviews",
+   "Who is behind this? I can't find any reviews",
+   "I could just ask ChatGPT these questions myself"
+  ],
+  "habits": [
+   "you lost a deal last month and the prospect said they 'asked ChatGPT for options'",
+   "you spend Monday mornings on client reports",
+   "you have never bought anything with cryptocurrency",
+   "you hold a little crypto on an exchange from 2021",
+   "you pitch two or three new clients a month",
+   "your boss asked whether the company shows up in AI answers"
+  ]
+ },
+ "pitch": "StealMySpot: find out which competitors AI assistants recommend instead of you, and why.\nWe ask OpenAI, Google Gemini and Perplexity (through their official APIs, with web search on) the questions your buyers ask, store every answer and the sources they cite, and give you a report with ranked opportunities and a 7-day and 30-day action plan.\nFree preview first: 4 buyer questions per platform, no account needed. Results usually in a few minutes.\nFull reports are one-time payments, no subscription: $149 (15 questions per platform, 5 competitors), $499 for agencies (35 questions, 10 competitors, a client-ready PDF with your agency's name, 1 re-check within 90 days), $999 (60 questions, 15 competitors, 3 re-checks within a year).\nPayment is in crypto only (USDC preferred). No card payments.\nResults come from the platforms' APIs and can differ from what people see in the ChatGPT or Gemini apps."
+}

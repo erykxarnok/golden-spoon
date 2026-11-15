@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd run the free preview and probably use the screenshot in a pitch, but I'm not paying. Crypto-only kills it for me: my agency pays for tools on a card that goes into the books, and I'm not setting up a USDC wallet for a one-off report.",
+  "objection": "AI answers change every week, so a one-time report goes stale almost right away. One re-check in 90 days isn't monitoring. And if the API results don't match what my clients see in ChatGPT, I can't show it to a client with a straight face.",
+  "would_change_my_mind": "Card payment plus a cheap monthly tracking plan I could resell to clients, so the data stays fresh instead of being one frozen snapshot.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 149,
+  "price_too_expensive": 300
+}

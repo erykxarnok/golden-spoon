@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd probably run the free preview out of curiosity, but I'm not buying anything with USDC. My bookkeeper wants an invoice and a card charge, and I'm not setting up a crypto wallet so a $149 report fits my expense rules.",
+  "objection": "Crypto-only payment. To me that looks shady, and it doesn't work with how my company pays for anything. And honestly, Peec or Otterly would track this every month for less hassle.",
+  "would_change_my_mind": "Let me pay by normal card with a proper invoice. Then the $149 one-time report against my competitors is worth a try.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 700
+}

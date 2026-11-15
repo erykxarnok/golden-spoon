@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I might run the free preview to answer my boss, but I can't pay for the full report. It's crypto only, and our expense rules and bookkeeping need a normal card payment and an invoice. On top of that I can't find who runs this or any reviews.",
+  "objection": "Crypto only, from a company I can't look up, makes it impossible to expense and makes me wonder if it's legit.",
+  "would_change_my_mind": "Let me pay by normal card with a proper invoice, and show who is behind the company with some real reviews or case studies.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

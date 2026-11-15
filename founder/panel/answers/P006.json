@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd run the free preview out of curiosity, but I can't put a crypto payment on the company card or get finance to sign off on USDC to a vendor nobody's heard of. And I'd rather wait for Semrush to ship this as a feature in the suite I already pay for.",
+  "objection": "Crypto-only payment looks sketchy for a B2B tool, and I'm not convinced API answers match what ChatGPT actually tells our buyers, or that following a 30-day plan will move that needle.",
+  "would_change_my_mind": "Card or invoice payment, plus a case study showing a company's mentions in ChatGPT actually went up after following the plan.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

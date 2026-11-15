@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd run the free preview, and the $499 agency report with a white-label PDF is exactly the kind of thing I could resell to clients. But it's crypto only, and I can't put USDC on the company card or hand my bookkeeper a wallet transfer, so it's dead on arrival.",
+  "objection": "No card and no proper invoice means I can't expense it. On top of that, API answers can differ from what people see in the ChatGPT app, so I'm not sure following the plan actually moves what ChatGPT says about us or my clients.",
+  "would_change_my_mind": "Normal card payment with a proper invoice, plus some evidence that clients who followed the 30-day plan showed up more in real ChatGPT answers.",
+  "price_too_cheap": 49,
+  "price_cheap": 149,
+  "price_expensive": 499,
+  "price_too_expensive": 1200
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd probably run the free preview out of curiosity, but I'm not paying in USDC. I can't expense that or put it on a client invoice without a weird conversation with my accountant and the client. And a one-off snapshot of AI answers that shift every week is a hard sell to a client anyway.",
+  "objection": "The answers change week to week, and the API results may not even match what people see in ChatGPT. So I'd be charging a client for a stale report that might not reflect reality, and paying for it in crypto I can't explain on the books.",
+  "would_change_my_mind": "Card payment with a proper invoice, plus a cheap monthly re-check so I can show clients movement over time instead of one snapshot.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

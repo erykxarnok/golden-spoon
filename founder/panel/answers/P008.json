@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd probably run the free preview out of curiosity, but I'm not sending $149 in USDC to a company I've never heard of with no reviews or case studies. I pay for everything on the company card so my bookkeeping stays clean.",
+  "objection": "Crypto only, no card, no named company, no proof. That combination reads like something I'd regret, and I couldn't even expense it cleanly or dispute a charge if the report was junk.",
+  "would_change_my_mind": "Card payment through a normal processor, plus a couple of real case studies from B2B service firms like mine showing they changed something and won more leads.",
+  "price_too_cheap": 20,
+  "price_cheap": 79,
+  "price_expensive": 199,
+  "price_too_expensive": 400
+}

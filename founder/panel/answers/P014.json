@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd run the free preview for us and probably a client, because free checkers are what I do. But I've never touched crypto, and I'm not setting up a wallet and buying USDC just to pay for a report, so the $499 agency tier is out even if the preview looks good.",
+  "objection": "Crypto only, no card. That's a hassle for me and it looks sketchy, and I couldn't explain it to my bookkeeper or put it on a client invoice. On top of that, the results come from the APIs and might not match what my clients actually see in ChatGPT, so I'm not sure the action plan would change anything.",
+  "would_change_my_mind": "Card payment, plus some proof (a before-and-after re-check from a real client) that following the plan actually moved what ChatGPT recommends.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}
