@@ -25,9 +25,9 @@ const STEPS = [
     d: "We ask OpenAI, Gemini and Perplexity the questions your buyers ask, and record who gets recommended and which sources they cite.",
     art: (
       <div className="flex items-center" aria-hidden>
-        <span className="relative z-40 grid size-16 place-items-center rounded-full bg-lime text-sm font-medium text-lime-ink ring-4 ring-bg">46%</span>
+        <span className="relative z-40 grid size-16 place-items-center rounded-full bg-lime text-sm font-medium text-lime-ink ring-4 ring-bg">42%</span>
         <span className="relative z-30 -ml-3 -mt-5 grid size-12 place-items-center rounded-full bg-ink text-xs font-medium text-white ring-4 ring-bg">31%</span>
-        <span className="relative z-20 -ml-2 mt-4 grid size-10 place-items-center rounded-full bg-surface-3 text-[11px] font-medium ring-4 ring-bg">22%</span>
+        <span className="relative z-20 -ml-2 mt-4 grid size-10 place-items-center rounded-full bg-surface-3 text-[11px] font-medium ring-4 ring-bg">19%</span>
         <span className="relative z-10 -ml-1.5 -mt-3 grid size-8 place-items-center rounded-full bg-lime/50 text-[10px] font-medium ring-4 ring-bg">8%</span>
       </div>
     ),
@@ -188,9 +188,9 @@ export default function Home() {
             <p className="mt-1.5 text-sm leading-relaxed text-muted">Where the cited links come from, so you know where to show up.</p>
             <div className="mt-6 space-y-3 rounded-2xl md:mt-auto bg-surface p-4 shadow-[var(--shadow-soft)]">
               {[
-                ["Review platforms", 53],
-                ["Community", 24],
-                ["Editorial", 16],
+                ["Review platforms", 43],
+                ["Community", 29],
+                ["Editorial", 19],
               ].map(([l, v]) => (
                 <div key={l as string}>
                   <div className="mb-1 flex justify-between text-xs">

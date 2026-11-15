@@ -25,8 +25,8 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
     node: (
       <Shell>
         <p className="text-[11px] text-subtle">AI answers analysed</p>
-        <p className="mt-3 text-[34px] font-medium leading-none tabular-nums">48</p>
-        <p className="mt-1 text-[11px] text-subtle">across 3 platforms</p>
+        <p className="mt-3 text-[34px] font-medium leading-none tabular-nums">24</p>
+        <p className="mt-1 text-[11px] text-subtle">8 questions × 3 platforms</p>
       </Shell>
     ),
   },
@@ -40,7 +40,7 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
           <span className="grid size-6 place-items-center rounded-full bg-surface-2 text-[10px]">→</span>
         </div>
         <div className="mt-3 flex h-[70px] items-end gap-2">
-          {[46, 31, 22, 8].map((v, i) => (
+          {[42, 31, 19, 8].map((v, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
               <span className="text-[9px] tabular-nums text-subtle">{v}%</span>
               <div className={`hatch w-full rounded-md ${i === 3 ? "bg-ink" : "bg-lime"}`} style={{ height: `${v * 1.2}px` }} />

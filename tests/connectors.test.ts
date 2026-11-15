@@ -79,3 +79,22 @@ describe("SSRF protection", () => {
     }
   });
 });
+
+describe("question counts vs pricing promises", () => {
+  it("Spot (15) is met by templates alone, brand question always included", async () => {
+    const { buildQuestions, rulesProfile } = await import("@/lib/research/questions");
+    const qs = buildQuestions({ businessName: "Acme", country: "US", profile: rulesProfile("Other", "x".repeat(30)), competitors: [], limit: 15 });
+    expect(qs).toHaveLength(15);
+    expect(qs.some((q) => q.intent === "brand")).toBe(true);
+  });
+  it("accepts a large AI top-up batch (Growth needs ~45) and drops only invalid items", async () => {
+    const { aiExtraQuestions, rulesProfile, buildQuestions } = await import("@/lib/research/questions");
+    const items = Array.from({ length: 50 }, (_, i) => ({ text: `Which provider is best for use case number ${i}?`, intent: "best_for" }));
+    items.push({ text: "bad", intent: "best_for" });
+    const llm = { complete: async () => JSON.stringify(items) } as unknown as Parameters<typeof aiExtraQuestions>[0];
+    const extra = await aiExtraQuestions(llm, { businessName: "Acme", country: "US", profile: rulesProfile("Other", "x".repeat(30)), count: 50 });
+    expect(extra).toHaveLength(50);
+    const all = buildQuestions({ businessName: "Acme", country: "US", profile: rulesProfile("Other", "x".repeat(30)), competitors: [], limit: 60, extra });
+    expect(all).toHaveLength(60);
+  });
+});

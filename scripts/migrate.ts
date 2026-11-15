@@ -4,6 +4,10 @@ import { pool } from "../src/lib/db";
 
 // Applies migrations/*.sql in order, once each, inside a transaction.
 async function main() {
+  if (!process.env.DATABASE_URL) {
+    console.warn("migrate: DATABASE_URL is not set; skipping migrations.");
+    return;
+  }
   const db = pool();
   await db.query(`CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
   const dir = path.join(__dirname, "..", "migrations");

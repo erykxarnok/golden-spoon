@@ -11,6 +11,10 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pdfkit", "pg"],
+  // pdfkit loads its built-in font metrics from disk at runtime; serverless bundles must ship them.
+  outputFileTracingIncludes: {
+    "/api/i/[token]/report.pdf": ["./node_modules/pdfkit/js/data/**/*"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

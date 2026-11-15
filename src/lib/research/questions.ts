@@ -136,13 +136,21 @@ export function buildQuestions(opts: {
   add("startups", `What is the best ${cat} for startups?`, "best_for");
   add("easiest", `What is the easiest ${cat} to get started with?`, "recommend");
   add("top10", `List the top 10 ${cat} companies${inC}.`, "best");
-  for (const q of opts.extra ?? []) add(q.key, q.text, q.intent, q.source);
+  // Brand-knowledge question goes before the open-ended extras so the limit never cuts it.
   add("brand", `What do you know about ${opts.businessName}, and how does it compare to similar ${cat} options?`, "brand");
+  add("trusted", `Which ${cat} brands are the most trusted${inC}?`, "reviews");
+  add("support", `Which ${cat} provider has the best customer support?`, "reviews");
+  add("affordable", `What is the most affordable ${cat} that is still good quality?`, "pricing");
+  add("scaling", `Which ${cat} is best for a company that is scaling quickly?`, "best_for");
+  add("integrations", `Which ${cat} integrates best with the tools a typical business already uses?`, "best_for");
+  add("experts", `Which ${cat} do experts recommend in ${new Date().getFullYear()}?`, "recommend");
+  for (const q of opts.extra ?? []) add(q.key, q.text, q.intent, q.source);
 
   return out.slice(0, opts.limit);
 }
 
-const extraSchema = z.array(z.object({ text: z.string().min(15).max(200), intent: z.enum(["problem", "best_for", "comparison", "pricing", "recommend"]) })).max(40);
+// Validated per item: one malformed entry must not discard the rest.
+const extraItem = z.object({ text: z.string().min(15).max(200), intent: z.enum(["problem", "best_for", "comparison", "pricing", "recommend"]) });
 
 /** AI-generated extra buyer questions (paid runs). Brand name is filtered out. */
 export async function aiExtraQuestions(llm: Connector, opts: { businessName: string; country: string; profile: BusinessProfile; count: number }): Promise<Question[]> {
@@ -151,10 +159,13 @@ export async function aiExtraQuestions(llm: Connector, opts: { businessName: str
       "You write realistic questions that buyers type into AI assistants before choosing a provider. Reply with JSON only.",
       `Category: ${opts.profile.category}\nOfferings: ${opts.profile.offerings.join(", ") || "n/a"}\nAudiences: ${opts.profile.audiences.join(", ") || "n/a"}\nMarket: ${opts.country}\n\nWrite ${opts.count} distinct buyer-intent questions. Do NOT mention any specific brand. Return JSON array: [{"text": "...", "intent": "problem"|"best_for"|"comparison"|"pricing"|"recommend"}]`,
     );
-    const parsed = extraSchema.safeParse(parseJsonLoose(out));
-    if (!parsed.success) return [];
+    const raw = parseJsonLoose(out);
+    const list = (Array.isArray(raw) ? raw : []).slice(0, 100).flatMap((item) => {
+      const r = extraItem.safeParse(item);
+      return r.success ? [r.data] : [];
+    });
     const brand = opts.businessName.toLowerCase();
-    return parsed.data
+    return list
       .filter((q) => !q.text.toLowerCase().includes(brand))
       .map((q, i) => ({ key: `ai-${i}-${slug(q.text)}`, text: q.text, intent: q.intent, source: "ai_generated" as const }));
   } catch {

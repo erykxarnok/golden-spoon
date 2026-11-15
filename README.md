@@ -101,9 +101,26 @@ The app needs one long-running worker for investigations. Pick one of these setu
    - `PAY_CURRENCY` (`usdc`, or e.g. `usdcsol` / `usdcmatic` for cheaper networks)
 4. Leave `SIMULATED_RESEARCH`, `ALLOW_TEST_PAYMENTS`, `UNSAFE_ALLOW_PRIVATE_FETCH` and `NOWPAYMENTS_SANDBOX` **unset**.
 
-**B. Vercel (web) + separate worker**
+**B. Vercel (serverless)**
 
-Serverless functions can't run the background worker. Deploy the web app to Vercel with `RUN_WORKER_IN_PROCESS=false`. Then run `npm run worker` on any always-on host (Render background worker, Railway or a VM) with the same environment variables. Several workers can run safely at once.
+Vercel can't keep a background worker alive, so on Vercel jobs run automatically in time-boxed chunks inside requests (Next.js `after()`). Each chunk stops starting new API calls after about 110 seconds, saves its progress, and the next chunk resumes from there.
+
+The next chunk is started by:
+
+- the request that created the work (a new investigation, a payment webhook, a re-check or an admin action)
+- the customer's status polling while their page is open
+- a self-chained call to `/api/jobs/run`
+- a daily Vercel Cron safety net (`vercel.json`)
+
+Setup:
+
+1. **Fluid compute** must be on (the default for new projects). The job routes use `maxDuration = 300`.
+2. Set `CRON_SECRET` (16+ random characters, e.g. `openssl rand -hex 24`). It authorises `/api/jobs/run` for the cron and for the self-chained calls, so long paid reports keep running after the customer closes the tab.
+3. Set `APP_URL` to the production URL: it is used for self-chaining and payment callbacks.
+4. Use a **pooled** Postgres connection string (Neon, Supabase or Vercel Postgres pooler). The app uses at most 3 connections per function instance.
+5. The `vercel-build` script runs `scripts/migrate.ts` before `next build`, so schema changes apply on every deploy (it skips with a warning if `DATABASE_URL` isn't available at build time).
+6. Client IP detection for rate limits is automatic on Vercel. You don't need to set `TRUST_PROXY`.
+7. On the Pro plan you can change the cron schedule in `vercel.json` to every minute (`* * * * *`) for faster recovery. Hobby only allows daily crons.
 
 **NOWPayments setup**
 
@@ -128,6 +145,7 @@ Serverless functions can't run the background worker. Deploy the web app to Verc
 | POST | `/api/payments/nowpayments/webhook` | NOWPayments IPN (signature verified, then re-confirmed through the API). |
 | POST | `/api/payments/test/simulate` | Test mode only: `{orderId, outcome}` sends a signed event through the real handler. |
 | GET | `/api/health` | Database health check. |
+| GET/POST | `/api/jobs/run` | Processes queued jobs (requires `Authorization: Bearer CRON_SECRET`; 404 otherwise). |
 | POST | `/api/admin/login`, `/api/admin/logout`, `/api/admin/actions` | Admin session and actions: regenerate, rerun, reissue/revoke link, refund status. |
 
 ## Known limitations

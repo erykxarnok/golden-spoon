@@ -4,7 +4,7 @@ import { ADMIN_COOKIE, ipAllowed, verifyAdminSession } from "./lib/admin-auth";
 // Admin is never linked publicly. Unauthenticated requests get a plain 404, except the login page.
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const ip = process.env.TRUST_PROXY === "true" ? (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "") : "direct";
+  const ip = process.env.TRUST_PROXY === "true" || process.env.VERCEL === "1" ? (req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "") : "direct";
   const notFound = () => new NextResponse("Not found", { status: 404 });
 
   if (!ipAllowed(ip)) return notFound();
