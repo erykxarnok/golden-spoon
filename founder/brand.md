@@ -10,8 +10,11 @@ Every AI assistant is its own world, with its own shortlist. ChatGPT, Claude, Ge
 
 ## Promise and voice
 
-- **Headline:** AI is recommending someone. Make it you.
-- **One line:** See who ChatGPT, Claude, Gemini and Perplexity recommend instead of you, which sources they trust, and what to do to get into the answer.
+- **Positioning (founder's brief, 2026-12-03):** an AI visibility and brand intelligence company, not an SEO agency. See `strategy.md`.
+- **Headline:** We help brands become visible in the age of AI.
+- **Tagline:** AI visibility · Brand intelligence · Growth.
+- **Mission:** Help businesses become visible, recognised, trusted and recommended wherever people search for information, especially through AI.
+- **Secondary line (campaigns):** AI is recommending someone. Make it you.
 - **Voice:** plain, evidence-first, calm. No hype, no "dominate", no "steal". Every number traceable to a stored answer.
 
 ## Look
