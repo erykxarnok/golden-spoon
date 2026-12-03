@@ -3,13 +3,13 @@ import { PageShell } from "@/components/site";
 import { FaqList } from "@/components/faq-list";
 import { ButtonLink, SectionHeading } from "@/components/ui";
 
-export const metadata: Metadata = { title: "FAQ", description: "How StealMySpot measures AI recommendations, what the reports contain, and how payment works." };
+export const metadata: Metadata = { title: "FAQ", description: "How Fifty Worlds measures AI recommendations, what the reports contain, and how payment works." };
 
 export default function FaqPage() {
   return (
     <PageShell>
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHeading eyebrow="FAQ" title="Frequently asked questions" />
+        <SectionHeading eyebrow="FAQ" title={<>Frequently asked <span className="serif-accent text-violet">questions</span></>} />
         <div className="mt-10">
           <FaqList />
         </div>

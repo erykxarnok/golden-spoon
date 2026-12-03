@@ -16,7 +16,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
             <label htmlFor="password" className="mb-2 block text-sm">
               Password
             </label>
-            <input id="password" name="password" type="password" autoComplete="current-password" required className="block w-full rounded-[10px] border border-line-strong bg-surface-2 px-3.5 py-3 text-[15px] focus:border-lime/60 focus:outline-none focus:ring-2 focus:ring-lime/40" />
+            <input id="password" name="password" type="password" autoComplete="current-password" required className="block w-full rounded-[10px] border border-line-strong bg-surface-2 px-3.5 py-3 text-[15px] focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/40" />
           </div>
           {error && (
             <p className="text-sm text-danger" role="alert">

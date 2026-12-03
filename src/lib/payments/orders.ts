@@ -41,7 +41,7 @@ export async function createCheckout(investigationId: string, pkgId: PackageId, 
   if (!inv) throw new CheckoutError("Investigation not found.", 404);
   if (inv.package) throw new CheckoutError("This report is already unlocked.", 409);
   if (inv.status !== "preview_ready") throw new CheckoutError("Your free preview must finish before checkout.", 409);
-  return createOrder(investigationId, inv.simulated, pkgId, pkg.priceUsd, `StealMySpot ${pkg.name}`, pkg.limits.preparedBy ? preparedBy : null, method);
+  return createOrder(investigationId, inv.simulated, pkgId, pkg.priceUsd, `Fifty Worlds ${pkg.name}`, pkg.limits.preparedBy ? preparedBy : null, method);
 }
 
 /** Checkout for one extra re-check on an unlocked report. */
@@ -49,7 +49,7 @@ export async function createRecheckCheckout(investigationId: string, method: Pay
   const inv = await q1<{ package: string | null; simulated: boolean }>(`SELECT package, simulated FROM investigations WHERE id = $1`, [investigationId]);
   if (!inv) throw new CheckoutError("Investigation not found.", 404);
   if (!inv.package) throw new CheckoutError("Re-checks are for unlocked reports. Unlock the full report first.", 409);
-  return createOrder(investigationId, inv.simulated, RECHECK_ADDON.id, RECHECK_ADDON.priceUsd, `StealMySpot ${RECHECK_ADDON.name}`, null, method);
+  return createOrder(investigationId, inv.simulated, RECHECK_ADDON.id, RECHECK_ADDON.priceUsd, `Fifty Worlds ${RECHECK_ADDON.name}`, null, method);
 }
 
 async function createOrder(investigationId: string, simulated: boolean, pkgId: OrderPackage, priceUsd: number, description: string, preparedBy: string | null, method: PayMethod): Promise<OrderRow> {

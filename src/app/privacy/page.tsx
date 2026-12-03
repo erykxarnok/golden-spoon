@@ -10,7 +10,7 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy policy">
       <p>
-        This policy explains what <F k="legalName" />, registered at <F k="address" /> (“StealMySpot”, “we”), collects when you use StealMySpot, and why. Contact: <F k="privacyEmail" fallback={company("supportEmail")} />.
+        This policy explains what <F k="legalName" />, registered at <F k="address" /> (“Fifty Worlds”, “we”), collects when you use Fifty Worlds, and why. Contact: <F k="privacyEmail" fallback={company("supportEmail")} />.
       </p>
       <h2>What we collect</h2>
       <ul>

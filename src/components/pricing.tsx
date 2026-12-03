@@ -37,24 +37,24 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
           >
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-xl font-medium tracking-tight">{p.name}</h3>
-              {featured && <span className="rounded-full bg-lime px-2.5 py-1 text-[11px] font-medium text-lime-ink">Most popular</span>}
+              {featured && <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-medium text-brand-ink">Most popular</span>}
             </div>
             <p className={cx("mt-1.5 text-sm", featured ? "text-white/60" : "text-subtle")}>{p.bestFor}</p>
             <p className="mt-8 flex items-baseline">
               <span className={cx("mr-0.5 self-start pt-2 text-lg", featured ? "text-white/70" : "text-muted")}>$</span>
-              <span className={cx("text-[3.25rem] font-medium leading-none tracking-tight tabular-nums", featured && "text-lime")}>{p.priceUsd}</span>
+              <span className={cx("text-[3.25rem] font-medium leading-none tracking-tight tabular-nums", featured && "text-brand")}>{p.priceUsd}</span>
               <span className={cx("ml-2 text-sm", featured ? "text-white/60" : "text-subtle")}>one-time</span>
             </p>
             <p className={cx("mt-3 text-sm", featured ? "text-white/70" : "text-muted")}>{p.blurb}</p>
             <ul className={cx("mt-7 flex-1 space-y-3.5 border-t pt-7", featured ? "border-white/10" : "border-line")}>
               {p.includes.map((item, i) => (
                 <li key={item} className={cx("flex gap-3 text-sm", featured ? "text-white/85" : "text-muted")}>
-                  <Icon i={i} className={cx("mt-0.5", featured ? "text-lime" : "text-fg")} />
+                  <Icon i={i} className={cx("mt-0.5", featured ? "text-brand" : "text-fg")} />
                   {item}
                 </li>
               ))}
             </ul>
-            <Link href={href} className={btnClass({ variant: featured ? "lime" : "primary", size: "lg", className: "mt-9 w-full" })}>
+            <Link href={href} className={btnClass({ variant: featured ? "brand" : "primary", size: "lg", className: "mt-9 w-full" })}>
               {cta}
             </Link>
           </div>
@@ -69,7 +69,7 @@ export function PricingNotes() {
     <ul className="mx-auto mt-12 flex max-w-3xl flex-wrap justify-center gap-2 text-sm text-muted">
       {["Pay by card or crypto", "Re-check included in every report", "Refund if we find no opportunities", "No subscription, no account"].map((t) => (
         <li key={t} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5">
-          <span className="size-1.5 rounded-full bg-lime ring-2 ring-lime/30" />
+          <span className="size-1.5 rounded-full bg-brand ring-2 ring-brand/30" />
           {t}
         </li>
       ))}

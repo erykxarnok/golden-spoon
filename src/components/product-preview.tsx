@@ -12,7 +12,7 @@ function Ring({ value, size = 92, stroke = 9, label }: { value: number; size?: n
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-surface-3)" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-lime)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-brand)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
       </svg>
       <span className="absolute text-center">{label}</span>
     </div>
@@ -43,7 +43,7 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
           {[42, 31, 19, 8].map((v, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
               <span className="text-[9px] tabular-nums text-subtle">{v}%</span>
-              <div className={`hatch w-full rounded-md ${i === 3 ? "bg-ink" : "bg-lime"}`} style={{ height: `${v * 1.2}px` }} />
+              <div className={`hatch w-full rounded-md ${i === 3 ? "bg-ink" : "bg-brand"}`} style={{ height: `${v * 1.2}px` }} />
             </div>
           ))}
         </div>
@@ -85,7 +85,7 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
           </div>
         </div>
         <div className="mt-3 h-1.5 rounded-full bg-surface-3">
-          <div className="h-full w-[46%] rounded-full bg-lime" />
+          <div className="h-full w-[46%] rounded-full bg-brand" />
         </div>
       </Shell>
     ),
@@ -111,7 +111,7 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
         <div className="mt-3 flex flex-col gap-1.5 text-[11px]">
           {["OpenAI", "Claude", "Gemini", "Perplexity"].map((p, i) => (
             <span key={p} className="inline-flex items-center gap-1.5">
-              <span className={`size-2 rounded-full ${["bg-lime", "bg-ink", "bg-lime-dim", "bg-line-strong"][i]}`} /> {p}
+              <span className={`size-2 rounded-full ${["bg-brand", "bg-ink", "bg-brand-dim", "bg-line-strong"][i]}`} /> {p}
             </span>
           ))}
         </div>
@@ -123,7 +123,7 @@ const CARDS: { x: number; y: number; r: number; w: number; node: React.ReactNode
 /** Fan of floating report cards for the hero. Scales down on small screens instead of reflowing. */
 export function HeroCards() {
   return (
-    <div className="relative mx-auto h-[200px] w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] sm:h-[300px] lg:h-[340px]" aria-label="Illustrative example of a StealMySpot report" role="img">
+    <div className="relative mx-auto h-[200px] w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] sm:h-[300px] lg:h-[340px]" aria-label="Illustrative example of a Fifty Worlds report" role="img">
       <div className="absolute left-1/2 top-4 h-[300px] w-[1400px] origin-top -translate-x-1/2 scale-[0.64] sm:scale-[0.8] lg:scale-100">
         {CARDS.map((c, i) => (
           <div
@@ -135,7 +135,7 @@ export function HeroCards() {
             <div style={{ animation: `float ${6 + (i % 3)}s ease-in-out ${i * 0.4}s infinite` }}>{c.node}</div>
           </div>
         ))}
-        <svg className="absolute left-[80px] top-[240px] h-10 w-28 text-lime-dim" viewBox="0 0 112 40" aria-hidden>
+        <svg className="absolute left-[80px] top-[240px] h-10 w-28 text-brand-dim" viewBox="0 0 112 40" aria-hidden>
           <path d="M2 30 C 20 2, 34 2, 48 22 S 78 40, 92 14 T 110 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       </div>
@@ -153,9 +153,9 @@ export function AnswerMock() {
       </div>
       <p className="mt-3 text-[15px] font-medium">“What is the best BI tool for a growing startup?”</p>
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        Popular choices include <mark className="rounded bg-lime/60 px-1 text-fg">Northwind Analytics</mark>, which is easy to set up, and{" "}
-        <mark className="rounded bg-lime/60 px-1 text-fg">Contoso Metrics</mark>, although some teams find it expensive. For
-        lightweight dashboards, <mark className="rounded bg-lime/60 px-1 text-fg">Fabrikam BI</mark> is often recommended.
+        Popular choices include <mark className="rounded bg-brand/60 px-1 text-fg">Northwind Analytics</mark>, which is easy to set up, and{" "}
+        <mark className="rounded bg-brand/60 px-1 text-fg">Contoso Metrics</mark>, although some teams find it expensive. For
+        lightweight dashboards, <mark className="rounded bg-brand/60 px-1 text-fg">Fabrikam BI</mark> is often recommended.
       </p>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {["g2.com", "reddit.com", "bestbi.example"].map((d) => (

@@ -1,14 +1,20 @@
-# StealMySpot
+# Fifty Worlds
 
-**Your competitors own the answers. Take your spot.**
+**AI is recommending someone. Make it you.**
 
-StealMySpot is an AI search visibility and competitive intelligence product. A business enters its website. StealMySpot asks the AI platforms (OpenAI, Anthropic Claude, Google Gemini and Perplexity, through their official APIs) the questions its buyers ask, and records who gets recommended and which sources are cited. It then sells a one-time, evidence-backed report with a headline finding, ranked opportunities, execution plans and included re-checks that show what changed. Customers pay by card (Stripe) or crypto (NOWPayments) and need no account.
+Fifty Worlds is an AI search visibility and competitive intelligence product. A business enters its website. Fifty Worlds asks the AI platforms (OpenAI, Anthropic Claude, Google Gemini and Perplexity, through their official APIs) the questions its buyers ask, and records who gets recommended and which sources are cited. It then sells a one-time, evidence-backed report with a headline finding, ranked opportunities, execution plans and included re-checks that show what changed. Customers pay by card (Stripe) or crypto (NOWPayments) and need no account.
 
-Pricing: AI Spot Report $149 (1 re-check), Agency Takeover Pack $299 (2 re-checks, white-label PDF), Growth Intelligence Pack $499 (4 re-checks), extra re-check $49. Findings guarantee: full refund if the report finds no opportunities. The reasoning for these choices is in `founder/` (board review, competitor map, simulated buyer panel, pricing and CFO model).
+Pricing: AI Visibility Report $149 (1 re-check), Agency Pack $299 (2 re-checks, white-label PDF), Growth Pack $499 (4 re-checks), extra re-check $49. Findings guarantee: full refund if the report finds no opportunities. The reasoning for these choices is in `founder/` (board review, competitor map, simulated buyer panel, pricing and CFO model).
+
+## Design system
+
+"Aurora" palette, defined as tokens in `src/app/globals.css`: cool paper surfaces, deep-space ink (`ink`) for the hero, feature panels and footer, aurora mint (`brand`) as the fill colour with `brand-ink` text on it, and violet (`violet`) as the second light. Type is Geist Sans for UI and body, with Instrument Serif italic for accent words in headlines (`.serif-accent`). The hero's orbit graphic (`src/components/orbit.tsx`) is pure CSS and stops for users who prefer reduced motion. Text colours meet WCAG AA. The favicon is `src/app/icon.svg` and the share image is `src/app/opengraph-image.tsx`.
+
+Internal identifiers (database names such as `stealmyspot`, the `spot` package id) keep their old names so existing deployments and orders keep working. Only the user-facing brand changed.
 
 ## Customer journey
 
-Homepage → `/investigate` (form) → `/i/<token>` (live progress → free preview → package selection) → crypto invoice → `/order/<id>` (return page) → verified webhook unlocks → `/i/<token>/report` (full report) → PDF (`/api/i/<token>/report.pdf`).
+Homepage → `/investigate` (form) → `/i/<token>` (live progress → free preview → package selection) → card or crypto checkout → `/order/<id>` (return page) → verified webhook unlocks → `/i/<token>/report` (full report) → PDF (`/api/i/<token>/report.pdf`).
 
 ## Architecture
 

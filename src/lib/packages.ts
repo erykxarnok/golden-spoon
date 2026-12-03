@@ -25,7 +25,7 @@ export interface PackageDef {
 export const PACKAGES: Record<PackageId, PackageDef> = {
   spot: {
     id: "spot",
-    name: "AI Spot Report",
+    name: "AI Visibility Report",
     priceUsd: 149,
     blurb: "One business, the full competitive picture, plus a check that it's working.",
     bestFor: "Founders and in-house marketers",
@@ -42,13 +42,13 @@ export const PACKAGES: Record<PackageId, PackageDef> = {
   },
   agency: {
     id: "agency",
-    name: "Agency Takeover Pack",
+    name: "Agency Pack",
     priceUsd: 299,
     blurb: "Client-ready research you can resell, with proof of progress.",
     bestFor: "Marketing and AI automation agencies",
     limits: { questions: 35, competitors: 10, competitorPages: 10, rechecks: 2, recheckWindowDays: 120, preparedBy: true },
     includes: [
-      "Everything in AI Spot Report",
+      "Everything in AI Visibility Report",
       "35 buyer questions per platform",
       "Up to 10 competitors tracked and compared",
       "Teardown of up to 10 competitor pages",
@@ -58,13 +58,13 @@ export const PACKAGES: Record<PackageId, PackageDef> = {
   },
   growth: {
     id: "growth",
-    name: "Growth Intelligence Pack",
+    name: "Growth Pack",
     priceUsd: 499,
     blurb: "The widest coverage, re-measured every quarter.",
     bestFor: "SaaS, e-commerce and B2B teams investing in AI visibility",
     limits: { questions: 60, competitors: 15, competitorPages: 20, rechecks: 4, recheckWindowDays: 365, preparedBy: true },
     includes: [
-      "Everything in Agency Takeover Pack",
+      "Everything in Agency Pack",
       "60 buyer questions per platform",
       "Up to 15 competitors tracked and compared",
       "Teardown of up to 20 competitor pages",

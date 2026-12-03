@@ -10,11 +10,11 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of service">
       <p>
-        These terms govern your use of StealMySpot, operated by <F k="legalName" />, <F k="address" /> (“we”). By starting an investigation or making a purchase you agree to them.
+        These terms govern your use of Fifty Worlds, operated by <F k="legalName" />, <F k="address" /> (“we”). By starting an investigation or making a purchase you agree to them.
       </p>
       <h2>The service</h2>
       <p>
-        StealMySpot queries third-party AI platforms through their official APIs, analyses their answers and the sources they cite, and produces reports with recommendations. A free preview is limited. Paid packages are one-time purchases described on the <Link href="/pricing">pricing page</Link>; included re-checks must be started within the period stated for your package.
+        Fifty Worlds queries third-party AI platforms through their official APIs, analyses their answers and the sources they cite, and produces reports with recommendations. A free preview is limited. Paid packages are one-time purchases described on the <Link href="/pricing">pricing page</Link>; included re-checks must be started within the period stated for your package.
       </p>
       <h2>No guarantee of results</h2>
       <p>AI platforms change their answers over time and differ from their consumer apps. Our metrics describe a sample of answers at a point in time. Opportunity scores are a priority index, not a prediction. We do not guarantee that following our recommendations will cause any AI system to recommend you. The findings guarantee in our <Link href="/refunds">refund policy</Link> applies.</p>
@@ -34,7 +34,7 @@ export default function Terms() {
         See our <Link href="/refunds">refund policy</Link>.
       </p>
       <h2>Intellectual property</h2>
-      <p>You may use your report for your own business and, with Agency or Growth packs, share it with your clients. Quoted AI answers remain subject to the respective providers’ terms. The StealMySpot software, design and methodology remain ours.</p>
+      <p>You may use your report for your own business and, with Agency or Growth packs, share it with your clients. Quoted AI answers remain subject to the respective providers’ terms. The Fifty Worlds software, design and methodology remain ours.</p>
       <h2>Limitation of liability</h2>
       <p>
         To the extent permitted by law, our total liability for any claim relating to the service is limited to the amount you paid for the relevant report. <F k="liabilityCarveOuts" />

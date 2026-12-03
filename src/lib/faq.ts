@@ -1,6 +1,6 @@
 export const FAQ: { q: string; a: string }[] = [
   {
-    q: "What does StealMySpot actually do?",
+    q: "What does Fifty Worlds actually do?",
     a: "We ask AI assistants the questions your buyers ask, such as “What is the best CRM for small agencies?”, using the official OpenAI, Anthropic Claude, Google Gemini and Perplexity APIs with web search on. We record every answer and every cited source, find out which competitors get recommended instead of you, and turn that evidence into a ranked plan to win those recommendations.",
   },
   {
@@ -45,7 +45,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Can agencies use this for clients?",
-    a: "Yes. The Agency Takeover Pack and Growth Intelligence Pack add a “Prepared by” line with your agency name on the PDF, and include re-check runs so you can show progress.",
+    a: "Yes. The Agency Pack and Growth Pack add a “Prepared by” line with your agency name on the PDF, and include re-check runs so you can show progress.",
   },
   {
     q: "What if the investigation fails?",

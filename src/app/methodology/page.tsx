@@ -4,21 +4,21 @@ import { KindBadge, SectionHeading } from "@/components/ui";
 import { SCORING_CONFIG, SOURCE_TYPE_LABELS, type SourceType } from "@/lib/analysis/scoring";
 import { INTENT_LABELS, INTENT_WEIGHTS, type Intent } from "@/lib/research/questions";
 
-export const metadata: Metadata = { title: "Methodology", description: "How StealMySpot collects AI answers, extracts mentions and citations, and scores opportunities." };
+export const metadata: Metadata = { title: "Methodology", description: "How Fifty Worlds collects AI answers, extracts mentions and citations, and scores opportunities." };
 
 export default function MethodologyPage() {
   const w = SCORING_CONFIG.weights;
   return (
     <PageShell>
       <article className="prose-legal mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHeading eyebrow="Methodology" title="How we measure AI recommendations" sub="What we collect, what we calculate, and what we will not claim." />
+        <SectionHeading eyebrow="Methodology" title={<>How we measure <span className="serif-accent text-violet">AI recommendations</span></>} sub="What we collect, what we calculate, and what we will not claim." />
 
         <h2>1. Research process</h2>
         <ul>
           <li>We fetch your public homepage and up to four relevant pages (pricing, comparison, FAQ, reviews) with a clearly identified crawler. We never log in, bypass paywalls or ignore access restrictions.</li>
           <li>We identify your category, offerings and audiences, either with rules based on the industry you chose or, when an AI API is configured, with an AI interpretation of your own pages.</li>
           <li>We build buyer-intent questions (best-of lists, alternatives, comparisons, use cases, pricing, reviews). Except for one clearly separated “brand knowledge” question, the questions never contain your brand name, so a mention has to be earned.</li>
-          <li>We ask each question on every configured platform through its official API with web search on: OpenAI (Responses API, web search tool), Google Gemini (Google Search grounding) and Perplexity (Sonar). Each platform’s results are stored and reported separately.</li>
+          <li>We ask each question on every configured platform through its official API with web search on: OpenAI (Responses API, web search tool), Anthropic Claude (Messages API, web search tool), Google Gemini (Google Search grounding) and Perplexity (Sonar). Each platform’s results are stored and reported separately.</li>
           <li>For every answer we store the exact prompt, platform, model, timestamp, full response, cited URLs, and the brand and competitor mentions we extract.</li>
           <li>For paid reports we also fetch competitor pages that the AI cited, or that you listed, to compare content.</li>
         </ul>
@@ -78,10 +78,10 @@ export default function MethodologyPage() {
 
         <h2>6. What we do not claim</h2>
         <ul>
-          <li>API answers are not identical to what any individual sees in consumer apps such as ChatGPT, Gemini or Perplexity, which personalise and change over time.</li>
+          <li>API answers are not identical to what any individual sees in consumer apps such as ChatGPT, Claude, Gemini or Perplexity, which personalise and change over time.</li>
           <li>We do not invent competitors, citations, rankings, search volumes or statistics. If evidence is missing, the report says so.</li>
           <li>AI answers vary between runs. Our numbers describe the sample collected at the time shown in the report.</li>
-          <li>We are not affiliated with OpenAI, Google or Perplexity.</li>
+          <li>We are not affiliated with OpenAI, Anthropic, Google or Perplexity.</li>
         </ul>
       </article>
     </PageShell>

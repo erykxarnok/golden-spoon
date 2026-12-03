@@ -3,10 +3,11 @@ import type { Report } from "./analysis/report";
 import { INTENT_LABELS } from "./research/questions";
 import { PLATFORM_LABELS } from "./research/connectors";
 
-const INK = "#111113";
-const MUTED = "#5b5e66";
-const LINE = "#e3e4e8";
-const LIME = "#a3d912"; // print-friendly lime
+const INK = "#0a0d1f";
+const MUTED = "#4a5068";
+const LINE = "#e3e6ee";
+const BRAND = "#1fc99b"; // print-friendly aurora mint
+const VIOLET = "#6a4ff5";
 const KIND_LABEL = { observed: "OBSERVED", calculated: "CALCULATED", interpretation: "AI INTERPRETATION", recommendation: "RECOMMENDATION" } as const;
 
 // Built-in PDF fonts cover Latin-1 plus common punctuation; replace anything else.
@@ -19,7 +20,7 @@ const safe = (s: string) =>
     .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "?");
 
 export async function renderReportPdf(r: Report, opts: { testPayment: boolean }): Promise<Buffer> {
-  const doc = new PDFDocument({ size: "A4", margins: { top: 56, bottom: 56, left: 56, right: 56 }, info: { Title: `StealMySpot report - ${safe(r.business.name)}`, Author: "StealMySpot" }, bufferPages: true });
+  const doc = new PDFDocument({ size: "A4", margins: { top: 56, bottom: 56, left: 56, right: 56 }, info: { Title: `Fifty Worlds report - ${safe(r.business.name)}`, Author: "Fifty Worlds" }, bufferPages: true });
   const chunks: Buffer[] = [];
   doc.on("data", (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((resolve) => doc.on("end", () => resolve(Buffer.concat(chunks))));
@@ -30,7 +31,7 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
     if (doc.y > doc.page.height - 160) doc.addPage();
     doc.moveDown(1.2);
     const y = doc.y;
-    doc.rect(56, y + 2, 3, 16).fill(LIME);
+    doc.rect(56, y + 2, 3, 16).fill(BRAND);
     doc.font("Helvetica-Bold").fontSize(15).fillColor(INK).text(`${n}. ${safe(t)}`, 66, y, { width: W - 10 });
     doc.moveDown(0.5);
     doc.x = 56;
@@ -70,8 +71,9 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
   };
 
   // ---- Cover ----
-  doc.rect(0, 0, doc.page.width, 6).fill(LIME);
-  doc.font("Helvetica-Bold").fontSize(11).fillColor(INK).text("StealMySpot", 56, 56);
+  doc.rect(0, 0, doc.page.width * 0.6, 6).fill(BRAND);
+  doc.rect(doc.page.width * 0.6, 0, doc.page.width * 0.4, 6).fill(VIOLET);
+  doc.font("Helvetica-Bold").fontSize(11).fillColor(INK).text("Fifty Worlds", 56, 56);
   doc.font("Helvetica").fontSize(9).fillColor(MUTED).text("AI Search Visibility & Competitive Intelligence");
   doc.moveDown(5);
   doc.font("Helvetica").fontSize(11).fillColor(MUTED).text("AI Competitor Report");
@@ -118,7 +120,7 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
   if (r.heroFinding) {
     const hf = r.heroFinding;
     const y = doc.y;
-    doc.rect(56, y, W, 4).fill(LIME);
+    doc.rect(56, y, W, 4).fill(BRAND);
     doc.moveDown(0.6);
     doc.font("Helvetica-Bold").fontSize(8).fillColor(MUTED).text(`YOUR BIGGEST GAP  |  OPPORTUNITY INDEX ${hf.score}`, 56, doc.y, { width: W, characterSpacing: 0.6 });
     doc.font("Helvetica-Bold").fontSize(13).fillColor(INK).text(safe(hf.headline), 56, doc.y, { width: W });
@@ -250,7 +252,7 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
   const range = doc.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i++) {
     doc.switchToPage(i);
-    const footer = `StealMySpot | ${safe(r.business.name)} | Generated ${r.generatedAt.slice(0, 10)}${r.simulated ? " | SIMULATED DATA" : ""}${opts.testPayment ? " | TEST MODE" : ""} | Page ${i + 1} of ${range.count}`;
+    const footer = `Fifty Worlds | ${safe(r.business.name)} | Generated ${r.generatedAt.slice(0, 10)}${r.simulated ? " | SIMULATED DATA" : ""}${opts.testPayment ? " | TEST MODE" : ""} | Page ${i + 1} of ${range.count}`;
     doc.font("Helvetica").fontSize(7.5).fillColor(MUTED).text(footer, 56, doc.page.height - 36, { width: W, align: "center", lineBreak: false });
   }
   doc.end();

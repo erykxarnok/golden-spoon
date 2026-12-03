@@ -106,7 +106,7 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
         </div>
         {s.packageName && (
           <span className="self-start sm:self-auto">
-            <Badge tone="lime">{s.packageName}</Badge>
+            <Badge tone="brand">{s.packageName}</Badge>
           </span>
         )}
       </div>
@@ -220,7 +220,7 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
   return (
     <Card className="mt-8 p-6 sm:p-8">
       <div className="flex items-center gap-3">
-        <span className="size-2 animate-pulse-dot rounded-full bg-lime" aria-hidden />
+        <span className="size-2 animate-pulse-dot rounded-full bg-brand" aria-hidden />
         <h2 className="text-lg font-semibold">{paid ? "Payment confirmed. Building your full report." : "Investigating…"}</h2>
       </div>
       <p className="mt-1 text-sm text-muted">
@@ -231,7 +231,7 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
           const state = idx < 0 ? (i === 0 && step !== "Queued" ? "active" : "todo") : i < idx ? "done" : i === idx ? "active" : "todo";
           return (
             <li key={label} className="flex items-center gap-3 text-sm">
-              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-lime bg-lime text-lime-ink" : state === "active" ? "border-lime text-accent" : "border-line-strong text-subtle")} aria-hidden>
+              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-brand bg-brand text-brand-ink" : state === "active" ? "border-brand text-accent" : "border-line-strong text-subtle")} aria-hidden>
                 {state === "done" ? "✓" : i + 1}
               </span>
               <span className={state === "todo" ? "text-subtle" : "text-fg"}>
@@ -269,14 +269,14 @@ function Preview({ s }: { s: InvestigationState }) {
       <p className="mt-2 text-lg text-muted">{p.headline}</p>
 
       {p.heroFinding && (
-        <div className="mt-6 rounded-[var(--radius-card)] bg-ink p-6 text-white shadow-[var(--shadow-float)] sm:p-8">
+        <div className="space mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-float)] sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-lime">Your biggest gap</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Your biggest gap</p>
             <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {p.heroFinding.score}</span>
           </div>
           <p className="mt-3 text-balance text-xl font-medium leading-snug sm:text-2xl">{p.heroFinding.headline}</p>
           {p.heroFinding.evidence && (
-            <blockquote className="mt-4 border-l-2 border-lime/60 pl-3 text-sm text-white/70">
+            <blockquote className="mt-4 border-l-2 border-brand/60 pl-3 text-sm text-white/70">
               {p.heroFinding.evidence.quote.slice(0, 260)}
               {p.heroFinding.evidence.quote.length > 260 ? "\u2026" : ""}
               <span className="mt-1 block text-xs text-white/45">{PLATFORM[p.heroFinding.evidence.platform] ?? p.heroFinding.evidence.platform} answer, quoted as returned</span>
@@ -291,7 +291,7 @@ function Preview({ s }: { s: InvestigationState }) {
               </div>
             )}
             {p.heroFinding.firstAction && (
-              <div className="rounded-xl bg-lime px-4 py-3 text-lime-ink">
+              <div className="rounded-xl bg-brand px-4 py-3 text-brand-ink">
                 <p className="text-xs opacity-70">Do this first</p>
                 <p className="mt-0.5 font-medium">{p.heroFinding.firstAction}</p>
               </div>
@@ -480,7 +480,7 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
         One-time payment{s.checkout.methods.length > 1 ? " by card or crypto" : s.checkout.methods[0] === "crypto" ? " in crypto (USDC)" : " by card"}, no subscription. Your report unlocks automatically once the payment is verified.
       </p>
       <p className="mt-2 text-sm text-fg">
-        <span className="mr-1.5 inline-block size-1.5 rounded-full bg-lime align-middle ring-2 ring-lime/30" />
+        <span className="mr-1.5 inline-block size-1.5 rounded-full bg-brand align-middle ring-2 ring-brand/30" />
         Findings guarantee: if the full report finds no opportunities, you get a full refund.{" "}
         <Link href="/refunds" className="text-muted underline underline-offset-2">
           Details
@@ -510,12 +510,12 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
             role="radio"
             aria-checked={pkg === p.id}
             onClick={() => setPkg(p.id)}
-            className={cx("rounded-[var(--radius-card)] border p-5 text-left transition-colors", pkg === p.id ? "border-lime bg-surface-2" : "border-line bg-surface hover:border-line-strong")}
+            className={cx("rounded-[var(--radius-card)] border p-5 text-left transition-colors", pkg === p.id ? "border-brand bg-surface-2" : "border-line bg-surface hover:border-line-strong")}
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold">{p.name}</span>
-              <span className={cx("grid size-4 place-items-center rounded-full border", pkg === p.id ? "border-lime" : "border-line-strong")} aria-hidden>
-                {pkg === p.id && <span className="size-2 rounded-full bg-lime" />}
+              <span className={cx("grid size-4 place-items-center rounded-full border", pkg === p.id ? "border-brand" : "border-line-strong")} aria-hidden>
+                {pkg === p.id && <span className="size-2 rounded-full bg-brand" />}
               </span>
             </div>
             <p className="mt-3 text-2xl font-semibold tabular-nums">${p.priceUsd}</p>
@@ -541,7 +541,7 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
           <label htmlFor="preparedBy" className="mb-2 block text-sm font-medium">
             “Prepared by” name on the PDF <span className="font-normal text-subtle">(optional)</span>
           </label>
-          <input id="preparedBy" maxLength={80} value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your agency name" className="block w-full rounded-[10px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] focus:border-lime/60 focus:outline-none focus:ring-2 focus:ring-lime/40" />
+          <input id="preparedBy" maxLength={80} value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your agency name" className="block w-full rounded-[10px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/40" />
         </div>
       )}
 
@@ -576,7 +576,7 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
   const [addonMethod, setAddonMethod] = useState<Method>(s.checkout.methods[0] ?? "card");
   const canRecheck = s.rechecksLeft > 0 && s.status === "full_ready" && (!s.recheckUntil || new Date(s.recheckUntil) > new Date());
   return (
-    <Card className="mt-8 border-lime/40 p-6 sm:p-8">
+    <Card className="mt-8 border-brand/40 p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-accent">Payment verified{s.testPayment ? " (TEST MODE: no real payment)" : ""}</p>

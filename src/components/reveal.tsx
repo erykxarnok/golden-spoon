@@ -67,7 +67,7 @@ export function ScrollFillText({ text, className }: { text: string; className?: 
   return (
     <h2 ref={ref} className={className} aria-label={text}>
       {chars.map((c, i) => (
-        <span key={i} aria-hidden className="transition-colors duration-300" style={{ color: i < filled ? "var(--color-fg)" : "rgb(17 17 17 / 0.16)" }}>
+        <span key={i} aria-hidden className="transition-colors duration-300" style={{ color: i < filled ? "var(--color-fg)" : "color-mix(in oklab, var(--color-fg) 16%, transparent)" }}>
           {c}
         </span>
       ))}

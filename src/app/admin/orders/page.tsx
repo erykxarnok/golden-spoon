@@ -45,7 +45,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       <h1 className="text-2xl font-semibold tracking-tight">Orders & payments</h1>
       <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {filters.map((f) => (
-          <Link key={f} href={f === "all" ? "/admin/orders" : `/admin/orders?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-lime text-accent" : "border-line-strong text-muted"}`}>
+          <Link key={f} href={f === "all" ? "/admin/orders" : `/admin/orders?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-brand text-accent" : "border-line-strong text-muted"}`}>
             {f}
           </Link>
         ))}

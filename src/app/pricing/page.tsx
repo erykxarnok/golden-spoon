@@ -4,14 +4,14 @@ import { PricingCards, PricingNotes } from "@/components/pricing";
 import { SectionHeading } from "@/components/ui";
 import { PACKAGE_LIST } from "@/lib/packages";
 
-export const metadata: Metadata = { title: "Pricing", description: "One-time AI competitor reports from $149. No subscription, no account. Pay in crypto." };
+export const metadata: Metadata = { title: "Pricing", description: "One-time AI competitor reports from $149. No subscription, no account. Pay by card or crypto." };
 
 export default function PricingPage() {
   const rows: [string, (p: (typeof PACKAGE_LIST)[number]) => string][] = [
     ["Buyer-intent questions per platform", (p) => String(p.limits.questions)],
     ["Competitors tracked", (p) => `Up to ${p.limits.competitors}`],
     ["Competitor pages analysed", (p) => `Up to ${p.limits.competitorPages}`],
-    ["AI platforms", () => "All connected (OpenAI, Gemini, Perplexity)"],
+    ["AI platforms", () => "All connected (ChatGPT, Claude, Gemini, Perplexity)"],
     ["Stored answers & citations as evidence", () => "Yes"],
     ["Opportunity ranking, actions, 7 & 30-day plans", () => "Yes"],
     ["PDF export", () => "Yes"],
@@ -21,14 +21,14 @@ export default function PricingPage() {
   return (
     <PageShell>
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHeading eyebrow="Pricing" title="Pay once. Keep the report." sub="Every package starts with a free preview, so you see real results before you pay anything. Prices are in US dollars, paid by card or in crypto. Every report includes at least one re-check, and you get a refund if it finds no opportunities." center />
+        <SectionHeading eyebrow="Pricing" title={<>Pay once. <span className="serif-accent text-violet">Keep the report.</span></>} sub="Every package starts with a free preview, so you see real results before you pay anything. Prices are in US dollars, paid by card or in crypto. Every report includes at least one re-check, and you get a refund if it finds no opportunities." center />
         <div className="mt-14">
           <PricingCards />
           <PricingNotes />
         </div>
-        <div className="mt-20 overflow-x-auto rounded-[var(--radius-card)] border border-line">
+        <div className="mt-20 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-surface">
+            <thead className="bg-surface-2">
               <tr className="text-left">
                 <th className="px-5 py-4 font-medium text-subtle">Compare packages</th>
                 {PACKAGE_LIST.map((p) => (
@@ -64,7 +64,7 @@ export default function PricingPage() {
           </div>
           <div>
             <p className="font-medium">Refunds</p>
-            <p className="mt-2 text-muted">If we cannot deliver a paid report, you are refunded. Duplicate payments are refunded automatically. See the refund policy.</p>
+            <p className="mt-2 text-muted">If we cannot deliver a paid report, or it finds no answer where a competitor is recommended instead of you, you are refunded. Duplicate payments are refunded automatically. See the refund policy.</p>
           </div>
         </div>
       </div>

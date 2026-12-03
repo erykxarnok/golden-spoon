@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Button, cx } from "@/components/ui";
 import { INDUSTRIES, fieldErrors, investigationSchema, normalizeUrl } from "@/lib/validation";
 
@@ -45,6 +45,8 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Name guessed from the domain. Selected on focus so typing replaces it instead of appending to it.
+  const suggestedName = useRef("");
 
   const set = (k: keyof Fields, v: string) => {
     setF((p) => ({ ...p, [k]: v }));
@@ -79,7 +81,17 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
     const host = new URL(u).hostname;
     if (/^[\d.:[\]]+$/.test(host)) return;
     const stem = host.replace(/^www\./, "").split(".")[0];
-    if (stem) set("businessName", stem.charAt(0).toUpperCase() + stem.slice(1));
+    if (!stem) return;
+    suggestedName.current = stem.charAt(0).toUpperCase() + stem.slice(1);
+    set("businessName", suggestedName.current);
+  };
+
+  const selectSuggestion = (e: FocusEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    // Next frame: the suggestion from the URL field's blur may render just after this focus.
+    requestAnimationFrame(() => {
+      if (suggestedName.current && el.value === suggestedName.current) el.select();
+    });
   };
 
   async function onSubmit(e: FormEvent) {
@@ -150,7 +162,7 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Field id="businessName" label="Business name" error={errors.businessName}>
-          <input id="businessName" autoComplete="organization" placeholder="Acme Inc." value={f.businessName} onChange={(e) => set("businessName", e.target.value)} onBlur={() => validateOne("businessName")} aria-invalid={Boolean(errors.businessName)} className={inputCls(errors.businessName)} required />
+          <input id="businessName" onFocus={selectSuggestion} autoComplete="organization" placeholder="Acme Inc." value={f.businessName} onChange={(e) => set("businessName", e.target.value)} onBlur={() => validateOne("businessName")} aria-invalid={Boolean(errors.businessName)} className={inputCls(errors.businessName)} required />
         </Field>
         <Field id="industry" label="Industry" error={errors.industry}>
           <div className="relative">

@@ -5,12 +5,12 @@ export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-type BtnProps = { variant?: "primary" | "lime" | "secondary" | "ghost"; size?: "sm" | "md" | "lg"; className?: string };
+type BtnProps = { variant?: "primary" | "brand" | "secondary" | "ghost"; size?: "sm" | "md" | "lg"; className?: string };
 const btnBase =
   "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,color,box-shadow,transform] duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
 const btnVariant = {
-  primary: "bg-ink text-white hover:bg-black shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_6px_16px_-6px_rgb(0_0_0/0.4)]",
-  lime: "bg-lime text-lime-ink hover:bg-lime-dim",
+  primary: "bg-ink text-white hover:bg-ink-2 shadow-[0_1px_0_rgb(255_255_255/0.14)_inset,0_6px_18px_-6px_rgb(7_10_26/0.55)]",
+  brand: "bg-brand text-brand-ink hover:bg-brand-dim shadow-[var(--shadow-glow)]",
   secondary: "border border-line-strong bg-surface text-fg hover:bg-surface-2",
   ghost: "text-muted hover:text-fg hover:bg-surface-2",
 };
@@ -39,7 +39,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted shadow-[var(--shadow-soft)]">
-      <span className="size-1.5 rounded-full bg-lime ring-2 ring-lime/30" aria-hidden />
+      <span className="size-1.5 rounded-full bg-violet ring-2 ring-violet/25" aria-hidden />
       {children}
     </p>
   );
@@ -57,7 +57,7 @@ export function SectionHeading({ eyebrow, title, sub, center }: { eyebrow?: stri
 
 const KIND = {
   observed: { label: "Observed", cls: "border-info/25 bg-info/[0.06] text-info" },
-  calculated: { label: "Calculated", cls: "border-lime bg-lime/40 text-lime-ink" },
+  calculated: { label: "Calculated", cls: "border-brand bg-brand/35 text-brand-ink" },
   interpretation: { label: "AI interpretation", cls: "border-warn/30 bg-warn/[0.07] text-warn" },
   recommendation: { label: "Recommendation", cls: "border-ink/20 bg-ink text-white" },
 } as const;
@@ -68,10 +68,10 @@ export function KindBadge({ kind }: { kind: keyof typeof KIND }) {
   return <span className={cx("inline-flex h-5 items-center rounded-full border px-2 font-mono text-[10px] uppercase tracking-wider", k.cls)}>{k.label}</span>;
 }
 
-export function Badge({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "lime" | "danger" | "warn" }) {
+export function Badge({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "brand" | "danger" | "warn" }) {
   const tones = {
     default: "border-line-strong text-muted",
-    lime: "border-lime bg-lime/30 text-lime-ink",
+    brand: "border-brand bg-brand/30 text-brand-ink",
     danger: "border-danger/40 text-danger bg-danger/5",
     warn: "border-warn/40 text-warn bg-warn/5",
   };
@@ -89,11 +89,11 @@ export function Notice({ tone = "warn", title, children }: { tone?: "warn" | "da
   );
 }
 
-export function Bar({ value, max = 100, tone = "lime" }: { value: number; max?: number; tone?: "lime" | "muted" }) {
+export function Bar({ value, max = 100, tone = "brand" }: { value: number; max?: number; tone?: "brand" | "muted" }) {
   const w = max === 0 ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3" role="presentation">
-      <div className={cx("h-full rounded-full", tone === "lime" ? "bg-ink" : "bg-line-strong")} style={{ width: `${w}%` }} />
+      <div className={cx("h-full rounded-full", tone === "brand" ? "bg-gradient-to-r from-violet to-brand" : "bg-line-strong")} style={{ width: `${w}%` }} />
     </div>
   );
 }

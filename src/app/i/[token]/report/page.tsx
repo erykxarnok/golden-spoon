@@ -177,14 +177,14 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
               <H n={1} id="summary" title="Executive summary" />
               <p className="mt-5 text-xl leading-snug text-fg sm:text-2xl">{r.executiveSummary.headline}</p>
               {r.heroFinding && (
-                <div className="mt-6 rounded-[var(--radius-card)] bg-ink p-6 text-white shadow-[var(--shadow-float)]">
+                <div className="space mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-float)]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-lime">Your biggest gap</p>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Your biggest gap</p>
                     <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {r.heroFinding.score}</span>
                   </div>
                   <p className="mt-3 text-balance text-xl font-medium leading-snug">{r.heroFinding.headline}</p>
                   {r.heroFinding.evidence && (
-                    <p className="mt-3 border-l-2 border-lime/60 pl-3 text-sm text-white/70">
+                    <p className="mt-3 border-l-2 border-brand/60 pl-3 text-sm text-white/70">
                       {r.heroFinding.evidence.quote.slice(0, 300)}{" "}
                       <a href={`#ans-${r.heroFinding.evidence.queryId}`} className="text-white/50 underline underline-offset-2">
                         answer #{r.heroFinding.evidence.queryId}
@@ -193,7 +193,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                   )}
                   <div className="mt-4 flex flex-wrap gap-2 text-sm">
                     {r.heroFinding.source && <span className="rounded-full bg-white/10 px-3 py-1 font-mono">{r.heroFinding.source}</span>}
-                    {r.heroFinding.firstAction && <span className="rounded-full bg-lime px-3 py-1 font-medium text-lime-ink">First: {r.heroFinding.firstAction}</span>}
+                    {r.heroFinding.firstAction && <span className="rounded-full bg-brand px-3 py-1 font-medium text-brand-ink">First: {r.heroFinding.firstAction}</span>}
                   </div>
                 </div>
               )}
@@ -328,7 +328,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-t border-line bg-lime/[0.04]">
+                      <tr className="border-t border-line bg-brand/[0.04]">
                         <td className="px-5 py-3 text-accent">{r.business.name} (you)</td>
                         <td className="tabular-nums">{r.brandVisibility.mentioned}</td>
                         <td className="pr-6">
@@ -394,7 +394,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                         <span className="mt-1.5 block text-sm font-medium">{a.question}</span>
                       </span>
                       <span className="flex flex-none flex-wrap gap-1.5 text-xs">
-                        {a.brandMentioned ? <Badge tone="lime">You · #{a.brandPosition}</Badge> : <Badge>Not mentioned</Badge>}
+                        {a.brandMentioned ? <Badge tone="brand">You · #{a.brandPosition}</Badge> : <Badge>Not mentioned</Badge>}
                         {a.named.length > 0 && <Badge>{a.named.length} competitors</Badge>}
                       </span>
                     </summary>
@@ -531,7 +531,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                           <p className="mt-1 font-medium">{o.title}</p>
                           <p className="mt-1.5 text-sm text-muted">{o.explanation}</p>
                         </div>
-                        <span className="flex-none rounded-lg bg-lime/10 px-2.5 py-1 font-mono text-lg tabular-nums text-accent">{o.score}</span>
+                        <span className="flex-none rounded-lg bg-brand/10 px-2.5 py-1 font-mono text-lg tabular-nums text-accent">{o.score}</span>
                       </div>
                       <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                         {(
@@ -576,7 +576,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs text-accent">{a.id.toUpperCase()}</span>
                       <p className="font-medium">{a.title}</p>
-                      <span className={cx("rounded-full border px-2 py-0.5 text-[11px]", a.effort === "low" ? "border-lime/40 text-accent" : a.effort === "medium" ? "border-line-strong text-muted" : "border-warn/40 text-warn")}>{a.effort} effort</span>
+                      <span className={cx("rounded-full border px-2 py-0.5 text-[11px]", a.effort === "low" ? "border-brand/40 text-accent" : a.effort === "medium" ? "border-line-strong text-muted" : "border-warn/40 text-warn")}>{a.effort} effort</span>
                     </div>
                     <p className="mt-2 text-sm text-subtle">Why: {a.why}</p>
                     <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-muted">
