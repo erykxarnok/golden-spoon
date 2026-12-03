@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Button, cx } from "@/components/ui";
 import { Field, inputCls } from "@/components/form-field";
 import { INDUSTRIES, fieldErrors, investigationSchema, normalizeUrl } from "@/lib/validation";
@@ -11,9 +11,15 @@ const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Ge
 type Fields = { websiteUrl: string; businessName: string; industry: string; country: string; description: string };
 const EMPTY: Fields = { websiteUrl: "", businessName: "", industry: "", country: "", description: "" };
 
-export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) {
+export function InvestigationForm() {
   const router = useRouter();
-  const [f, setF] = useState<Fields>({ ...EMPTY, websiteUrl: initialUrl });
+  const [f, setF] = useState<Fields>(EMPTY);
+  // The page is static, so `?url=` (from the home page or the footer) is read here, once, after hydration.
+  // Reading it with useSearchParams would make React render the whole form a second time on the client.
+  useEffect(() => {
+    const url = new URLSearchParams(window.location.search).get("url")?.trim().slice(0, 2048);
+    if (url) setF((p) => (p.websiteUrl ? p : { ...p, websiteUrl: url }));
+  }, []);
   const [competitors, setCompetitors] = useState<string[]>([]);
   const [compDraft, setCompDraft] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});

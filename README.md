@@ -121,7 +121,7 @@ The app needs one long-running worker for investigations. Pick one of these setu
    - `ADMIN_PASSWORD`
    - `TRUST_PROXY=true`
    - `RUN_WORKER_IN_PROCESS=true`
-   - At least one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` or `PERPLEXITY_API_KEY` (all four for full coverage)
+   - At least one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` or `PERPLEXITY_API_KEY` (all four for full coverage). Until one is set, the site offers “Request an audit” instead of the free check. The marketing pages are pre-built, so **redeploy after adding or removing a key** to switch the whole site over.
    - `PAYMENT_PROVIDER=live`, then `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (card) and/or `NOWPAYMENTS_API_KEY` + `NOWPAYMENTS_IPN_SECRET` (crypto)
    - The business and legal details listed in `.env.example` (`LEGAL_ENTITY_NAME`, `SUPPORT_EMAIL`, …)
    - `PAY_CURRENCY` (`usdc`, or e.g. `usdcsol` / `usdcmatic` for cheaper networks)

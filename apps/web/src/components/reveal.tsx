@@ -1,76 +1,56 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
-/** Adds `is-in` to every [data-reveal] element as it enters the viewport. */
-export function RevealObserver() {
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * All site motion in one place (styles in globals.css):
+ * - Page change: after a client navigation the new page's <main> fades in (240ms). Never on first load, so it
+ *   can't delay the first paint. Runs before paint (layout effect), so the new page never flashes at full opacity.
+ * - Scroll reveal: [data-reveal] elements that start below the fold wait hidden and fade in as they scroll into
+ *   view. Anything already on screen is never hidden. `data-reveal="80"` staggers by 80ms (capped at 160ms).
+ */
+export function Motion() {
   const path = usePathname();
-  useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)")];
-    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      els.forEach((e) => e.classList.add("is-in"));
+  const firstLoad = useRef(true);
+
+  useLayoutEffect(() => {
+    if (firstLoad.current) {
+      firstLoad.current = false;
       return;
     }
+    const main = document.getElementById("main");
+    if (!main || reducedMotion()) return;
+    main.classList.add("page-in");
+    main.addEventListener("animationend", () => main.classList.remove("page-in"), { once: true });
+  }, [path]);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window) || reducedMotion()) return;
+    const fold = window.innerHeight;
+    const waiting = [...document.querySelectorAll<HTMLElement>("[data-reveal]")].filter((el) => el.getBoundingClientRect().top > fold);
+    if (!waiting.length) return;
+    for (const el of waiting) el.classList.add("reveal-wait");
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
-          el.style.transitionDelay = `${Number(el.dataset.reveal || 0)}ms`;
-          el.classList.add("is-in");
+          el.style.transitionDelay = `${Math.min(Number(el.dataset.reveal) || 0, 160)}ms`;
+          el.classList.remove("reveal-wait");
           io.unobserve(el);
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px -6% 0px" },
     );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [path]);
-  return null;
-}
-
-/**
- * Headline whose letters fill in from muted to ink as it scrolls through the viewport.
- * Screen readers get the plain text; reduced-motion users see it fully filled.
- */
-export function ScrollFillText({ text, className }: { text: string; className?: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const [progress, setProgress] = useState(1);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // 0 when the heading's top hits 85% of the viewport, 1 when it reaches 40%.
-      const p = (vh * 0.85 - r.top) / (vh * 0.45);
-      setProgress(Math.max(0, Math.min(1, p)));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    for (const el of waiting) io.observe(el);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      io.disconnect();
+      for (const el of waiting) el.classList.remove("reveal-wait");
     };
-  }, []);
-  const chars = [...text];
-  const filled = Math.round(progress * chars.length);
-  return (
-    <h2 ref={ref} className={className} aria-label={text}>
-      {chars.map((c, i) => (
-        <span key={i} aria-hidden className="transition-colors duration-300" style={{ color: i < filled ? "var(--color-fg)" : "color-mix(in oklab, var(--color-fg) 16%, transparent)" }}>
-          {c}
-        </span>
-      ))}
-    </h2>
-  );
+  }, [path]);
+
+  return null;
 }

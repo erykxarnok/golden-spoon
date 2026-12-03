@@ -23,29 +23,23 @@ function Icon({ i, className }: { i: number; className?: string }) {
 
 export function PricingCards({ cta = "Start with a free preview", href = "/investigate" }: { cta?: string; href?: string }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-3 lg:items-stretch lg:pt-4">
-      {PACKAGE_LIST.map((p, idx) => {
+    <div className="grid gap-3 lg:grid-cols-3 lg:items-stretch">
+      {PACKAGE_LIST.map((p) => {
+        // "Recommended" is our suggestion for most businesses, not a sales statistic.
         const featured = p.id === "agency";
         return (
-          <div
-            key={p.id}
-            data-reveal={String(idx * 80)}
-            className={cx(
-              "flex flex-col rounded-[26px] p-7 sm:p-8",
-              featured ? "bg-ink text-white shadow-[var(--shadow-float)] lg:-my-4 lg:py-11" : "border border-line bg-surface shadow-[var(--shadow-soft)]",
-            )}
-          >
+          <div key={p.id} className={cx("flex flex-col rounded-2xl p-7 sm:p-8", featured ? "space dark-panel text-white shadow-[var(--shadow-float)]" : "border border-line bg-surface")}>
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-xl font-medium tracking-tight">{p.name}</h3>
-              {featured && <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-medium text-brand-ink">Most popular</span>}
+              <h3 className="text-lg font-medium tracking-tight">{p.name}</h3>
+              {featured && <span className="rounded-full border border-brand/40 px-2.5 py-0.5 text-[11px] font-medium text-brand">Recommended</span>}
             </div>
-            <p className={cx("mt-1.5 text-sm", featured ? "text-white/60" : "text-subtle")}>{p.bestFor}</p>
+            <p className={cx("mt-1.5 text-sm lg:min-h-10", featured ? "text-white/60" : "text-subtle")}>{p.bestFor}</p>
             <p className="mt-8 flex items-baseline">
-              <span className={cx("mr-0.5 self-start pt-2 text-lg", featured ? "text-white/70" : "text-muted")}>$</span>
-              <span className={cx("text-[3.25rem] font-medium leading-none tracking-tight tabular-nums", featured && "text-brand")}>{p.priceUsd}</span>
+              <span className={cx("mr-0.5 self-start pt-1.5 text-lg", featured ? "text-white/70" : "text-muted")}>$</span>
+              <span className="text-[3rem] font-medium leading-none tracking-[-0.03em] tabular-nums">{p.priceUsd}</span>
               <span className={cx("ml-2 text-sm", featured ? "text-white/60" : "text-subtle")}>one-time</span>
             </p>
-            <p className={cx("mt-3 text-sm", featured ? "text-white/70" : "text-muted")}>{p.blurb}</p>
+            <p className={cx("mt-3 text-sm lg:min-h-10", featured ? "text-white/70" : "text-muted")}>{p.blurb}</p>
             <ul className={cx("mt-7 flex-1 space-y-3.5 border-t pt-7", featured ? "border-white/10" : "border-line")}>
               {p.includes.map((item, i) => (
                 <li key={item} className={cx("flex gap-3 text-sm", featured ? "text-white/85" : "text-muted")}>
@@ -66,10 +60,12 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
 
 export function PricingNotes() {
   return (
-    <ul className="mx-auto mt-12 flex max-w-3xl flex-wrap justify-center gap-2 text-sm text-muted">
+    <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
       {["Pay by card or crypto", "Re-check included in every report", "Refund if we find no opportunities", "No subscription, no account"].map((t) => (
-        <li key={t} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5">
-          <span className="size-1.5 rounded-full bg-brand ring-2 ring-brand/30" />
+        <li key={t} className="inline-flex items-center gap-2">
+          <svg viewBox="0 0 12 12" className="size-3 text-accent" aria-hidden>
+            <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           {t}
         </li>
       ))}

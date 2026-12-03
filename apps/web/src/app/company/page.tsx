@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/site";
-import { ButtonLink, SectionHeading } from "@/components/ui";
+import { Arrow, ButtonLink, SectionHeading } from "@/components/ui";
+import { primaryCta } from "@/lib/free-check";
 import { AskAiBubbles, Segments, SeoComparison } from "@/components/marketing";
 
 export const metadata: Metadata = {
@@ -21,13 +22,12 @@ const PRINCIPLES = [
 ];
 
 export default function CompanyPage() {
+  const cta = primaryCta();
   return (
     <PageShell>
-      <section className="mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">AI visibility · Brand intelligence · Growth</p>
-        <h1 className="mt-5 max-w-4xl text-balance text-[2.6rem] font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-          We help brands become visible <span className="serif-accent text-violet">in the age of AI.</span>
-        </h1>
+      <section className="mx-auto max-w-6xl px-5 pb-20 pt-14 sm:px-6 sm:pt-20">
+        <p className="text-[13px] font-medium text-accent">About Fifty Worlds</p>
+        <h1 className="mt-5 max-w-4xl text-[2.6rem] font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">We help brands become visible in the age of AI.</h1>
         <div className="mt-10 grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-start">
           <div className="space-y-5 text-[17px] leading-relaxed text-muted">
             <p className="text-xl leading-relaxed text-fg">
@@ -40,15 +40,11 @@ export default function CompanyPage() {
         </div>
       </section>
 
-      <section className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
+      <section className="border-t border-line bg-surface/60">
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 md:py-28">
           <SectionHeading
             eyebrow="What makes us different"
-            title={
-              <>
-                Not another <span className="serif-accent text-violet">SEO agency.</span>
-              </>
-            }
+            title="Not another SEO agency."
             sub="We help businesses understand and improve how they are discovered, represented, cited and recommended across AI-powered discovery platforms."
           />
           <div className="mt-12">
@@ -57,20 +53,20 @@ export default function CompanyPage() {
         </div>
       </section>
 
-      <section className="px-3 sm:px-4">
-        <div className="space mx-auto max-w-[1400px] overflow-hidden rounded-[28px] text-white">
+      <section className="px-3 pt-3 sm:px-4">
+        <div className="space dark-panel mx-auto max-w-[1400px] overflow-hidden rounded-[24px] text-white">
           <div className="mx-auto max-w-6xl px-6 py-20 sm:px-10 md:py-24">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">The bigger vision</p>
-            <h2 className="mt-4 max-w-3xl text-balance text-[2.1rem] font-medium leading-[1.05] tracking-tight sm:text-5xl">
-              From agency to <span className="serif-accent text-aurora">intelligence company.</span>
+            <p className="text-[13px] font-medium text-brand">The bigger vision</p>
+            <h2 className="mt-4 max-w-3xl text-[2rem] font-medium leading-[1.06] tracking-[-0.03em] sm:text-[2.75rem]">
+              From agency to <span className="text-white/45">intelligence company.</span>
             </h2>
             <p className="mt-5 max-w-2xl text-white/65">A long-term direction, built in order. Each stage earns the next: client work produces the data, and repeatable work becomes software.</p>
             <ol className="mt-12 grid gap-4 md:grid-cols-3">
               {VISION.map((v, i) => (
-                <li key={v.k} className={`relative rounded-2xl border p-6 ${v.now ? "border-brand/40 bg-brand/[0.08]" : "border-white/10 bg-white/[0.04]"}`}>
+                <li key={v.k} className={`relative rounded-2xl border p-6 ${v.now ? "border-brand/30 bg-white/[0.06]" : "border-white/10 bg-white/[0.03]"}`}>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-white/50">Stage {i + 1}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] ${v.now ? "bg-brand text-brand-ink" : "border border-white/15 text-white/55"}`}>{v.now ? "Now" : "Later"}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] ${v.now ? "border border-brand/40 text-brand" : "border border-white/15 text-white/55"}`}>{v.now ? "Now" : "Later"}</span>
                   </div>
                   <p className="mt-6 text-lg font-medium tracking-tight">{v.k}</p>
                   <p className="mt-2 text-sm leading-relaxed text-white/60">{v.d}</p>
@@ -84,11 +80,11 @@ export default function CompanyPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6 md:py-28">
         <SectionHeading eyebrow="How we work" title="Principles" />
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
           {PRINCIPLES.map((p) => (
-            <div key={p.t} className="rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-[var(--shadow-soft)]">
+            <div key={p.t} className="bg-surface p-6">
               <p className="text-lg font-medium tracking-tight">{p.t}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted">{p.d}</p>
             </div>
@@ -100,11 +96,11 @@ export default function CompanyPage() {
             <Segments />
           </div>
         </div>
-        <div className="mt-16 flex flex-col items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-muted">See where you stand today, then decide what to do about it.</p>
           <div className="flex flex-wrap gap-2">
-            <ButtonLink href="/investigate" variant="brand">
-              Free AI visibility check
+            <ButtonLink href={cta.href}>
+              {cta.label} <Arrow />
             </ButtonLink>
             <ButtonLink href="/services#enquire" variant="secondary">
               Talk to us

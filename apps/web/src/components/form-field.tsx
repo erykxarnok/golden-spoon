@@ -4,8 +4,8 @@ import { cx } from "./ui";
 
 export const inputCls = (err?: string) =>
   cx(
-    "block w-full rounded-[14px] border bg-bg px-4 py-3.5 text-[15px] text-fg placeholder:text-subtle transition-[border-color,box-shadow] focus:outline-none focus:ring-4",
-    err ? "border-danger/70 focus:ring-danger/10" : "border-line focus:border-ink focus:bg-surface focus:ring-ink/[0.06]",
+    "block w-full rounded-xl border bg-surface px-4 py-3 text-[15px] text-fg placeholder:text-subtle transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-4",
+    err ? "border-danger/70 focus:ring-danger/10" : "border-line-strong hover:border-[#babac2] focus:border-fg/50 focus:ring-fg/[0.08]",
   );
 
 export function Field({ id, label, hint, error, children, optional }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode; optional?: boolean }) {

@@ -4,10 +4,12 @@ import { PricingCards, PricingNotes } from "@/components/pricing";
 import { SectionHeading } from "@/components/ui";
 import Link from "next/link";
 import { PACKAGE_LIST } from "@/lib/packages";
+import { freeCheckOpen } from "@/lib/free-check";
 
 export const metadata: Metadata = { title: "AI Visibility Audit pricing", description: "One-time AI competitor reports from $149. No subscription, no account. Pay by card or crypto." };
 
 export default function PricingPage() {
+  const open = freeCheckOpen();
   const rows: [string, (p: (typeof PACKAGE_LIST)[number]) => string][] = [
     ["Buyer-intent questions per platform", (p) => String(p.limits.questions)],
     ["Competitors tracked", (p) => `Up to ${p.limits.competitors}`],
@@ -21,13 +23,13 @@ export default function PricingPage() {
   ];
   return (
     <PageShell>
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHeading eyebrow="AI Visibility Audit" title={<>Pay once. <span className="serif-accent text-violet">Keep the report.</span></>} sub="Every package starts with a free preview, so you see real results before you pay anything. Prices are in US dollars, paid by card or in crypto. Every report includes at least one re-check, and you get a refund if it finds no opportunities." center />
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
+        <SectionHeading as="h1" eyebrow="AI Visibility Audit" title="Pay once. Keep the report." sub="Every package starts with a free preview, so you see real results before you pay anything. Prices are in US dollars, paid by card or in crypto. Every report includes at least one re-check, and you get a refund if it finds no opportunities." center />
         <div className="mt-14">
-          <PricingCards />
+          {open ? <PricingCards /> : <PricingCards cta="Request an audit" href="/services?service=audit#enquire" />}
           <PricingNotes />
         </div>
-        <div className="mt-20 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-soft)]">
+        <div className="mt-20 overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-surface-2">
               <tr className="text-left">

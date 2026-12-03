@@ -10,8 +10,8 @@ export default function MethodologyPage() {
   const w = SCORING_CONFIG.weights;
   return (
     <PageShell>
-      <article className="prose-legal mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHeading eyebrow="Methodology" title={<>How we measure <span className="serif-accent text-violet">AI recommendations</span></>} sub="What we collect, what we calculate, and what we will not claim." />
+      <article className="prose-legal mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-24">
+        <SectionHeading as="h1" eyebrow="Methodology" title="How we measure AI recommendations" sub="What we collect, what we calculate, and what we will not claim." />
 
         <h2>1. Research process</h2>
         <ul>

@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { ButtonLink } from "./ui";
-import { MobileNav } from "./mobile-nav";
+import { Arrow, ButtonLink } from "./ui";
+import { MobileNav, NavLinks } from "./mobile-nav";
+import { CheckForm } from "./check-form";
+import { freeCheckOpen, primaryCta } from "@/lib/free-check";
 
 /** A world with its orbit: the ring passes behind the planet and back in front of it. */
 export function LogoMark({ className = "size-8" }: { className?: string }) {
@@ -43,34 +45,33 @@ export const NAV = [
 ];
 
 export function SiteHeader() {
+  const cta = primaryCta();
   return (
-    <header className="sticky top-0 z-40 bg-bg/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4 sm:px-6">
+    // Translucent with blur on desktop; near-opaque without blur on phones, where blurring on every scroll frame costs most.
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-bg/95 lg:bg-bg/85 lg:backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-6">
         <Logo />
-        <nav className="hidden items-center gap-0.5 rounded-full border border-line bg-surface/70 p-1 shadow-[var(--shadow-soft)] lg:flex" aria-label="Main">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg lg:px-4">
-              {n.label}
-            </Link>
-          ))}
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+          <NavLinks links={NAV} />
         </nav>
         <div className="flex items-center gap-2">
           {/* Wrapper carries the breakpoint: the button's own inline-flex would override `hidden`. */}
           <span className="hidden sm:inline-flex">
-            <ButtonLink href="/investigate" size="sm">
-              Free AI check
-              <span aria-hidden>→</span>
+            <ButtonLink href={cta.href} size="sm">
+              {cta.label}
+              <Arrow />
             </ButtonLink>
           </span>
-          <MobileNav />
+          <MobileNav links={NAV} cta={cta} />
         </div>
       </div>
     </header>
   );
 }
 
-/** `cta: false` hides the "run my free check" band, e.g. on the investigate page while the check is closed. */
+/** `cta: false` hides the call-to-action band, e.g. on the investigate page while the check is closed. */
 export function SiteFooter({ cta = true }: { cta?: boolean }) {
+  const open = freeCheckOpen();
   const cols = [
     { title: "Services", links: [["AI Visibility Audit", "/pricing"], ["Improvement projects", "/services#service-improvement"], ["Monthly management", "/services#service-management"], ["Enterprise", "/services#service-enterprise"], ["Free AI check", "/investigate"]] },
     { title: "Company", links: [["About Fifty Worlds", "/company"], ["Methodology", "/methodology"], ["Talk to us", "/services#enquire"], ["FAQ", "/faq"], ["Refund policy", "/refunds"]] },
@@ -78,25 +79,30 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
   ];
   return (
     <footer className="px-3 pb-3 sm:px-4 sm:pb-4">
-      <div className="space mx-auto max-w-[1400px] overflow-hidden rounded-[28px] text-white">
+      <div className="space dark-panel mx-auto max-w-[1400px] overflow-hidden rounded-[24px] text-white">
         {cta && (
           <>
-            <div className="mx-auto grid max-w-6xl gap-8 px-6 pb-12 pt-14 sm:px-10 md:grid-cols-[1fr_1.1fr] md:items-center">
+            <div className="mx-auto grid max-w-6xl gap-8 px-6 pb-14 pt-16 sm:px-10 md:grid-cols-2 md:items-end md:gap-12">
+              <h2 className="text-[2rem] font-medium leading-[1.06] tracking-[-0.03em] sm:text-[2.75rem]">
+                Who does AI recommend <span className="text-white/45">instead of you?</span>
+              </h2>
               <div>
-                <h2 className="text-3xl font-medium leading-tight tracking-tight sm:text-[2.6rem]">
-                  Who does AI recommend
-                  <br />
-                  <span className="serif-accent text-aurora">instead of you?</span>
-                </h2>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/60">Enter your website for a free preview. No account, no card, results in minutes.</p>
+                <p className="mb-5 max-w-md text-[15px] leading-relaxed text-white/60">
+                  {open ? "Enter your website for a free preview. No account, no card, results in minutes." : "Tell us about your business and the questions you want to win. We reply by email with what an audit would cover."}
+                </p>
+                {open ? (
+                  <CheckForm id="footer-url" dark />
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    <ButtonLink href="/services?service=audit#enquire" variant="brand" size="lg">
+                      Request an audit <Arrow />
+                    </ButtonLink>
+                    <ButtonLink href="/pricing" variant="inverse" size="lg">
+                      Audit pricing
+                    </ButtonLink>
+                  </div>
+                )}
               </div>
-              <form action="/investigate" method="get" className="flex w-full flex-col gap-2 rounded-[22px] bg-white/[0.06] p-2 ring-1 ring-white/10 backdrop-blur sm:flex-row sm:rounded-full">
-                <label htmlFor="footer-url" className="sr-only">
-                  Your website
-                </label>
-                <input id="footer-url" name="url" inputMode="url" placeholder="yourcompany.com" className="h-12 min-w-0 flex-1 rounded-full bg-transparent px-5 text-[15px] text-white placeholder:text-white/40 focus:outline-none" />
-                <button className="h-12 flex-none rounded-full bg-brand px-6 text-[15px] font-medium text-brand-ink shadow-[var(--shadow-glow)] transition-colors hover:bg-brand-dim">Run my free check</button>
-              </form>
             </div>
             <div className="mx-6 border-t border-white/10 sm:mx-10" />
           </>
@@ -124,7 +130,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
         <p className="mx-auto max-w-6xl px-6 pb-8 text-xs leading-relaxed text-white/45 sm:px-10">
           © {new Date().getFullYear()} Fifty Worlds. Not affiliated with OpenAI, Anthropic, Google or Perplexity. Results come from their official APIs and may differ from consumer apps.
         </p>
-        <p aria-hidden className="pointer-events-none -mb-[0.22em] select-none text-center text-[clamp(4rem,17vw,15rem)] font-semibold leading-none tracking-[-0.06em] text-white/[0.05]">
+        <p aria-hidden className="pointer-events-none -mb-[0.22em] select-none text-center text-[clamp(4rem,17vw,15rem)] font-semibold leading-none tracking-[-0.06em] text-white/[0.04]">
           Fifty <span className="serif-accent">Worlds</span>
         </p>
       </div>
