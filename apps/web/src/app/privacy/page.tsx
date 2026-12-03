@@ -15,7 +15,7 @@ export default function Privacy() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>Investigation details you enter:</strong> website URL, business name, industry, target country, description and competitor names.</li>
-        <li><strong>Research data:</strong> public pages we fetch from your website and, for paid reports, public pages of competitors that AI answers cite or that you list; the questions we send to AI platforms and the answers and citations they return.</li>
+        <li><strong>Research data:</strong> public pages we fetch from your website (only those its robots.txt allows) and, for paid reports, public pages of competitors that you list or that Gemini names; the questions we send to Google Gemini and the answers it returns, with the model version, token counts and timing of each request.</li>
         <li>
           <strong>Payment records:</strong> order ID, package, amount, status and the payment processor’s payment reference. If you pay by card, the card processor collects your card and billing details and your email for the receipt and invoice; we never see or store card numbers. If you pay in crypto, we never receive your wallet’s private keys, and the public blockchain records the transaction.
         </li>
@@ -32,7 +32,10 @@ export default function Privacy() {
       </ul>
       <h2>Who we share it with</h2>
       <ul>
-        <li>AI providers we query through their official APIs: OpenAI, Anthropic (Claude), Google (Gemini) and Perplexity, depending on which are enabled. We send them buyer-style questions and, for analysis, excerpts of public website content and collected answers.</li>
+        <li>
+          Google, which provides the Gemini API we use for research and analysis. We send it buyer-style questions and, for analysis, the business details you enter, excerpts of public website content and collected answers. Google’s use of that data is governed by the{" "}
+          <a href="https://ai.google.dev/gemini-api/terms" rel="noopener noreferrer" target="_blank">Gemini API terms</a>. We do not send your payment details or enquiry messages to Google.
+        </li>
         <li>Payment processors: {paymentProcessors() ?? <mark className="rounded bg-warn/15 px-1 font-medium text-warn">[PAYMENT PROCESSORS]</mark>}.</li>
         {process.env.ENQUIRY_WEBHOOK_URL && <li>Our team chat tool, which receives your name, company and the service you asked about when you send an enquiry (not your email or message).</li>}
         <li>Hosting and database: {hostingProviders() ?? <mark className="rounded bg-warn/15 px-1 font-medium text-warn">[HOSTING AND DATABASE PROVIDERS]</mark>}.</li>

@@ -6,9 +6,11 @@ import { JourneySteps } from "@/components/journey";
 import { Badge, Bar, Button, Card, KindBadge, Notice, btnClass, cx } from "@/components/ui";
 import type { InvestigationState } from "@/lib/investigations";
 import { PACKAGE_LIST, RECHECK_ADDON, type PackageId } from "@/lib/packages";
+import { ASKING_STEP, PROGRESS_STEPS } from "@/lib/progress-steps";
 
-const STEPS = ["Reading your website", "Understanding your business", "Writing buyer questions", "Asking AI platforms", "Finding competitors and sources", "Building your report"];
-const PLATFORM: Record<string, string> = { openai: "OpenAI", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity", simulated: "Simulated" };
+const STEPS: readonly string[] = PROGRESS_STEPS;
+// Display names for stored answers. Reports made before the Gemini-only version may contain the others.
+const PLATFORM: Record<string, string> = { gemini: "Gemini", simulated: "Simulated", openai: "OpenAI", claude: "Claude", perplexity: "Perplexity" };
 type Method = "card" | "crypto";
 const METHOD_LABEL: Record<Method, string> = { card: "Card", crypto: "Crypto (USDC)" };
 
@@ -27,14 +29,14 @@ async function startCheckout(token: string, body: Record<string, unknown>): Prom
   window.location.assign(data.invoiceUrl);
 }
 
-/** Lets the buyer verify the finding in the consumer apps themselves (the panel's top doubt). */
+/** Lets the buyer check the finding in Gemini themselves (the panel's top doubt). */
 function CheckYourself({ question }: { question: string }) {
   const [copied, setCopied] = useState(false);
   const q = question.replace(/\s*\(I am based in [^)]*\)\s*$/, "");
   return (
     <div className="mt-4 flex flex-col gap-2 rounded-xl bg-white/[0.06] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p className="text-white/70">
-        Check it yourself: ask <span className="text-white">{"\u201c"}{q}{"\u201d"}</span> in ChatGPT, Claude, Gemini or Perplexity. Consumer apps personalise answers, so expect some differences.
+        Check it yourself: ask <span className="text-white">{"\u201c"}{q}{"\u201d"}</span> in Gemini. The Gemini app can search the web and personalise its answers, so expect some differences from the Gemini API answers measured here.
       </p>
       <button
         type="button"
@@ -123,13 +125,15 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
 
       {s.status === "failed" && (
         <div className="mt-8">
-          <Notice tone="danger" title="This investigation could not be completed">
+          <Notice tone="danger" title={s.package ? "Your report is delayed" : "This investigation could not be completed"}>
             {s.error}
-            <div className="mt-3">
-              <Link href="/investigate" className={btnClass({ variant: "secondary", size: "sm" })}>
-                Start a new investigation
-              </Link>
-            </div>
+            {!s.package && (
+              <div className="mt-3">
+                <Link href="/investigate" className={btnClass({ variant: "secondary", size: "sm" })}>
+                  Start a new investigation
+                </Link>
+              </div>
+            )}
           </Notice>
         </div>
       )}
@@ -224,7 +228,9 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
         <h2 className="text-lg font-semibold">{paid ? "Payment confirmed. Building your full report." : "Investigating…"}</h2>
       </div>
       <p className="mt-1 text-sm text-muted">
-        {paid ? "We are asking the full question set on every platform. This usually takes 5–20 minutes. You can close this page and come back with your link." : "This usually takes 1–3 minutes. You can leave this page open."}
+        {paid
+          ? "We are asking Gemini the full question set. This usually takes 5–20 minutes. You can close this page and come back with your link."
+          : "We read the pages your robots.txt allows, then ask Gemini a few buyer questions. This usually takes 1–3 minutes. You can leave this page open."}
       </p>
       <ol className="mt-6 space-y-3" aria-live="polite">
         {STEPS.map((label, i) => {
@@ -236,7 +242,7 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
               </span>
               <span className={state === "todo" ? "text-subtle" : "text-fg"}>
                 {label}
-                {state === "active" && label === "Asking AI platforms" && s.progress.total ? ` (${s.progress.done ?? 0}/${s.progress.total})` : ""}
+                {state === "active" && label === ASKING_STEP && s.progress.total ? ` (${s.progress.done ?? 0}/${s.progress.total})` : ""}
               </span>
             </li>
           );
@@ -248,6 +254,11 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
         </div>
       )}
       {idx < 0 && step !== "Queued" && <p className="mt-4 text-sm text-warn">{step}</p>}
+      {s.progress.note && (
+        <p className="mt-4 text-sm text-warn" role="status">
+          {s.progress.note}
+        </p>
+      )}
       {step === "Queued" && <p className="mt-4 text-sm text-subtle">Waiting for a free research worker…</p>}
     </Card>
   );
@@ -390,11 +401,11 @@ function Preview({ s }: { s: InvestigationState }) {
       <div className="mt-4 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Card className="p-6">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Sample citation sources</p>
+            <p className="text-sm font-medium">Sample sources Gemini named</p>
             <KindBadge kind="observed" />
           </div>
           {p.sampleSources.length === 0 ? (
-            <p className="mt-4 text-sm text-subtle">The preview answers cited no sources.</p>
+            <p className="mt-4 text-sm text-subtle">The preview answers named no websites.</p>
           ) : (
             <ul className="mt-4 space-y-2.5">
               {p.sampleSources.map((d) => (
@@ -575,6 +586,7 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
   const [msg, setMsg] = useState<string | null>(null);
   const [addonMethod, setAddonMethod] = useState<Method>(s.checkout.methods[0] ?? "card");
   const canRecheck = s.rechecksLeft > 0 && s.status === "full_ready" && (!s.recheckUntil || new Date(s.recheckUntil) > new Date());
+  const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   return (
     <Card className="mt-8 border-brand/40 p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
@@ -582,6 +594,7 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
           <p className="text-sm text-accent">Payment verified{s.testPayment ? " (TEST MODE: no real payment)" : ""}</p>
           <h2 className="mt-1 text-3xl font-medium tracking-tight">Your full report is ready</h2>
           {s.status === "full_running" && <p className="mt-1 text-sm text-muted">A re-check run is in progress. You are viewing the previous report until it finishes.</p>}
+          {s.status === "full_running" && s.progress.note && <p className="mt-1 text-sm text-warn">{s.progress.note}</p>}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link href={`/i/${token}/report`} className={btnClass({ size: "lg" })}>
@@ -592,11 +605,45 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
           </a>
         </div>
       </div>
+      {s.recheckProblem && (
+        <div className="mt-5">
+          <Notice tone="warn" title="Re-check delayed">
+            {s.recheckProblem}
+          </Notice>
+        </div>
+      )}
       {s.rechecksLeft > 0 && (
         <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted">
-            {s.rechecksLeft} re-check run{s.rechecksLeft > 1 ? "s" : ""} left{s.recheckUntil ? ` until ${new Date(s.recheckUntil).toLocaleDateString()}` : ""}. Re-run the research to measure progress.
-          </p>
+          <div className="text-sm text-muted">
+            <p>
+              {s.rechecksLeft} re-check run{s.rechecksLeft > 1 ? "s" : ""} left{s.recheckUntil ? ` until ${date(s.recheckUntil)}` : ""}. Each one asks Gemini the same questions again and shows what changed.
+            </p>
+            <p className="mt-1">
+              {s.autoRecheck
+                ? s.nextRecheckAt
+                  ? `Next automatic re-check: ${date(s.nextRecheckAt)}.`
+                  : s.status === "full_running"
+                    ? "The next automatic re-check is scheduled when this run finishes."
+                    : "Automatic re-checks are on."
+                : "Automatic re-checks are off. You can start a re-check yourself."}{" "}
+              <button
+                type="button"
+                className="font-medium text-fg underline underline-offset-2 disabled:opacity-50"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setMsg(null);
+                  const res = await fetch(`/api/i/${token}/schedule`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ auto: !s.autoRecheck }) }).catch(() => null);
+                  const data = await res?.json().catch(() => ({}));
+                  if (!res?.ok) setMsg(data?.error ?? "Could not change the schedule. Please try again.");
+                  setBusy(false);
+                  onRecheck();
+                }}
+              >
+                {s.autoRecheck ? "Turn off" : "Turn on"}
+              </button>
+            </p>
+          </div>
           <Button
             variant="secondary"
             size="sm"
@@ -611,7 +658,7 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
               onRecheck();
             }}
           >
-            Start re-check
+            Start re-check now
           </Button>
         </div>
       )}

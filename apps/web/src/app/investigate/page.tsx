@@ -7,14 +7,14 @@ import { InvestigationForm } from "./form";
 
 export const metadata: Metadata = { title: "Start your investigation", description: "Enter your business and see which competitors AI recommends instead of you." };
 
-/** Shown while no AI platform is configured, so visitors aren't sent through a form that can only fail. */
+/** Shown while Gemini is not configured, so visitors aren't sent through a form that can only fail. */
 function CheckNotOpenYet() {
   return (
     <div>
       <p className="text-[13px] font-medium text-accent">Opening soon</p>
       <h2 className="mt-2 text-xl font-medium tracking-tight">The free check isn’t open yet</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
-        We’re connecting it to ChatGPT, Claude, Gemini and Perplexity. If you’d like an AI visibility audit now, tell us about your business and we’ll reply with what we can do.
+        It will ask Google Gemini your buyers’ questions through the official Gemini API, and it opens as soon as that connection is live. If you’d like an AI visibility audit now, tell us about your business and we’ll reply with what we can do.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
         <ButtonLink href="/services?service=audit#enquire">

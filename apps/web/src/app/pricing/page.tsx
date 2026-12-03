@@ -11,15 +11,16 @@ export const metadata: Metadata = { title: "AI Visibility Audit pricing", descri
 export default function PricingPage() {
   const open = freeCheckOpen();
   const rows: [string, (p: (typeof PACKAGE_LIST)[number]) => string][] = [
-    ["Buyer-intent questions per platform", (p) => String(p.limits.questions)],
+    ["Buyer-intent questions asked to Gemini", (p) => String(p.limits.questions)],
+    ["Your website pages read (robots.txt respected)", (p) => `Up to ${p.limits.sitePages}`],
     ["Competitors tracked", (p) => `Up to ${p.limits.competitors}`],
     ["Competitor pages analysed", (p) => `Up to ${p.limits.competitorPages}`],
-    ["AI platforms", () => "All connected (ChatGPT, Claude, Gemini, Perplexity)"],
-    ["Stored answers & citations as evidence", () => "Yes"],
+    ["AI platform measured", () => "Google Gemini (Gemini API, no web search)"],
+    ["Stored answers & sources named, as evidence", () => "Yes"],
     ["Opportunity ranking, actions, 7 & 30-day plans", () => "Yes"],
     ["PDF export", () => "Yes"],
     ["“Prepared by” name on PDF", (p) => (p.limits.preparedBy ? "Yes" : "No")],
-    ["Re-check runs", (p) => (p.limits.rechecks ? `${p.limits.rechecks} within ${p.limits.recheckWindowDays} days` : "None")],
+    ["Automatic re-checks", (p) => (p.limits.rechecks ? `${p.limits.rechecks}, ${p.limits.rechecks === 1 ? "after" : "every"} ${p.limits.recheckEveryDays} days (within ${p.limits.recheckWindowDays} days)` : "None")],
   ];
   return (
     <PageShell>

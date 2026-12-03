@@ -128,7 +128,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           ))}
         </div>
         <p className="mx-auto max-w-6xl px-6 pb-8 text-xs leading-relaxed text-white/45 sm:px-10">
-          © {new Date().getFullYear()} Fifty Worlds. Not affiliated with OpenAI, Anthropic, Google or Perplexity. Results come from their official APIs and may differ from consumer apps.
+          © {new Date().getFullYear()} Fifty Worlds. Not affiliated with or endorsed by Google or any other AI provider. Reports measure Google Gemini through the official Gemini API, without web search; results can differ from the Gemini app and from other AI assistants.
         </p>
         <p aria-hidden className="pointer-events-none -mb-[0.22em] select-none text-center text-[clamp(4rem,17vw,15rem)] font-semibold leading-none tracking-[-0.06em] text-white/[0.04]">
           Fifty <span className="serif-accent">Worlds</span>

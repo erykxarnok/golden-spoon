@@ -18,7 +18,7 @@ const VISION = [
 const PRINCIPLES = [
   { t: "Evidence before opinion", d: "Every answer we report is stored with its platform, model, date and sources. Every claim is labelled as observed, calculated, interpretation or recommendation." },
   { t: "Honest about limits", d: "No one can guarantee what an AI platform will say. We improve the signals AI relies on and measure the result with the same questions." },
-  { t: "Official sources only", d: "We query AI platforms through their official APIs and read public pages with a clearly identified crawler. No scraping behind logins." },
+  { t: "Official sources only", d: "We ask Google Gemini through its official API and read public pages with a clearly identified crawler that follows robots.txt. No scraping behind logins." },
 ];
 
 export default function CompanyPage() {
@@ -33,7 +33,7 @@ export default function CompanyPage() {
             <p className="text-xl leading-relaxed text-fg">
               Our mission is simple: help businesses become visible, recognised, trusted and recommended wherever people search for information, especially through AI.
             </p>
-            <p>Earlier, people searched Google, opened websites and compared businesses themselves. Now they increasingly ask AI, and AI tools such as ChatGPT, Claude, Gemini and Perplexity recommend businesses directly.</p>
+            <p>Earlier, people searched Google, opened websites and compared businesses themselves. Now they increasingly ask AI, and AI tools such as ChatGPT, Claude, Gemini and Perplexity recommend businesses directly. Our measurement starts with Google Gemini.</p>
             <p>When AI recommends a competitor and doesn’t mention you, you may be losing customers you never knew about. It doesn’t show up in your analytics. Fifty Worlds exists to make that visible, and to fix it.</p>
           </div>
           <AskAiBubbles />
@@ -45,7 +45,7 @@ export default function CompanyPage() {
           <SectionHeading
             eyebrow="What makes us different"
             title="Not another SEO agency."
-            sub="We help businesses understand and improve how they are discovered, represented, cited and recommended across AI-powered discovery platforms."
+            sub="We help businesses understand and improve how AI assistants find, describe and recommend them, starting with Google Gemini."
           />
           <div className="mt-12">
             <SeoComparison />

@@ -130,8 +130,8 @@ export function ServiceCards({ detailed = false }: { detailed?: boolean }) {
 }
 
 const SEO_ROWS: [string, string, string][] = [
-  ["Where it works", "Ranked links in conventional search results", "Answers from ChatGPT, Claude, Gemini, Perplexity"],
-  ["What it measures", "Rankings, clicks, impressions", "Mentions, recommendations, citations, competitor share"],
+  ["Where it works", "Ranked links in conventional search results", "AI answers (we measure Google Gemini today)"],
+  ["What it measures", "Rankings, clicks, impressions", "Mentions, recommendations, sources named, competitor share"],
   ["What it changes", "Keywords, pages, backlinks", "How AI understands, describes and trusts your brand"],
   ["How you see results", "Search Console and analytics", "The same buyer questions, re-asked and compared"],
 ];

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
   title: { default: "Fifty Worlds: AI visibility & brand intelligence", template: "%s · Fifty Worlds" },
   description:
-    "We help brands become visible, trusted and recommended in the age of AI. AI visibility audits, brand intelligence, authority building and ongoing measurement across ChatGPT, Claude, Gemini and Perplexity.",
+    "We help brands become visible, trusted and recommended in the age of AI. AI visibility audits that measure what Google Gemini says about your business, brand intelligence, authority building and ongoing measurement.",
   openGraph: { title: "Fifty Worlds", description: "We help brands become visible in the age of AI.", type: "website", siteName: "Fifty Worlds" },
   twitter: { card: "summary_large_image", title: "Fifty Worlds", description: "We help brands become visible in the age of AI." },
 };

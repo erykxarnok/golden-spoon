@@ -18,7 +18,7 @@ One TypeScript application: Next.js 15 App Router on Node 22, about 9,200 lines 
 |---|---|---|---|
 | Marketing site | `src/app/(page, services, company, pricing, faq, methodology, legal)` | Fifty Worlds website, enquiry form | Implemented, browser-tested |
 | Self-serve audit funnel | `src/app/investigate`, `src/app/i/[token]` | Form → free preview → checkout → full report → PDF | Implemented, tested on **simulated** research and **test** payments |
-| AI platform connectors | `src/lib/research/connectors.ts` | OpenAI (Responses + web search), Anthropic Claude (Messages + web search), Google Gemini (Search grounding), Perplexity (Sonar), plus a simulated connector | Implemented. Tested with mocked HTTP only. **Untested against the real APIs** |
+| AI platform connectors | `src/lib/research/connectors.ts`, `gemini.ts` | V1: Google Gemini through the Gemini API, no web search, plus a simulated connector (see 0008; the earlier OpenAI, Claude and Perplexity connectors were removed) | Implemented. Tested with mocked HTTP only. **Untested against the real API** |
 | Site fetcher | `src/lib/research/fetch-site.ts` | Public page fetch with SSRF guard (DNS-resolved private-IP block, redirect limit, size and time caps), robots-aware UA | Implemented, unit-tested |
 | Question generation | `src/lib/research/questions.ts` | Buyer-intent questions by intent category and country | Implemented, tested |
 | Extraction & analysis | `src/lib/analysis/mentions.ts`, `scoring.ts`, `interpret.ts`, `report.ts` | Alias/regex brand matching, candidate-name extraction, citation domain classification, opportunity scoring, report assembly, re-check comparison | Implemented, tested (deterministic) |

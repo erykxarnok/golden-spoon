@@ -121,7 +121,7 @@ export function InvestigationForm() {
         </div>
       )}
 
-      <Field id="websiteUrl" label="Website" hint="Your homepage. We read it to understand what you sell." error={errors.websiteUrl}>
+      <Field id="websiteUrl" label="Website" hint="Your homepage. We read it, and the pages your robots.txt allows, to understand what you sell." error={errors.websiteUrl}>
         <input
           id="websiteUrl"
           inputMode="url"

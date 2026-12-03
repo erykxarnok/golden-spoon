@@ -7,21 +7,19 @@ import { FaqList } from "@/components/faq-list";
 import { CheckForm } from "@/components/check-form";
 import { freeCheckOpen } from "@/lib/free-check";
 
-const PLATFORMS = ["ChatGPT", "Claude", "Gemini", "Perplexity"];
-
 const SHIFT = [
   { n: "01", t: "You can’t see it", d: "AI recommendations don’t show up in Search Console or web analytics. Lost buyers leave no trace." },
-  { n: "02", t: "It isn’t random", d: "AI leans on specific review sites, lists and forums. Your competitors are already on them." },
+  { n: "02", t: "It isn’t random", d: "AI models learn from what is published about businesses: review sites, lists and forums. Who appears there shapes who gets named." },
   { n: "03", t: "It can be changed", d: "Once you know which sources and questions matter, you can earn your way into the answer." },
 ];
 
 const DELIVERABLES = [
   { t: "Your biggest gap, first", d: "The question where a competitor is named instead of you, the source behind it, and the first fix.", k: "calculated" as const },
-  { t: "Brand visibility", d: "How often each AI platform mentions you when buyers ask for recommendations, and where you rank.", k: "calculated" as const },
-  { t: "Competitor comparison", d: "Who is recommended instead of you, on which platforms, how often and how high.", k: "calculated" as const },
-  { t: "Every answer, as evidence", d: "The full text each platform returned, with model, timestamp and cited links.", k: "observed" as const },
-  { t: "Citation sources", d: "The review sites, communities and articles AI relies on, and whether you appear on them.", k: "observed" as const },
-  { t: "Plans and re-checks", d: "A transparent priority score, 7-day and 30-day plans, a PDF, and a re-check that shows what changed.", k: "recommendation" as const },
+  { t: "Brand visibility", d: "How often Gemini mentions you when buyers ask for recommendations, and where in the answer you appear.", k: "calculated" as const },
+  { t: "Competitor comparison", d: "Who Gemini recommends instead of you, for which questions, how often and how high.", k: "calculated" as const },
+  { t: "Every answer, as evidence", d: "The full text Gemini returned for each question, with the model and timestamp.", k: "observed" as const },
+  { t: "Sources named", d: "The review sites, communities and articles Gemini names in its answers, and whether you appear alongside them.", k: "observed" as const },
+  { t: "Plans and re-checks", d: "A transparent priority score, 7-day and 30-day plans, a PDF, and automatic re-checks that show what changed.", k: "recommendation" as const },
 ];
 
 export default function Home() {
@@ -38,7 +36,7 @@ export default function Home() {
               We help brands become visible <span className="serif-accent pr-1 text-[1.08em]">in the age of AI.</span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-pretty text-[17px] leading-relaxed text-muted sm:text-lg">
-              Buyers now ask ChatGPT, Claude, Gemini and Perplexity who to choose. We show whether AI recommends you, who it recommends instead, and what to change.
+              Buyers now ask AI assistants who to choose. We ask Google’s Gemini your buyers’ questions and show whether it recommends you, who it recommends instead, and what to change.
             </p>
             {open ? (
               <CheckForm id="hero-url" className="mt-9" />
@@ -53,7 +51,7 @@ export default function Home() {
               </div>
             )}
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-subtle">
-              {(open ? ["Free preview, no signup", "Audits from $149, one-time", "Every claim labelled"] : ["Audits from $149, one-time", "Answers from official APIs", "Every claim labelled"]).map((t) => (
+              {(open ? ["Free preview, no signup", "Audits from $149, one-time", "Every claim labelled"] : ["Audits from $149, one-time", "Answers from the official Gemini API", "Every claim labelled"]).map((t) => (
                 <li key={t} className="inline-flex items-center gap-1.5">
                   <svg viewBox="0 0 12 12" className="size-3 text-accent" aria-hidden>
                     <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -66,13 +64,16 @@ export default function Home() {
           <ReportPreview />
         </div>
         <div className="relative border-y border-line bg-surface/70">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-5 py-5 sm:flex-row sm:justify-between sm:px-6">
-            <p className="text-[13px] text-subtle">Answers collected through the official APIs of</p>
-            <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[15px] font-medium tracking-tight text-muted">
-              {PLATFORMS.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-6 sm:text-left">
+            <p className="text-[15px] font-medium tracking-tight text-fg">
+              Measured today: <span className="text-accent">Google Gemini</span>, through the official Gemini API
+            </p>
+            <p className="text-[13px] leading-relaxed text-subtle sm:max-w-md sm:text-right">
+              Not the consumer Gemini app, and not ChatGPT, Claude or Perplexity. More platforms will be added later.{" "}
+              <Link href="/methodology#scope" className="underline underline-offset-2 hover:text-fg">
+                What this means
+              </Link>
+            </p>
           </div>
         </div>
       </section>
@@ -183,7 +184,7 @@ export default function Home() {
             <SectionHeading
               eyebrow="What makes us different"
               title="Not another SEO agency."
-              sub="We help businesses understand and improve how they are discovered, represented, cited and recommended across AI-powered discovery platforms."
+              sub="We help businesses understand and improve how AI assistants find, describe and recommend them, starting with Google Gemini."
             />
           </div>
           <div className="mt-12" data-reveal>
@@ -207,7 +208,7 @@ export default function Home() {
             <ServiceCards />
           </div>
           <p className="mt-6 text-center text-xs text-subtle">Prices in US dollars, before tax. Project and monthly prices are fixed in your written proposal before any work starts.</p>
-          <p className="mt-2 text-center text-[11px] text-subtle">Not affiliated with or endorsed by OpenAI, Anthropic, Google or Perplexity.</p>
+          <p className="mt-2 text-center text-[11px] text-subtle">Not affiliated with or endorsed by Google or any other AI provider.</p>
         </div>
       </section>
 

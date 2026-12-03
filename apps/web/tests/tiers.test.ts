@@ -1,35 +1,40 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { execSync } from "node:child_process";
 
-// End-to-end pipeline at every package size against a mocked OpenAI API (no network, no real keys).
+// End-to-end pipeline at every package size against a mocked Gemini API (no network, no real keys).
 // The mock returns at most 25 extra questions per call, so the 60-question pack needs several rounds.
 const DB = process.env.TEST_DATABASE_URL;
 
 let generated = 0;
-function fakeOpenAI(body: { input?: string; instructions?: string; tools?: unknown[] }) {
-  const input = String(body.input ?? "");
-  const instr = String(body.instructions ?? "");
-  const message = (text: string, annotations: unknown[] = []) => ({ output: [{ type: "message", content: [{ type: "output_text", text, annotations }] }] });
-  if (body.tools) {
-    // Recommendations in plain prose only (no lists, no bold) to exercise prose extraction.
-    return message(
-      `For most teams, popular options include Northwind Analytics, Contoso Metrics and Fabrikam BI. Northwind Analytics is a popular choice for growing companies, although some users find it expensive.`,
-      [{ type: "url_citation", url: "https://www.g2.com/categories/bi", title: "G2" }],
+type GeminiRequest = { systemInstruction?: { parts: { text: string }[] }; contents: { parts: { text: string }[] }[]; tools?: unknown };
+function fakeGemini(body: GeminiRequest) {
+  const system = body.systemInstruction?.parts[0]?.text ?? "";
+  const input = body.contents[0]?.parts[0]?.text ?? "";
+  const reply = (text: string) => ({
+    candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }],
+    usageMetadata: { promptTokenCount: 50, candidatesTokenCount: 120 },
+    modelVersion: "gemini-3.1-flash-lite",
+  });
+  if (body.tools) throw new Error("V1 must not send tools (no grounding)");
+  if (!system) {
+    // A buyer question: recommendations in plain prose only (no lists, no bold) to exercise prose extraction.
+    return reply(
+      "For most teams, popular options include Northwind Analytics, Contoso Metrics and Fabrikam BI. Northwind Analytics is a popular choice for growing companies, although some users find it expensive. You can compare them on G2 (https://www.g2.com/categories/bi).",
     );
   }
-  if (instr.includes("classify businesses")) return message(JSON.stringify({ category: "BI software", offerings: [], audiences: [], positioning: "x" }));
-  if (instr.includes("realistic questions")) {
+  if (system.includes("classify businesses")) return reply(JSON.stringify({ category: "BI software", offerings: [], audiences: [], positioning: "x" }));
+  if (system.includes("realistic questions")) {
     const n = Math.min(25, Number(input.match(/Write (\d+) distinct/)?.[1] ?? 0));
-    return message(JSON.stringify(Array.from({ length: n }, () => ({ text: `Which BI software is best for scenario number ${++generated}?`, intent: "best_for" }))));
+    return reply(JSON.stringify(Array.from({ length: n }, () => ({ text: `Which BI software is best for scenario number ${++generated}?`, intent: "best_for" }))));
   }
-  if (instr.includes("names of companies") || input.includes("Candidates:")) {
+  if (system.includes("names of companies")) {
     const c = JSON.parse(input.match(/Candidates: (\[.*\])/)?.[1] ?? "[]");
-    return message(JSON.stringify({ businesses: c }));
+    return reply(JSON.stringify({ businesses: c }));
   }
-  return message(JSON.stringify({ insights: [] }));
+  return reply(JSON.stringify({ insights: [] }));
 }
 
-describe.skipIf(!DB)("package tiers end-to-end (database, mocked OpenAI)", () => {
+describe.skipIf(!DB)("package tiers end-to-end (database, mocked Gemini API)", () => {
   let q: typeof import("@/lib/db").q;
   let runJob: typeof import("@/lib/pipeline").runJob;
   let claimJob: typeof import("@/lib/jobs").claimJob;
@@ -37,11 +42,9 @@ describe.skipIf(!DB)("package tiers end-to-end (database, mocked OpenAI)", () =>
   beforeAll(async () => {
     process.env.DATABASE_URL = DB;
     process.env.SIMULATED_RESEARCH = "false";
-    process.env.OPENAI_API_KEY = "test-key-not-real";
-    process.env.GEMINI_API_KEY = "";
-    process.env.PERPLEXITY_API_KEY = "";
+    process.env.GEMINI_API_KEY = "test-key-not-real";
     execSync("npx tsx scripts/migrate.ts", { env: { ...process.env, DATABASE_URL: DB }, stdio: "ignore" });
-    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => new Response(JSON.stringify(fakeOpenAI(JSON.parse(String(init.body)))), { status: 200 })));
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => new Response(JSON.stringify(fakeGemini(JSON.parse(String(init.body)))), { status: 200 })));
     ({ q } = await import("@/lib/db"));
     ({ runJob } = await import("@/lib/pipeline"));
     ({ claimJob } = await import("@/lib/jobs"));
@@ -59,7 +62,7 @@ describe.skipIf(!DB)("package tiers end-to-end (database, mocked OpenAI)", () =>
       const job = (await claimJob())!;
       expect(await runJob(job)).toBe("done");
 
-      const [{ n }] = await q<{ n: string }>(`SELECT count(DISTINCT question_key) n FROM ai_queries WHERE run_id = $1 AND platform = 'openai' AND status = 'ok'`, [`full-${job.id}`]);
+      const [{ n }] = await q<{ n: string }>(`SELECT count(DISTINCT question_key) n FROM ai_queries WHERE run_id = $1 AND platform = 'gemini' AND status = 'ok'`, [`full-${job.id}`]);
       expect(Number(n)).toBe(expected);
 
       const [rep] = await q<{ content: import("@/lib/analysis/report").Report }>(`SELECT content FROM reports WHERE investigation_id = $1 AND kind = 'full'`, [inv.id]);
@@ -73,11 +76,17 @@ describe.skipIf(!DB)("package tiers end-to-end (database, mocked OpenAI)", () =>
         for (const e of c.evidence) expect(r.answers.some((a) => a.queryId === e.queryId)).toBe(true);
         expect(c.evidence[0].quote).toContain(c.name);
       }
-      // Citations come only from the API's annotations.
+      // Sources are only the websites named in the answers.
       expect(r.sources.topDomains.map((d) => d.domain)).toEqual(["g2.com"]);
       expect(r.sources.totalCitations).toBe(r.answers.length);
       // Weakness quotes are verbatim sentences from answers.
       expect(r.weaknesses[0]?.quote).toContain("expensive");
+      // Every Gemini call was costed against this run, and stayed under its safety ceiling.
+      const [calls] = await q<{ n: string; cost: string }>(`SELECT count(*) n, sum(cost_usd) cost FROM api_calls WHERE job_id = $1`, [job.id]);
+      expect(Number(calls.n)).toBeGreaterThanOrEqual(expected);
+      expect(Number(calls.n)).toBeLessThanOrEqual(expected * 3 + 25);
+      expect(Number(calls.cost)).toBeGreaterThan(0);
+      expect(r.limitations[0]).toMatch(/^This report measures one AI platform: Google Gemini/);
     }, 60_000);
   }
 

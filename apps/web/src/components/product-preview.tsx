@@ -2,26 +2,27 @@
 // "Illustrative" in the graphic itself and never presented as research results.
 import { LogoMark } from "./site";
 
-/** One buyer question as each platform answered it. "You" is the visitor's business. */
-const ANSWERS: { platform: string; named: string[]; you: number | null }[] = [
-  { platform: "ChatGPT", named: ["Northwind", "Contoso", "Fabrikam"], you: null },
-  { platform: "Claude", named: ["Contoso", "Northwind"], you: null },
-  { platform: "Gemini", named: ["Northwind", "Fabrikam", "You"], you: 3 },
-  { platform: "Perplexity", named: ["Northwind", "Fabrikam"], you: null },
+/** Four of the buyer questions, as Gemini answered them. "You" is the visitor's business. */
+const ANSWERS: { q: string; named: string[]; you: number | null }[] = [
+  { q: "Best BI tool for a growing startup?", named: ["Northwind", "Contoso", "Fabrikam"], you: null },
+  { q: "Alternatives to Northwind Analytics?", named: ["Contoso", "Fabrikam", "You"], you: 3 },
+  { q: "Most affordable BI software?", named: ["Fabrikam", "Northwind"], you: null },
+  { q: "BI tool with the best support?", named: ["Northwind", "Contoso"], you: null },
 ];
 
-/** How often each business was named across the sample: 6 questions × 4 platforms = 24 answers. */
+/** How often each business was named across the sample: 15 questions, one Gemini answer each. */
+const TOTAL = 15;
 const NAMED = [
   { name: "Northwind", n: 11 },
   { name: "Contoso", n: 8 },
-  { name: "Fabrikam", n: 5 },
+  { name: "Fabrikam", n: 6 },
   { name: "You", n: 2 },
 ];
 
 const SOURCES = [
-  ["g2.com", 9],
-  ["reddit.com", 6],
-  ["bestbi.example", 4],
+  ["g2.com", 7],
+  ["reddit.com", 4],
+  ["bestbi.example", 3],
 ] as const;
 
 function Status({ rank }: { rank: number | null }) {
@@ -52,14 +53,16 @@ export function ReportPreview() {
         </div>
 
         <div className="px-4 pb-2 pt-4 sm:px-5">
-          <p className="text-[12px] text-subtle">Buyer question, asked on four AI platforms</p>
-          <p className="mt-1 text-[15px] font-medium leading-snug tracking-tight text-fg">“What’s the best BI tool for a growing startup?”</p>
-          <ul className="mt-3 divide-y divide-line">
+          <p className="flex items-center justify-between gap-2 text-[12px] text-subtle">
+            <span>Buyer questions, asked to Gemini</span>
+            <span className="font-mono text-[10px]">Gemini API</span>
+          </p>
+          <ul className="mt-2 divide-y divide-line">
             {ANSWERS.map((a) => (
-              // Phones: platform and status on one line, the names below. Wider screens: one row.
-              <li key={a.platform} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 py-2.5 text-[13px] sm:grid-cols-[5.5rem_1fr_auto]">
-                <span className="font-medium text-fg">{a.platform}</span>
-                <span className="col-span-2 row-start-2 truncate text-muted sm:col-span-1 sm:col-start-2 sm:row-start-1">
+              // The question and whether you were named on one line, the businesses named below it.
+              <li key={a.q} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 py-2.5 text-[13px]">
+                <span className="truncate font-medium text-fg">“{a.q}”</span>
+                <span className="col-span-2 row-start-2 truncate text-muted">
                   {a.named.map((n, i) => (
                     <span key={n}>
                       {i > 0 && <span className="text-line-strong"> · </span>}
@@ -67,7 +70,7 @@ export function ReportPreview() {
                     </span>
                   ))}
                 </span>
-                <span className="col-start-2 row-start-1 sm:col-start-3">
+                <span className="col-start-2 row-start-1">
                   <Status rank={a.you} />
                 </span>
               </li>
@@ -77,13 +80,13 @@ export function ReportPreview() {
 
         <div className="grid gap-5 border-t border-line bg-surface-2/70 px-4 py-4 sm:grid-cols-[1.35fr_1fr] sm:px-5">
           <div>
-            <p className="text-[12px] text-subtle">Named in 24 answers</p>
+            <p className="text-[12px] text-subtle">Named in {TOTAL} answers</p>
             <ul className="mt-2.5 space-y-2">
               {NAMED.map((b) => (
                 <li key={b.name} className="grid grid-cols-[4.75rem_1fr_1.25rem] items-center gap-2 text-[12px]">
                   <span className={b.name === "You" ? "font-medium text-accent" : "text-muted"}>{b.name}</span>
                   <span className="h-1.5 overflow-hidden rounded-full bg-surface-3">
-                    <span className={`animate-bar block h-full rounded-full ${b.name === "You" ? "bg-accent-fill" : "bg-fg/75"}`} style={{ width: `${(b.n / 24) * 100}%` }} />
+                    <span className={`animate-bar block h-full rounded-full ${b.name === "You" ? "bg-accent-fill" : "bg-fg/75"}`} style={{ width: `${(b.n / TOTAL) * 100}%` }} />
                   </span>
                   <span className="text-right tabular-nums text-fg">{b.n}</span>
                 </li>
@@ -91,7 +94,7 @@ export function ReportPreview() {
             </ul>
           </div>
           <div>
-            <p className="text-[12px] text-subtle">Most-cited sources</p>
+            <p className="text-[12px] text-subtle">Sites Gemini named</p>
             <ul className="mt-2.5 space-y-2 font-mono text-[12px]">
               {SOURCES.map(([d, n]) => (
                 <li key={d} className="flex justify-between gap-3">
@@ -114,8 +117,8 @@ export function AnswerMock() {
     <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-float)] sm:p-6">
       <div className="flex items-center justify-between gap-2 text-[12px] text-subtle">
         <span className="inline-flex items-center gap-2">
-          <span className="rounded-full border border-line px-2 py-0.5 font-medium text-fg">Perplexity</span>
-          sonar
+          <span className="rounded-full border border-line px-2 py-0.5 font-medium text-fg">Gemini</span>
+          Gemini API
         </span>
         <span className="font-mono text-[10px] uppercase tracking-wider">Illustrative</span>
       </div>
@@ -123,10 +126,10 @@ export function AnswerMock() {
       <p className="mt-3 text-[14px] leading-relaxed text-muted">
         Popular choices include <mark className="rounded bg-accent/[0.1] px-1 text-fg">Northwind Analytics</mark>, which is easy to set up, and{" "}
         <mark className="rounded bg-accent/[0.1] px-1 text-fg">Contoso Metrics</mark>, although some teams find it expensive. For lightweight dashboards,{" "}
-        <mark className="rounded bg-accent/[0.1] px-1 text-fg">Fabrikam BI</mark> is often recommended.
+        <mark className="rounded bg-accent/[0.1] px-1 text-fg">Fabrikam BI</mark> is often recommended. Comparison sites such as g2.com and discussions on reddit.com are useful for checking reviews.
       </p>
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {SOURCES.map(([d]) => (
+        {SOURCES.slice(0, 2).map(([d]) => (
           <span key={d} className="rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px] text-muted">
             {d}
           </span>
@@ -138,8 +141,8 @@ export function AnswerMock() {
           <dd className="mt-0.5 font-medium text-fg">3</dd>
         </div>
         <div>
-          <dt className="text-subtle">Sources cited</dt>
-          <dd className="mt-0.5 font-medium text-fg">3</dd>
+          <dt className="text-subtle">Sites named</dt>
+          <dd className="mt-0.5 font-medium text-fg">2</dd>
         </div>
         <div>
           <dt className="text-subtle">Your brand</dt>

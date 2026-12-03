@@ -85,6 +85,8 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
   doc.moveDown(2);
   p(`Research period: ${r.coverage.from.slice(0, 10)} to ${r.coverage.to.slice(0, 10)} (UTC)`, MUTED, 9);
   p(`Platforms: ${r.coverage.platforms.map((x) => `${x.label} [${x.model}]`).join(", ")}`, MUTED, 9);
+  if (!r.simulated && r.coverage.platforms.every((x) => x.platform === "gemini"))
+    p("Scope: Google Gemini answers through the official Gemini API, without web search. Not the Gemini app, Google AI Overviews, ChatGPT, Claude or Perplexity.", MUTED, 9);
   p(`${r.coverage.questions} questions, ${r.coverage.answers} answers collected${r.coverage.failed ? `, ${r.coverage.failed} failed requests excluded` : ""}.`, MUTED, 9);
   if (r.business.preparedBy) p(`Prepared by ${r.business.preparedBy}`, INK, 10);
   if (r.simulated || opts.testPayment) {
@@ -109,9 +111,9 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
       [{ label: "Competitor", w: 0.6 }, { label: "Before", w: 0.2 }, { label: "After", w: 0.2 }],
       pr.competitors.slice(0, 10).map((c) => [c.name, String(c.before), String(c.after)]),
     );
-    if (pr.nowCitedWithYou.length) p(`Now cited in answers that name you: ${pr.nowCitedWithYou.join(", ")}`, INK, 9);
-    if (pr.newSources.length) p(`New sources AI cites: ${pr.newSources.join(", ")}`, MUTED, 9);
-    if (pr.lostSources.length) p(`No longer cited: ${pr.lostSources.join(", ")}`, MUTED, 9);
+    if (pr.nowCitedWithYou.length) p(`Now named in answers that also name you: ${pr.nowCitedWithYou.join(", ")}`, INK, 9);
+    if (pr.newSources.length) p(`Newly named sources: ${pr.newSources.join(", ")}`, MUTED, 9);
+    if (pr.lostSources.length) p(`No longer named: ${pr.lostSources.join(", ")}`, MUTED, 9);
     doc.moveDown(1);
   }
 
@@ -169,25 +171,25 @@ export async function renderReportPdf(r: Report, opts: { testPayment: boolean })
   // ---- 4. AI recommendation analysis ----
   h2(4, "AI recommendation analysis");
   tag("observed");
-  p("Each row is a stored answer from the platform's official API. Excerpts are quoted verbatim (shortened).", MUTED, 9);
+  p("Each row is a stored answer from the platform's official API (for Gemini: the Gemini API, without web search). Excerpts are quoted verbatim (shortened).", MUTED, 9);
   doc.moveDown(0.3);
   for (const a of r.answers.slice(0, 40)) {
     if (doc.y > doc.page.height - 120) doc.addPage();
     doc.font("Helvetica-Bold").fontSize(9.5).fillColor(INK).text(safe(`#${a.queryId}  ${PLATFORM_LABELS[a.platform] ?? a.platform} - ${a.question}`), 56, doc.y, { width: W });
-    p(`${INTENT_LABELS[a.intent]} | ${a.brandMentioned ? `${r.business.name} mentioned (position ${a.brandPosition})` : `${r.business.name} not mentioned`} | Named: ${a.named.join(", ") || "none tracked"} | ${a.citations} citations | ${a.askedAt.slice(0, 16).replace("T", " ")} UTC`, MUTED, 8);
+    p(`${INTENT_LABELS[a.intent]} | ${a.brandMentioned ? `${r.business.name} mentioned (position ${a.brandPosition})` : `${r.business.name} not mentioned`} | Businesses named: ${a.named.join(", ") || "none tracked"} | ${a.citations} websites named | ${a.askedAt.slice(0, 16).replace("T", " ")} UTC`, MUTED, 8);
     p(a.excerpt.slice(0, 420), INK, 8.5);
     rule();
   }
 
-  // ---- 5. Citation sources ----
-  h2(5, "Citation source analysis");
+  // ---- 5. Sources named in answers ----
+  h2(5, "Sources named in answers");
   tag("observed");
-  p(`${r.sources.totalCitations} citations across ${r.sources.uniqueDomains} domains.`);
+  p(`${r.sources.totalCitations} website mentions across ${r.sources.uniqueDomains} domains, as named in the answers.`);
   doc.moveDown(0.3);
-  if (r.sources.byType.length) table([{ label: "Source type", w: 0.6 }, { label: "Citations", w: 0.4 }], r.sources.byType.map((t) => [t.label, String(t.count)]));
+  if (r.sources.byType.length) table([{ label: "Source type", w: 0.6 }, { label: "Mentions", w: 0.4 }], r.sources.byType.map((t) => [t.label, String(t.count)]));
   if (r.sources.topDomains.length)
     table(
-      [{ label: "Domain", w: 0.3 }, { label: "Type", w: 0.2 }, { label: "Cited", w: 0.1 }, { label: "Competitors in same answers", w: 0.28 }, { label: "You?", w: 0.12 }],
+      [{ label: "Domain", w: 0.3 }, { label: "Type", w: 0.2 }, { label: "Named", w: 0.1 }, { label: "Competitors in same answers", w: 0.28 }, { label: "You?", w: 0.12 }],
       r.sources.topDomains.slice(0, 20).map((d) => [d.domain, d.label, String(d.citations), d.competitorsAlongside.slice(0, 4).join(", ") || "-", d.brandAlongside ? "Yes" : "No"]),
     );
 

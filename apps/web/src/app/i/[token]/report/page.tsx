@@ -11,13 +11,14 @@ import type { Report } from "@/lib/analysis/report";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Full report", robots: { index: false, follow: false } };
 
-const PLATFORM: Record<string, string> = { openai: "OpenAI", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity", simulated: "Simulated" };
+// Display names for stored answers. Reports made before the Gemini-only version may contain the others.
+const PLATFORM: Record<string, string> = { gemini: "Gemini", simulated: "Simulated", openai: "OpenAI", claude: "Claude", perplexity: "Perplexity" };
 const SECTIONS = [
   ["summary", "Executive summary"],
   ["visibility", "Brand visibility"],
   ["competitors", "Competitor comparison"],
   ["answers", "AI recommendation analysis"],
-  ["sources", "Citation source analysis"],
+  ["sources", "Sources named in answers"],
   ["gaps", "Content gaps"],
   ["weaknesses", "Competitor weaknesses"],
   ["opportunities", "Opportunity ranking"],
@@ -80,6 +81,11 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </div>
           <div className="mt-6 space-y-3">
             {r.simulated && <Notice tone="warn" title="Simulated data">This report was produced by the development connector. It contains no real AI research.</Notice>}
+            {!r.simulated && r.coverage.platforms.every((p) => p.platform === "gemini") && (
+              <Notice tone="info" title="What this report measures">
+                Google Gemini’s answers through the official Gemini API, without web search. It does not measure the Gemini app, Google AI Overviews, ChatGPT, Claude or Perplexity. Websites listed as sources are ones Gemini named in its answers, not pages it opened.
+              </Notice>
+            )}
             {full.testPayment && <Notice tone="warn" title="Test mode">Unlocked by a test payment. No real payment was made.</Notice>}
           </div>
         </header>
@@ -154,17 +160,17 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                   <div className="space-y-3 text-sm">
                     {r.progress.nowCitedWithYou.length > 0 && (
                       <p>
-                        <span className="font-medium text-accent">Now cited in answers that name you:</span> <span className="font-mono">{r.progress.nowCitedWithYou.join(", ")}</span>
+                        <span className="font-medium text-accent">Now named in answers that also name you:</span> <span className="font-mono">{r.progress.nowCitedWithYou.join(", ")}</span>
                       </p>
                     )}
                     {r.progress.newSources.length > 0 && (
                       <p>
-                        <span className="font-medium">New sources AI cites:</span> <span className="font-mono text-muted">{r.progress.newSources.join(", ")}</span>
+                        <span className="font-medium">Newly named sources:</span> <span className="font-mono text-muted">{r.progress.newSources.join(", ")}</span>
                       </p>
                     )}
                     {r.progress.lostSources.length > 0 && (
                       <p>
-                        <span className="font-medium">No longer cited:</span> <span className="font-mono text-muted">{r.progress.lostSources.join(", ")}</span>
+                        <span className="font-medium">No longer named:</span> <span className="font-mono text-muted">{r.progress.lostSources.join(", ")}</span>
                       </p>
                     )}
                   </div>
@@ -400,7 +406,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                     </summary>
                     <div className="border-t border-line px-5 py-4 text-sm">
                       <p className="text-xs text-subtle">
-                        {a.model} · {new Date(a.askedAt).toLocaleString()} · {a.citations} cited sources · Named: {a.named.join(", ") || "none tracked"}
+                        {a.model} · {new Date(a.askedAt).toLocaleString()} · {a.citations} {a.citations === 1 ? "website" : "websites"} named · Businesses named: {a.named.join(", ") || "none tracked"}
                       </p>
                       <p className="mt-3 whitespace-pre-line text-muted">{a.excerpt}</p>
                     </div>
@@ -411,9 +417,9 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
 
             {/* 5 */}
             <section>
-              <H n={5} id="sources" title="Citation source analysis" kind="observed" />
+              <H n={5} id="sources" title="Sources named in answers" kind="observed" />
               <p className="mt-3 text-sm text-muted">
-                {r.sources.totalCitations} citations across {r.sources.uniqueDomains} domains.
+                {r.sources.totalCitations} website mentions across {r.sources.uniqueDomains} domains, as named in the answers.
               </p>
               {r.sources.byType.length > 0 && (
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -431,7 +437,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                       <tr className="text-left text-xs text-subtle">
                         <th className="px-5 py-3 font-normal">Domain</th>
                         <th className="py-3 font-normal">Type</th>
-                        <th className="py-3 font-normal">Cited</th>
+                        <th className="py-3 font-normal">Named</th>
                         <th className="py-3 font-normal">Competitors in same answers</th>
                         <th className="py-3 pr-5 font-normal">You there?</th>
                       </tr>

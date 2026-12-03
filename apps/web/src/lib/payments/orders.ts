@@ -192,7 +192,7 @@ export async function handlePaymentNotification(provider: PaymentProvider, rawBo
       // A refunded order no longer grants access unless another paid report order exists.
       const { rows: other } = await c.query(`SELECT 1 FROM orders WHERE investigation_id = $1 AND status = 'paid' AND package <> 'recheck' AND id <> $2`, [order.investigation_id, order.id]);
       if (other.length === 0) {
-        await c.query(`UPDATE investigations SET package = NULL, updated_at = now() WHERE id = $1 AND package IS NOT NULL`, [order.investigation_id]);
+        await c.query(`UPDATE investigations SET package = NULL, next_recheck_at = NULL, updated_at = now() WHERE id = $1 AND package IS NOT NULL`, [order.investigation_id]);
         // Refund ends the paid entitlement: links fall back to the standard 180-day lifetime.
         await c.query(`UPDATE access_tokens SET expires_at = LEAST(expires_at, created_at + interval '180 days') WHERE investigation_id = $1`, [order.investigation_id]);
       }

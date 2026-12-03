@@ -14,7 +14,7 @@ export default function Terms() {
       </p>
       <h2>The service</h2>
       <p>
-        Fifty Worlds queries third-party AI platforms through their official APIs, analyses their answers and the sources they cite, and produces reports with recommendations. A free preview is limited. Paid packages are one-time purchases described on the <Link href="/pricing">pricing page</Link>; included re-checks must be started within the period stated for your package.
+        Fifty Worlds asks Google Gemini buyer questions through the official Gemini API, analyses its answers and the sources they name, and produces reports with recommendations. The current version measures Gemini API answers only, without web search; it does not measure the consumer Gemini app or other AI assistants. A free preview is limited. Paid packages are one-time purchases described on the <Link href="/pricing">pricing page</Link>; included re-checks run automatically, or when you start them, within the period stated for your package.
       </p>
       <h2>Done-for-you services</h2>
       <p>
