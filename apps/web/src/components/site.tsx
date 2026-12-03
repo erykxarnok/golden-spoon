@@ -69,7 +69,8 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+/** `cta: false` hides the "run my free check" band, e.g. on the investigate page while the check is closed. */
+export function SiteFooter({ cta = true }: { cta?: boolean }) {
   const cols = [
     { title: "Services", links: [["AI Visibility Audit", "/pricing"], ["Improvement projects", "/services#service-improvement"], ["Monthly management", "/services#service-management"], ["Enterprise", "/services#service-enterprise"], ["Free AI check", "/investigate"]] },
     { title: "Company", links: [["About Fifty Worlds", "/company"], ["Methodology", "/methodology"], ["Talk to us", "/services#enquire"], ["FAQ", "/faq"], ["Refund policy", "/refunds"]] },
@@ -78,24 +79,28 @@ export function SiteFooter() {
   return (
     <footer className="px-3 pb-3 sm:px-4 sm:pb-4">
       <div className="space mx-auto max-w-[1400px] overflow-hidden rounded-[28px] text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-6 pb-12 pt-14 sm:px-10 md:grid-cols-[1fr_1.1fr] md:items-center">
-          <div>
-            <h2 className="text-3xl font-medium leading-tight tracking-tight sm:text-[2.6rem]">
-              Who does AI recommend
-              <br />
-              <span className="serif-accent text-aurora">instead of you?</span>
-            </h2>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/60">Enter your website for a free preview. No account, no card, results in minutes.</p>
-          </div>
-          <form action="/investigate" method="get" className="flex w-full flex-col gap-2 rounded-[22px] bg-white/[0.06] p-2 ring-1 ring-white/10 backdrop-blur sm:flex-row sm:rounded-full">
-            <label htmlFor="footer-url" className="sr-only">
-              Your website
-            </label>
-            <input id="footer-url" name="url" inputMode="url" placeholder="yourcompany.com" className="h-12 min-w-0 flex-1 rounded-full bg-transparent px-5 text-[15px] text-white placeholder:text-white/40 focus:outline-none" />
-            <button className="h-12 flex-none rounded-full bg-brand px-6 text-[15px] font-medium text-brand-ink shadow-[var(--shadow-glow)] transition-colors hover:bg-brand-dim">Run my free check</button>
-          </form>
-        </div>
-        <div className="mx-6 border-t border-white/10 sm:mx-10" />
+        {cta && (
+          <>
+            <div className="mx-auto grid max-w-6xl gap-8 px-6 pb-12 pt-14 sm:px-10 md:grid-cols-[1fr_1.1fr] md:items-center">
+              <div>
+                <h2 className="text-3xl font-medium leading-tight tracking-tight sm:text-[2.6rem]">
+                  Who does AI recommend
+                  <br />
+                  <span className="serif-accent text-aurora">instead of you?</span>
+                </h2>
+                <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/60">Enter your website for a free preview. No account, no card, results in minutes.</p>
+              </div>
+              <form action="/investigate" method="get" className="flex w-full flex-col gap-2 rounded-[22px] bg-white/[0.06] p-2 ring-1 ring-white/10 backdrop-blur sm:flex-row sm:rounded-full">
+                <label htmlFor="footer-url" className="sr-only">
+                  Your website
+                </label>
+                <input id="footer-url" name="url" inputMode="url" placeholder="yourcompany.com" className="h-12 min-w-0 flex-1 rounded-full bg-transparent px-5 text-[15px] text-white placeholder:text-white/40 focus:outline-none" />
+                <button className="h-12 flex-none rounded-full bg-brand px-6 text-[15px] font-medium text-brand-ink shadow-[var(--shadow-glow)] transition-colors hover:bg-brand-dim">Run my free check</button>
+              </form>
+            </div>
+            <div className="mx-6 border-t border-white/10 sm:mx-10" />
+          </>
+        )}
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr_0.8fr]">
           <div>
             <Logo inverted />
@@ -127,14 +132,14 @@ export function SiteFooter() {
   );
 }
 
-export function PageShell({ children }: { children: React.ReactNode }) {
+export function PageShell({ children, footerCta = true }: { children: React.ReactNode; footerCta?: boolean }) {
   return (
     <>
       <SiteHeader />
       <main id="main" className="min-h-[60vh]">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter cta={footerCta} />
     </>
   );
 }
