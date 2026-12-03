@@ -2,8 +2,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { execSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 
-// Card payments (Stripe, mocked API), re-check add-ons, the Claude connector (mocked API) and
-// like-for-like re-checks. No network, no real keys.
+// Card payments (Stripe, mocked API), re-check add-ons and like-for-like re-checks.
+// No network, no real keys.
 const DB = process.env.TEST_DATABASE_URL;
 const WHSEC = "whsec_test_secret_value";
 
@@ -26,54 +26,20 @@ describe("Stripe signature verification", () => {
   });
 });
 
-describe("Claude connector (mocked Messages API)", () => {
-  it("sends the web search tool with server-side fallbacks, resumes paused turns and parses citations", async () => {
-    process.env.ANTHROPIC_API_KEY = "sk-ant-test-not-real";
-    const calls: { url: string; body: Record<string, unknown>; headers: Headers }[] = [];
-    const replies = [
-      { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "pause_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 },
-        content: [{ type: "web_search_tool_result", tool_use_id: "srvtoolu_1", content: [{ type: "web_search_result", url: "https://www.g2.com/x", title: "G2", encrypted_content: "e", page_age: null }] }] },
-      { id: "msg_2", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 },
-        content: [{ type: "text", text: "Northwind Analytics is a popular choice.", citations: [{ type: "web_search_result_location", url: "https://bestbi.example/list", title: "Best BI", cited_text: "Northwind", encrypted_index: "x" }] }] },
-    ];
-    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      calls.push({ url: String(url), body: JSON.parse(String(init?.body)), headers: new Headers(init?.headers) });
-      return new Response(JSON.stringify(replies[calls.length - 1]), { status: 200, headers: { "content-type": "application/json" } });
-    }));
-    const { claudeConnector } = await import("@/lib/research/connectors");
-    const r = await claudeConnector().ask("best BI tool?");
-    expect(calls).toHaveLength(2); // paused turn was resumed
-    expect(calls[0].url).toMatch(/\/v1\/messages/);
-    expect(calls[0].body.tools).toEqual([{ type: "web_search_20260209", name: "web_search", max_uses: 5 }]);
-    expect(calls[0].body.fallbacks).toBe("default");
-    expect(calls[0].headers.get("anthropic-beta")).toContain("server-side-fallback-2026-07-01");
-    expect((calls[1].body.messages as unknown[]).length).toBe(2); // the paused assistant turn was sent back
-    expect(r.text).toBe("Northwind Analytics is a popular choice.");
-    expect(r.citations.map((c) => c.url).sort()).toEqual(["https://bestbi.example/list", "https://www.g2.com/x"]);
-  });
-
-  it("turns a refusal into an error instead of an empty answer", async () => {
-    process.env.ANTHROPIC_API_KEY = "sk-ant-test-not-real";
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ id: "m", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "refusal", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 0 }, content: [] }), { status: 200, headers: { "content-type": "application/json" } })));
-    const { claudeConnector } = await import("@/lib/research/connectors");
-    await expect(claudeConnector().ask("x")).rejects.toThrow(/refusal/);
-  });
-});
-
 describe("report comparison", () => {
   it("reports visibility, competitor and source changes between runs", async () => {
     const { compareReports } = await import("@/lib/analysis/report");
     const base = {
       generatedAt: "2026-10-01T00:00:00.000Z",
       answers: [{ question: "Q1" }, { question: "Q2" }],
-      brandVisibility: { rate: 10, byPlatform: [{ platform: "openai", label: "OpenAI", rate: 10 }] },
+      brandVisibility: { rate: 10, byPlatform: [{ platform: "gemini", label: "Gemini", rate: 10 }] },
       competitors: [{ name: "Northwind", answers: 5 }],
       sources: { topDomains: [{ domain: "g2.com", brandAlongside: false }, { domain: "old.example", brandAlongside: false }] },
     };
     const cur = {
       ...base,
       generatedAt: "2026-11-01T00:00:00.000Z",
-      brandVisibility: { rate: 35, byPlatform: [{ platform: "openai", label: "OpenAI", rate: 35 }] },
+      brandVisibility: { rate: 35, byPlatform: [{ platform: "gemini", label: "Gemini", rate: 35 }] },
       competitors: [{ name: "Northwind", answers: 3 }, { name: "Contoso", answers: 2 }],
       sources: { topDomains: [{ domain: "g2.com", brandAlongside: true }, { domain: "new.example", brandAlongside: false }] },
     };
@@ -100,7 +66,7 @@ describe.skipIf(!DB)("card payments, re-check add-ons and like-for-like re-check
     execSync("npx tsx scripts/migrate.ts", { env: { ...process.env, DATABASE_URL: DB }, stdio: "ignore" });
     // env.ts may already be loaded by earlier tests in this file: set the parsed values directly too.
     const { env } = await import("@/lib/env");
-    Object.assign(env, { paymentProvider: "live", stripeKey: "sk_test_not_real", stripeWebhookSecret: WHSEC, nowpaymentsKey: "", simulatedResearch: true, anthropicKey: "", openaiKey: "", geminiKey: "", perplexityKey: "" });
+    Object.assign(env, { paymentProvider: "live", stripeKey: "sk_test_not_real", stripeWebhookSecret: WHSEC, nowpaymentsKey: "", simulatedResearch: true, geminiKey: "" });
     ({ q } = await import("@/lib/db"));
     await q(`UPDATE jobs SET status = 'done' WHERE status IN ('queued','running')`);
   });
@@ -198,6 +164,6 @@ describe.skipIf(!DB)("card payments, re-check add-ons and like-for-like re-check
     const [latest] = await q<{ content: import("@/lib/analysis/report").Report }>(`SELECT content FROM reports WHERE investigation_id = $1 AND kind = 'full' ORDER BY created_at DESC LIMIT 1`, [inv.id]);
     expect(latest.content.progress?.sameQuestions).toBe(true);
     expect(latest.content.progress?.brandRate).toBeDefined();
-    expect(latest.content.heroFinding?.headline).toMatch(/is recommended instead of Rechecko|is cited for/);
+    expect(latest.content.heroFinding?.headline).toMatch(/is recommended instead of Rechecko|is named for/);
   });
 });

@@ -26,11 +26,11 @@ export const SERVICES: Service[] = [
     summary: "Evidence of where you stand in AI answers, where competitors are stronger, and what to improve first.",
     bestFor: "Every engagement starts here",
     includes: [
-      "Buyer questions asked on ChatGPT, Claude, Gemini and Perplexity",
-      "Mentions, recommendations, citations and competitor appearances",
+      "Buyer questions asked to Google Gemini through the official Gemini API",
+      "Mentions, recommendations, sources named and competitor appearances",
       "Your biggest gap and the source behind it",
       "Ranked opportunities and 7-day and 30-day plans",
-      "Included re-checks that show what changed",
+      "Automatic re-checks that show what changed",
     ],
     selfServe: true,
   },
@@ -46,7 +46,7 @@ export const SERVICES: Service[] = [
       "Full audit and a written improvement plan",
       "Website content that clearly explains your products and expertise",
       "Consistent brand and product information, including structured data",
-      "Digital PR and outreach to the sources AI cites",
+      "Digital PR and outreach to the websites AI answers name",
       "Re-check against the same questions, with a before/after report",
     ],
     selfServe: false,
@@ -63,7 +63,7 @@ export const SERVICES: Service[] = [
       "Monthly re-checks across every connected AI platform",
       "Competitor visibility and new-source tracking",
       "Ongoing content, authority and PR work",
-      "Monthly report: mentions, citations, recommendations and enquiries",
+      "Monthly report: mentions, sources named, recommendations and enquiries",
       "A monthly strategy call",
     ],
     selfServe: false,
@@ -99,7 +99,7 @@ export const PILLARS = [
   {
     n: "01",
     t: "AI Visibility Analysis",
-    d: "We test whether AI platforms mention, recommend or understand your business, using the questions your buyers actually ask.",
+    d: "We test whether AI mentions, recommends and understands your business, using the questions your buyers actually ask. Our measurement covers Google Gemini today.",
   },
   {
     n: "02",
@@ -114,14 +114,14 @@ export const PILLARS = [
   {
     n: "04",
     t: "Growth & Measurement",
-    d: "We monitor AI mentions, citations, recommendations, competitor visibility and the enquiries that follow.",
+    d: "We monitor AI mentions, recommendations, the sources AI names, competitor visibility and the enquiries that follow.",
   },
 ];
 
 /** How an engagement works, using a fictional client. */
 export const ENGAGEMENT = [
   { t: "You approach us", d: "“We want more customers to discover our software through AI.”", quote: true },
-  { t: "We audit your AI visibility", d: "We ask relevant buyer questions on ChatGPT, Claude, Gemini and Perplexity, and record mentions, recommendations, citations and competitor appearances." },
+  { t: "We audit your AI visibility", d: "We ask Google Gemini relevant buyer questions through the official Gemini API, and record mentions, recommendations, the sources it names and competitor appearances." },
   { t: "We identify the weaknesses", d: "Perhaps your website doesn’t clearly explain your products, your expertise is poorly documented, or credible independent sources rarely mention you." },
   { t: "We execute the improvements", d: "Website content, brand information, digital PR, authoritative references and technical discoverability." },
   { t: "We measure progress", d: "We repeat the same tests, compare the results, and report what improved and what did not." },

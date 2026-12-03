@@ -7,13 +7,14 @@ import { fieldErrors, investigationSchema } from "@/lib/validation";
 import { researchConnectors } from "@/lib/research/connectors";
 import { logError } from "@/lib/log";
 import { q1 } from "@/lib/db";
+import { freeCheckCapacity } from "@/lib/cost";
 
 export const maxDuration = 300;
 
 export const POST = route("api.investigations.create", async (req: Request) => {
   if (!sameOrigin(req)) return errorJson("Cross-origin request blocked.", 403);
   if (researchConnectors().length === 0) {
-    await logError("api.investigations.create", "Refused: no AI research platform configured");
+    await logError("api.investigations.create", "Refused: Gemini is not configured (GEMINI_API_KEY)");
     return errorJson("Investigations are temporarily unavailable. Please try again later.", 503);
   }
   const ip = clientIp(req.headers);
@@ -27,6 +28,11 @@ export const POST = route("api.investigations.create", async (req: Request) => {
   if (cap > 0 && Number(today?.n ?? 0) >= cap) {
     await logError("api.investigations.create", "Daily free-preview cap reached", { cap });
     return errorJson("We've reached today's limit for free previews. Please try again tomorrow.", 503);
+  }
+  // Cost guard: free checks may only use part of today's Gemini budget (the rest is kept for paid reports).
+  if (!(await freeCheckCapacity())) {
+    await logError("api.investigations.create", "Free-check share of the Gemini budget reached");
+    return errorJson("We've reached today's capacity for free checks. Please try again tomorrow.", 503);
   }
   const body = await req.json().catch(() => null);
   const parsed = investigationSchema.safeParse(body);

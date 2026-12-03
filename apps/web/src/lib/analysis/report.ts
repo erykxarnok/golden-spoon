@@ -269,6 +269,8 @@ export interface BuildInput {
   competitorPages: { competitor: string; page: PageData }[];
   platformInfo: { platform: string; label: string; model: string }[];
   siteError?: string;
+  /** Customer pages not read because robots.txt disallows them. */
+  pagesSkippedByRobots?: number;
 }
 
 export function buildReport(input: BuildInput): Report {
@@ -283,6 +285,11 @@ export function buildReport(input: BuildInput): Report {
   // --- Brand visibility (calculated from observed answers) ---
   const platforms = [...new Set(rows.map((r) => r.platform))];
   const labelOf = (p: string) => input.platformInfo.find((x) => x.platform === p)?.label ?? PLATFORM_LABELS[p] ?? p;
+  const shortLabel = (p: string) => PLATFORM_LABELS[p] ?? p;
+  // Prose names the platform that actually answered; simulated development data never reads as Gemini.
+  const sim = platforms.includes("simulated");
+  const AI = sim ? "The simulated platform" : "Gemini";
+  const ai = sim ? "the simulated platform" : "Gemini";
   const byPlatform = platforms.map((p) => {
     const list = discovery.filter((r) => r.platform === p);
     const hit = list.filter((r) => r.brand_mentioned);
@@ -400,12 +407,15 @@ export function buildReport(input: BuildInput): Report {
       factors,
       intent: first.intent,
       competitors: named,
-      explanation: `${wins.length} of ${list.length} platform answers recommended ${named.slice(0, 3).join(", ")}${named.length > 3 ? " and others" : ""} without mentioning ${input.business.name}.`,
+      explanation:
+        list.length === 1
+          ? `${shortLabel(first.platform)} recommended ${named.slice(0, 3).join(", ")}${named.length > 3 ? " and others" : ""} without mentioning ${input.business.name}.`
+          : `${wins.length} of ${list.length} answers recommended ${named.slice(0, 3).join(", ")}${named.length > 3 ? " and others" : ""} without mentioning ${input.business.name}.`,
       evidence: wins.map((r) => evidenceOf(r, r.competitor_mentions[0]?.snippet || undefined)),
     });
   }
 
-  // --- Opportunities: per cited source domain ---
+  // --- Opportunities: per source domain named in answers ---
   for (const d of domList) {
     if (d.type === "customer" || d.type === "competitor") continue;
     const list = ok.filter((r) => d.rows.has(r.id) && r.intent !== "brand");
@@ -426,8 +436,8 @@ export function buildReport(input: BuildInput): Report {
       domain: d.domain,
       sourceType: d.type,
       competitors: [...d.comps],
-      explanation: `${d.domain} (${SOURCE_TYPE_LABELS[d.type].toLowerCase()}) was cited ${d.citations} time${d.citations === 1 ? "" : "s"} in answers that recommended ${[...d.comps].slice(0, 3).join(", ") || "competitors"}${d.brand ? "" : ` but never alongside ${input.business.name}`}.`,
-      evidence: wins.slice(0, 5).map((r) => evidenceOf(r, `Cited: ${[...d.urls][0] ?? d.domain}`)),
+      explanation: `${AI} named ${d.domain} (${SOURCE_TYPE_LABELS[d.type].toLowerCase()}) ${d.citations} time${d.citations === 1 ? "" : "s"} in answers that recommended ${[...d.comps].slice(0, 3).join(", ") || "competitors"}${d.brand ? "" : ` but never alongside ${input.business.name}`}.`,
+      evidence: wins.slice(0, 5).map((r) => evidenceOf(r, `Named in the answer: ${[...d.urls][0] ?? d.domain}`)),
     });
   }
   opportunities.sort((a, b) => b.score - a.score);
@@ -476,12 +486,12 @@ export function buildReport(input: BuildInput): Report {
       title: `No page clearly answers: “${o.title}”`,
       detail: `Competitors are recommended for this question and your fetched pages cover few of its key terms (content-gap factor ${o.factors.contentGap.toFixed(2)}).`,
       kind: "calculated",
-      evidence: o.evidence.slice(0, 2).map((e) => `${labelOf(e.platform)} answer #${e.queryId}`),
+      evidence: o.evidence.slice(0, 2).map((e) => `${shortLabel(e.platform)} answer #${e.queryId}`),
     });
   }
 
   // --- Actions (rule-based recommendations, each tied to opportunities) ---
-  const actions = buildActions(input.business.name, opportunities, contentGaps, labelOf);
+  const actions = buildActions(input.business.name, opportunities, contentGaps, shortLabel);
   const { plan7, plan30 } = buildPlans(actions);
 
   // --- Hero finding: the top opportunity, stated plainly, with its first fix and one quote ---
@@ -496,7 +506,7 @@ export function buildReport(input: BuildInput): Report {
       headline:
         top.type === "question"
           ? `${competitor ?? "A competitor"} is recommended instead of ${input.business.name} for “${top.title}”`
-          : `${top.domain} is cited for ${competitor ?? "competitors"}, never for ${input.business.name}`,
+          : `${top.domain} is named for ${competitor ?? "competitors"}, never for ${input.business.name}`,
       competitor,
       question: top.type === "question" ? top.title : null,
       source,
@@ -508,14 +518,21 @@ export function buildReport(input: BuildInput): Report {
 
   // --- Limitations ---
   const limitations: string[] = [
-    "Results come from official platform APIs with web search enabled. They can differ from what people see in consumer apps, which personalise answers and change over time.",
+    ...(input.simulated
+      ? []
+      : [
+          "This report measures one AI platform: Google Gemini, through the Gemini API, without live web search. It does not measure ChatGPT, Claude, Perplexity, Google AI Overviews or the consumer Gemini app, which can search the web and personalise answers.",
+          "Without web search, Gemini answers from what the model learned in training. Changes you make online can take months to show up, usually when Google updates the model.",
+          "Websites in the source analysis are the ones Gemini named in its answers. Gemini did not open them while answering.",
+        ]),
     "AI answers vary between runs. Rates are measured on this sample of questions at the time shown, not on all possible questions.",
     "Opportunity scores are a relative priority index from the published formula, not a probability of being recommended.",
   ];
   if (input.simulated) limitations.unshift("SIMULATED DATA: this report was produced with the synthetic development connector. It contains no real AI research.");
-  if (input.siteError) limitations.push(`Your website could not be fully fetched (${input.siteError}). Content-gap factors use a neutral value of ${SCORING_CONFIG.unknownContentGap}.`);
-  if (failed.length) limitations.push(`${failed.length} platform request${failed.length === 1 ? "" : "s"} failed and are excluded from all rates.`);
-  if (domList.some((d) => d.viaRedirect)) limitations.push("Gemini returns citation links through Google redirect URLs; the source domain shown is the one Gemini reports.");
+  if (input.siteError) limitations.push(`Your website could not be read (${input.siteError}). Content-gap factors use a neutral value of ${SCORING_CONFIG.unknownContentGap}.`);
+  if (input.pagesSkippedByRobots) limitations.push(`${input.pagesSkippedByRobots} page${input.pagesSkippedByRobots === 1 ? " was" : "s were"} not read because your robots.txt does not allow it. Content gaps only reflect the pages we were allowed to read.`);
+  if (failed.length) limitations.push(`${failed.length} question${failed.length === 1 ? "" : "s"} got no answer from Gemini after several tries and ${failed.length === 1 ? "is" : "are"} excluded from all rates.`);
+  if (domList.some((d) => d.viaRedirect)) limitations.push("Some links in the answers were Google redirect links; the source domain shown is the one the answer gives for them.");
   if (profile.source === "rules") limitations.push("Your business category was set from the industry you selected, not inferred from your website.");
   if (competitors.length === 0) limitations.push("No competitors were supplied or found repeatedly in answers, so competitor metrics are empty.");
 
@@ -523,10 +540,10 @@ export function buildReport(input: BuildInput): Report {
   const topComp = comps[0];
   const brandRate = pct(brandMentioned, discovery.length);
   const points: Report["executiveSummary"]["points"] = [
-    { kind: "calculated", text: `${input.business.name} was mentioned in ${brandMentioned} of ${discovery.length} AI answers (${brandRate}%) to buyer questions about ${profile.category} in ${input.business.country}.` },
+    { kind: "calculated", text: `${AI} mentioned ${input.business.name} in ${brandMentioned} of ${discovery.length} answers (${brandRate}%) to buyer questions about ${profile.category} in ${input.business.country}.` },
   ];
   if (topComp && topComp.answers > 0) points.push({ kind: "calculated", text: `${topComp.name} was the most-recommended tracked competitor, appearing in ${topComp.answers} answers (${topComp.rate}%).` });
-  if (domList[0]) points.push({ kind: "observed", text: `The most-cited source was ${domList[0].domain} (${SOURCE_TYPE_LABELS[domList[0].type].toLowerCase()}), cited ${domList[0].citations} times.` });
+  if (domList[0]) points.push({ kind: "observed", text: `The website ${ai} named most often was ${domList[0].domain} (${SOURCE_TYPE_LABELS[domList[0].type].toLowerCase()}), ${domList[0].citations} time${domList[0].citations === 1 ? "" : "s"}.` });
   if (opportunities[0]) points.push({ kind: "calculated", text: `${opportunities.length} opportunities were found; the highest-ranked is “${opportunities[0].title}” (index ${opportunities[0].score}/100).` });
   if (actions[0]) points.push({ kind: "recommendation", text: `Start with: ${actions[0].title}.` });
 
@@ -553,12 +570,12 @@ export function buildReport(input: BuildInput): Report {
     executiveSummary: {
       headline:
         discovery.length === 0
-          ? "No AI answers could be collected."
+          ? `No answers could be collected from ${ai}.`
           : brandRate === 0
-            ? `AI platforms recommended competitors, not ${input.business.name}, in every answer measured.`
+            ? `${AI} did not mention ${input.business.name} in any answer measured.`
             : brandRate < 50
-              ? `${input.business.name} appears in ${brandRate}% of measured AI answers. Competitors hold most of the spots.`
-              : `${input.business.name} appears in ${brandRate}% of measured AI answers. The work is defending and widening that lead.`,
+              ? `${input.business.name} appears in ${brandRate}% of ${ai}'s answers. Competitors hold most of the spots.`
+              : `${input.business.name} appears in ${brandRate}% of ${ai}'s answers. The work is defending and widening that lead.`,
       points,
       aiNarrative: [],
     },
@@ -645,7 +662,7 @@ function buildActions(brand: string, opps: Opportunity[], gaps: Report["contentG
           add({
             title: "Run a review-collection push",
             why: `Review-focused answers on ${platforms} recommend ${o.competitors.slice(0, 3).join(", ")}.`,
-            steps: ["Ask your 20 happiest customers for a review on the platforms AI cites (see the source analysis).", "Show selected testimonials on your site with names and companies, with permission.", "Reply to existing reviews."],
+            steps: ["Ask your 20 happiest customers for a review on the review sites Gemini names (see the source analysis).", "Show selected testimonials on your site with names and companies, with permission.", "Reply to existing reviews."],
             effort: "medium",
             priority: o.score,
             opportunityIds: [o.id],
@@ -665,11 +682,11 @@ function buildActions(brand: string, opps: Opportunity[], gaps: Report["contentG
       const domain = o.domain;
       const steps: Record<string, string[]> = {
         review_site: [`Claim or create your ${domain} profile and complete every field.`, "Invite recent customers to leave a review there.", "Add your category and comparison tags so you appear on the same lists as competitors."],
-        community: [`Find the ${domain} threads where these questions are discussed (cited links are in the evidence).`, "Answer helpfully and disclose that you work for the company.", "Do not post promotional spam; it gets removed and can hurt your reputation."],
+        community: [`Find the ${domain} threads where these questions are discussed (the sites named are in the evidence).`, "Answer helpfully and disclose that you work for the company.", "Do not post promotional spam; it gets removed and can hurt your reputation."],
         directory: [`Create or complete a listing on ${domain}.`, "Use the same category wording buyers use in their questions.", "Add screenshots, pricing and reviews where the directory allows it."],
-        video: [`Publish a short video on ${domain} that answers the cited question directly.`, "Put the question in the title and a clear summary in the description.", "Link back to the relevant page on your site."],
-        social: [`Publish a post or article on ${domain} that answers the cited question.`, "Include concrete numbers or examples.", "Link to your detailed page."],
-        editorial: [`Read the cited article(s) on ${domain} and note how providers are listed.`, "Contact the author or editor with a short, factual pitch for inclusion, with proof.", "Offer data, a quote or a demo account to make updating easy."],
+        video: [`Publish a short video on ${domain} that answers that question directly.`, "Put the question in the title and a clear summary in the description.", "Link back to the relevant page on your site."],
+        social: [`Publish a post or article on ${domain} that answers that question.`, "Include concrete numbers or examples.", "Link to your detailed page."],
+        editorial: [`Read the article(s) on ${domain} that cover these questions and note how providers are listed.`, "Contact the author or editor with a short, factual pitch for inclusion, with proof.", "Offer data, a quote or a demo account to make updating easy."],
         reference: [`Check whether ${brand} meets ${domain}'s notability and sourcing rules before doing anything.`, "Do not write promotional entries about your own company.", "Focus on earning independent coverage that reference sites can cite."],
       };
       add({
@@ -703,7 +720,7 @@ function buildPlans(actions: Action[]) {
     ["Day 4", (a: Action) => a.steps[1] ?? a.steps[0]],
     ["Day 5", (a: Action) => a.steps[1] ?? a.steps[0]],
     ["Day 6", (a: Action) => a.steps[2] ?? a.steps[0]],
-    ["Day 7", () => "Publish what is ready, then note the date so you can re-check AI answers in 2–4 weeks."],
+    ["Day 7", () => "Publish what is ready and note the date, so the next re-check can be compared with it."],
   ] as const;
   if (quick.length) {
     plan7.push({ day: days[0][0], tasks: quick.map((a) => ({ actionId: a.id, task: days[0][1](a) })) });
@@ -717,8 +734,8 @@ function buildPlans(actions: Action[]) {
   const weeks: Report["plan30"] = [
     { week: "Week 1", focus: "Quick wins", tasks: quick.map((a) => ({ actionId: a.id, task: a.title })) },
     { week: "Week 2", focus: "Content that answers buyer questions", tasks: rest.filter((a) => a.effort === "medium").slice(0, 4).map((a) => ({ actionId: a.id, task: a.title })) },
-    { week: "Week 3", focus: "Third-party sources AI cites", tasks: rest.filter((a) => a.effort === "high" || /presence|pitch/i.test(a.title)).slice(0, 4).map((a) => ({ actionId: a.id, task: a.title })) },
-    { week: "Week 4", focus: "Measure and iterate", tasks: [{ actionId: "", task: "Re-ask the top questions on each platform and compare with this report." }, ...rest.slice(8, 11).map((a) => ({ actionId: a.id, task: a.title }))] },
+    { week: "Week 3", focus: "Third-party sources Gemini names", tasks: rest.filter((a) => a.effort === "high" || /presence|pitch/i.test(a.title)).slice(0, 4).map((a) => ({ actionId: a.id, task: a.title })) },
+    { week: "Week 4", focus: "Measure and iterate", tasks: [{ actionId: "", task: "Note what you published, then compare the next re-check with this report." }, ...rest.slice(8, 11).map((a) => ({ actionId: a.id, task: a.title }))] },
   ];
   return { plan7, plan30: weeks.filter((w) => w.tasks.length > 0) };
 }

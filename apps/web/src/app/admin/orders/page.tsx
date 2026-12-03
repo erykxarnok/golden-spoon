@@ -42,10 +42,10 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
 
   return (
     <AdminShell active="/admin/orders" msg={sp.msg}>
-      <h1 className="text-2xl font-semibold tracking-tight">Orders & payments</h1>
+      <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">Orders & payments</h1>
       <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {filters.map((f) => (
-          <Link key={f} href={f === "all" ? "/admin/orders" : `/admin/orders?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-brand text-accent" : "border-line-strong text-muted"}`}>
+          <Link key={f} href={f === "all" ? "/admin/orders" : `/admin/orders?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-ink bg-ink text-white" : "border-line-strong text-muted hover:text-fg"}`}>
             {f}
           </Link>
         ))}
@@ -96,12 +96,12 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                     <input type="hidden" name="action" value="refund_status" />
                     <input type="hidden" name="orderId" value={o.id} />
                     <input type="hidden" name="back" value={back} />
-                    <select name="refundStatus" defaultValue={o.refund_status} className="rounded border border-line-strong bg-surface-2 px-1.5 py-1 text-xs" aria-label="Refund status">
+                    <select name="refundStatus" defaultValue={o.refund_status} className="rounded-full border border-field bg-surface px-2 py-1 text-xs" aria-label="Refund status">
                       {["none", "requested", "processing", "refunded", "denied"].map((s) => (
                         <option key={s}>{s}</option>
                       ))}
                     </select>
-                    <button className="rounded border border-line-strong px-2 py-1 text-xs hover:bg-surface-2">Save</button>
+                    <button className="rounded-full border border-line-strong px-2.5 py-1 text-xs hover:bg-surface-2">Save</button>
                   </form>
                 </Td>
                 <Td className="max-w-xs text-xs text-subtle">
@@ -124,7 +124,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       <p className="mt-2 text-xs text-subtle">Setting a refund to “refunded” marks the order refunded and removes report access unless another paid order exists. Send the actual crypto refund from your payment provider or wallet first.</p>
 
       <Card className="mt-8 overflow-x-auto p-2">
-        <h2 className="px-3 pt-3 font-medium">Webhook deliveries</h2>
+        <h2 className="px-3 pt-3 font-display text-[17px] font-bold tracking-[-0.015em]">Webhook deliveries</h2>
         <table className="mt-2 w-full text-sm">
           <thead>
             <tr>

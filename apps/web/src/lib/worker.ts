@@ -1,7 +1,7 @@
 import { claimJob } from "./jobs";
 import { logError } from "./log";
 import { runJob } from "./pipeline";
-import { q } from "./db";
+import { runScheduler } from "./schedule";
 
 const g = globalThis as unknown as { __smsWorker?: boolean };
 
@@ -24,9 +24,9 @@ export function startWorker(opts: { concurrency?: number; idleMs?: number } = {}
       }
     })();
   }
-  // Housekeeping: rate-limit windows older than a day are useless; delete them hourly.
-  setInterval(() => {
-    q(`DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'`).catch((e) => logError("worker.cleanup", e));
-  }, 3600_000).unref();
+  // Scheduled re-checks, automatic retries of failed paid runs and housekeeping, every 10 minutes.
+  const tick = () => void runScheduler().catch((e) => logError("worker.scheduler", e));
+  tick();
+  setInterval(tick, 600_000).unref();
   console.log(`[worker] started with ${opts.concurrency ?? 2} slot(s)`);
 }

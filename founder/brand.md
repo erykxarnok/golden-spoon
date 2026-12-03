@@ -6,7 +6,7 @@
 
 Every AI assistant is its own world, with its own shortlist. ChatGPT, Claude, Gemini and Perplexity answer the same buyer question differently, per country, and cite different sources. A business can be recommended in one world and invisible in the next. Fifty Worlds maps them one by one.
 
-**Don't claim "fifty" of anything.** The product covers 4 AI platforms. The name is a metaphor, not a count, and the site never says "50 platforms".
+**Don't claim "fifty" of anything.** The product measures one AI platform today (Google Gemini, through the official Gemini API). The name is a metaphor, not a count, and the site never says "50 platforms".
 
 ## Promise and voice
 
@@ -19,9 +19,11 @@ Every AI assistant is its own world, with its own shortlist. ChatGPT, Claude, Ge
 
 ## Look
 
-- **Palette ("Aurora"):** deep-space ink `#070a1a`, aurora mint `#57f2c8` (fill; dark text `#03150f` on it), violet `#6a4ff5` (text-safe) and `#b6a8ff` (on dark), cool paper `#f6f7fb`. Text-safe mint on light: `#0b7458`.
-- **Type:** Geist Sans; Instrument Serif italic for one accent phrase per headline.
-- **Mark:** a mint world with a violet orbit ring on an ink tile (`src/app/icon.svg`).
+*Updated 2026-12-03: "Bold Play" replaced the earlier "Aurora" and "Quiet" looks. Rules and contrast checks: `docs/design/0002-bold-play.md`.*
+
+- **Palette:** white paper, near-black ink `#141414`, and five bright colours for cards, stickers and illustrations: sun `#ffe03b`, bubble `#ffa9ea`, sky `#5d7dff`, mint `#86ebb7`, lilac `#cbbcff`. Ink text only on the bright colours. Text-safe blue on white: `#3a54e0`.
+- **Type:** Inter Tight Black/ExtraBold for headlines (big, tight, often uppercase), Geist Sans for reading text.
+- **Mark:** a blue world with a yellow ring (`src/app/icon.svg`, ink tile for the favicon). Mascot: a planet with round glasses and a sprout, drawn in code (`src/components/art.tsx`).
 
 ## Before you spend money on the name (founder actions)
 

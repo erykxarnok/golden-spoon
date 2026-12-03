@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Button, cx } from "@/components/ui";
 import { Field, inputCls } from "@/components/form-field";
 import { INDUSTRIES, fieldErrors, investigationSchema, normalizeUrl } from "@/lib/validation";
@@ -11,9 +11,15 @@ const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Ge
 type Fields = { websiteUrl: string; businessName: string; industry: string; country: string; description: string };
 const EMPTY: Fields = { websiteUrl: "", businessName: "", industry: "", country: "", description: "" };
 
-export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) {
+export function InvestigationForm() {
   const router = useRouter();
-  const [f, setF] = useState<Fields>({ ...EMPTY, websiteUrl: initialUrl });
+  const [f, setF] = useState<Fields>(EMPTY);
+  // The page is static, so `?url=` (from the home page or the footer) is read here, once, after hydration.
+  // Reading it with useSearchParams would make React render the whole form a second time on the client.
+  useEffect(() => {
+    const url = new URLSearchParams(window.location.search).get("url")?.trim().slice(0, 2048);
+    if (url) setF((p) => (p.websiteUrl ? p : { ...p, websiteUrl: url }));
+  }, []);
   const [competitors, setCompetitors] = useState<string[]>([]);
   const [compDraft, setCompDraft] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -110,12 +116,12 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       {formError && (
-        <div role="alert" className="rounded-xl border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+        <div role="alert" className="rounded-[18px] border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
           {formError}
         </div>
       )}
 
-      <Field id="websiteUrl" label="Website" hint="Your homepage. We read it to understand what you sell." error={errors.websiteUrl}>
+      <Field id="websiteUrl" label="Website" hint="Your homepage. We read it, and the pages your robots.txt allows, to understand what you sell." error={errors.websiteUrl}>
         <input
           id="websiteUrl"
           inputMode="url"
@@ -169,9 +175,9 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
       <Field id="competitors" label="Competitors you know about" optional hint="Names or websites. Press Enter or comma to add. We also find competitors in the AI answers." error={errors.competitors}>
         <div className={cx(inputCls(errors.competitors), "flex flex-wrap items-center gap-2 py-2")}>
           {competitors.map((c) => (
-            <span key={c} className="inline-flex items-center gap-1 rounded-md border border-line-strong bg-surface-3 py-1 pl-2 pr-1 text-sm">
+            <span key={c} className="inline-flex items-center gap-1 rounded-full bg-pill py-1 pl-3 pr-1 text-sm font-medium">
               {c}
-              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-5 place-items-center rounded text-subtle hover:text-fg" aria-label={`Remove ${c}`}>
+              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-6 place-items-center rounded-full text-subtle hover:bg-white hover:text-fg" aria-label={`Remove ${c}`}>
                 ×
               </button>
             </span>
@@ -183,7 +189,7 @@ export function InvestigationForm({ initialUrl = "" }: { initialUrl?: string }) 
             onKeyDown={onCompKey}
             onBlur={addCompetitor}
             placeholder={competitors.length ? "" : "e.g. HubSpot, pipedrive.com"}
-            className="min-w-[8rem] flex-1 bg-transparent py-1 text-[15px] placeholder:text-subtle focus:outline-none"
+            className="min-w-[8rem] flex-1 bg-transparent py-1 text-[16px] placeholder:text-subtle focus:outline-none"
             disabled={competitors.length >= 10}
           />
         </div>

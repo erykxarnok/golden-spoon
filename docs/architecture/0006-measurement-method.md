@@ -1,6 +1,6 @@
 # 0006: Measurement: individual observations with context, never universal rankings
 
-- **Status:** Accepted (2026-12-03)
+- **Status:** Accepted (2026-12-03). For V1's platform scope (Gemini API only, no web search) see 0008.
 - **Context:** AI answers vary by model version, wording, country, language, time and from one run to the next. One answer is a sample, not a ranking.
 - **Decision:**
   - Store every answer as an append-only **observation**. Each one records:

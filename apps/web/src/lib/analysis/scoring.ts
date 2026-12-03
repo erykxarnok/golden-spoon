@@ -32,7 +32,7 @@ export const SCORING_CONFIG = {
     reference: 0.3,
     competitor: 0.05,
   } satisfies Record<SourceType, number>,
-  /** Used when an answer cites no sources, so accessibility cannot be measured. */
+  /** Used when an answer names no websites, so accessibility cannot be measured. */
   unknownAccessibility: 0.5,
   /** Used when the customer's site could not be fetched, so the content gap cannot be measured. */
   unknownContentGap: 0.5,

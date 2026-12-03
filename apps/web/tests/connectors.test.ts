@@ -1,62 +1,179 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { geminiConnector, openaiConnector, parseJsonLoose, perplexityConnector } from "@/lib/research/connectors";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// The cost ledger lives in the database; here it is replaced by an in-memory list so the Gemini
+// client can be tested without one. Budget enforcement against the database is in budget.test.ts.
+const ledger = vi.hoisted(() => [] as { purpose: string; model: string; status: string; usage?: { inputTokens: number; outputTokens: number }; error?: string }[]);
+vi.mock("@/lib/cost", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/cost")>();
+  return {
+    ...real,
+    assertBudget: async () => {},
+    assertRunCeiling: async () => {},
+    recordCall: async (c: (typeof ledger)[number]) => {
+      ledger.push(c);
+      return real.costUsd(c.model, c.usage ?? { inputTokens: 0, outputTokens: 0 });
+    },
+  };
+});
+
+import { env } from "@/lib/env";
+import { costUsd } from "@/lib/cost";
+import { geminiConnector, parseJsonLoose, sourcesNamedIn } from "@/lib/research/connectors";
+import { GeminiError, errorFromResponse, generate, resetModelAvailability } from "@/lib/research/gemini";
 import { extractCandidateNames } from "@/lib/analysis/mentions";
 import { fetchPage } from "@/lib/research/fetch-site";
 
-// Response shapes follow each provider's public API reference. These tests pin request format and parsing;
-// they do not prove the live APIs accept the configured model names (that needs real keys).
-function mockFetch(body: unknown, status = 200) {
-  const calls: { url: string; init: RequestInit }[] = [];
-  vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
-    calls.push({ url, init });
-    return new Response(JSON.stringify(body), { status });
-  }));
+// Response shapes follow the Gemini API reference (generateContent). These tests pin the request
+// format, parsing, retries and fallbacks. They do NOT prove the live API accepts the model names:
+// that needs a real key (see the README, "Verify the Gemini key").
+const KEY = "test-key-not-real";
+const ok = (text: string, extra: Record<string, unknown> = {}) => ({
+  candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }],
+  usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 40, thoughtsTokenCount: 8 },
+  modelVersion: "gemini-3.1-flash-lite",
+  responseId: "resp-1",
+  ...extra,
+});
+
+function mockFetch(...replies: { status?: number; body: unknown }[]) {
+  const calls: { url: string; init: RequestInit; body: Record<string, any> }[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ url: String(url), init, body: JSON.parse(String(init.body)) });
+      const r = replies[Math.min(calls.length - 1, replies.length - 1)];
+      return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
+    }),
+  );
   return calls;
 }
+
+beforeEach(() => {
+  Object.assign(env, { geminiKey: KEY, geminiModel: "gemini-3.1-flash-lite", geminiFallbackModels: ["gemini-flash-lite-latest"], geminiThinkingLevel: "minimal" });
+  resetModelAvailability();
+  ledger.length = 0;
+});
 afterEach(() => vi.unstubAllGlobals());
 
-describe("OpenAI Responses + web_search", () => {
-  it("sends the web_search tool and parses text and url_citation annotations", async () => {
+describe("Gemini connector: buyer questions", () => {
+  it("sends the question as typed, without web search, and parses text, usage and named sources", async () => {
     const calls = mockFetch({
-      output: [
-        { type: "web_search_call", id: "ws_1", status: "completed" },
-        { type: "message", content: [{ type: "output_text", text: "Try HubSpot.", annotations: [{ type: "url_citation", url: "https://g2.com/a", title: "G2" }, { type: "url_citation", url: "https://g2.com/a" }] }] },
-      ],
-    });
-    const r = await openaiConnector().ask("best crm?");
-    expect(calls[0].url).toBe("https://api.openai.com/v1/responses");
-    const sent = JSON.parse(String(calls[0].init.body));
-    expect(sent.tools).toEqual([{ type: "web_search" }]);
-    expect(r.text).toBe("Try HubSpot.");
-    expect(r.citations).toEqual([{ url: "https://g2.com/a", title: "G2" }]);
-  });
-  it("does not retry 4xx errors", async () => {
-    const calls = mockFetch({ error: { message: "bad model" } }, 400);
-    await expect(openaiConnector().ask("x")).rejects.toThrow(/HTTP 400/);
-    expect(calls).toHaveLength(1);
-  });
-});
-
-describe("Gemini + google_search grounding", () => {
-  it("sends the google_search tool and parses grounding chunks", async () => {
-    const calls = mockFetch({
-      candidates: [{ content: { parts: [{ text: "Pipedrive " }, { text: "is good." }] }, groundingMetadata: { groundingChunks: [{ web: { uri: "https://vertexaisearch.cloud.google.com/grounding-api-redirect/x", title: "capterra.com" } }] } }],
+      body: ok("", {
+        candidates: [
+          {
+            content: { parts: [{ text: "thinking...", thought: true }, { text: "Try Pipedrive or HubSpot. " }, { text: "See g2.com and https://www.capterra.com/crm/." }] },
+            finishReason: "STOP",
+          },
+        ],
+      }),
     });
     const r = await geminiConnector().ask("best crm?");
-    expect(calls[0].url).toMatch(/generativelanguage\.googleapis\.com\/v1beta\/models\/.+:generateContent$/);
-    expect(JSON.parse(String(calls[0].init.body)).tools).toEqual([{ google_search: {} }]);
-    expect((calls[0].init.headers as Record<string, string>)["x-goog-api-key"]).toBeDefined();
-    expect(r.text).toBe("Pipedrive is good.");
-    expect(r.citations[0].title).toBe("capterra.com");
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent");
+    expect(calls[0].url).not.toContain(KEY); // key goes in a header, never the URL
+    expect((calls[0].init.headers as Record<string, string>)["x-goog-api-key"]).toBe(KEY);
+    expect(calls[0].body.tools).toBeUndefined(); // no google_search grounding in V1
+    expect(calls[0].body.systemInstruction).toBeUndefined(); // the answer is Gemini's own
+    expect(calls[0].body.contents).toEqual([{ role: "user", parts: [{ text: "best crm?" }] }]);
+    expect(calls[0].body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "minimal" });
+
+    expect(r.text).toBe("Try Pipedrive or HubSpot. See g2.com and https://www.capterra.com/crm/."); // thought parts skipped
+    expect(r.citations).toEqual([
+      { url: "https://www.capterra.com/crm/", title: "capterra.com" },
+      { url: "https://g2.com/", title: "g2.com" },
+    ]);
+    expect(r.model).toBe("gemini-3.1-flash-lite");
+    expect(r.finishReason).toBe("STOP");
+    expect(r.usage).toEqual({ inputTokens: 12, outputTokens: 48 }); // thinking tokens billed as output
+    expect(r.costUsd).toBe(costUsd("gemini-3.1-flash-lite", { inputTokens: 12, outputTokens: 48 }));
+    expect(r.raw).toMatchObject({ responseId: "resp-1", webSearch: false });
+    expect(ledger).toEqual([expect.objectContaining({ purpose: "answer", status: "ok", model: "gemini-3.1-flash-lite" })]);
+  });
+
+  it("analysis calls send a system instruction and ask for JSON", async () => {
+    const calls = mockFetch({ body: ok('{"category":"crm"}') });
+    const out = await geminiConnector().complete("You classify businesses.", "Business: Acme", { purpose: "profile", json: true });
+    expect(out).toBe('{"category":"crm"}');
+    expect(calls[0].body.systemInstruction).toEqual({ parts: [{ text: "You classify businesses." }] });
+    expect(calls[0].body.generationConfig.responseMimeType).toBe("application/json");
+    expect(ledger[0]).toMatchObject({ purpose: "profile", status: "ok" });
   });
 });
 
-describe("Perplexity Sonar", () => {
-  it("parses search_results and citations without duplicates", async () => {
-    mockFetch({ choices: [{ message: { content: "Zoho CRM [1]" } }], citations: ["https://a.com/1", "https://b.com"], search_results: [{ url: "https://a.com/1", title: "A" }] });
-    const r = await perplexityConnector().ask("best crm?");
-    expect(r.text).toBe("Zoho CRM [1]");
-    expect(r.citations).toEqual([{ url: "https://a.com/1", title: "A" }, { url: "https://b.com" }]);
+describe("Gemini client: errors, retries and fallback", () => {
+  it("refuses to call without a key", async () => {
+    Object.assign(env, { geminiKey: "" });
+    const calls = mockFetch({ body: ok("x") });
+    await expect(generate("x")).rejects.toMatchObject({ code: "auth" });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("a blocked question is an error (not an empty answer), not retried, and its tokens are recorded", async () => {
+    const calls = mockFetch({ body: { promptFeedback: { blockReason: "SAFETY" }, usageMetadata: { promptTokenCount: 9 } } });
+    await expect(geminiConnector().ask("x")).rejects.toMatchObject({ code: "blocked" });
+    expect(calls).toHaveLength(1);
+    expect(ledger[0]).toMatchObject({ status: "error", usage: { inputTokens: 9, outputTokens: 0 } });
+  });
+
+  it("retries 429 after Google's RetryInfo delay", async () => {
+    const calls = mockFetch(
+      { status: 429, body: { error: { code: 429, message: "Resource exhausted", status: "RESOURCE_EXHAUSTED", details: [{ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "0.01s" }] } } },
+      { body: ok("Second time lucky.") },
+    );
+    const r = await generate("x");
+    expect(r.text).toBe("Second time lucky.");
+    expect(calls).toHaveLength(2);
+  });
+
+  it("falls back to the next model when the preferred one is not available, and remembers it", async () => {
+    const calls = mockFetch({ status: 404, body: { error: { code: 404, message: "models/gemini-3.1-flash-lite is not found", status: "NOT_FOUND" } } }, { body: ok("From the fallback.", { modelVersion: "gemini-flash-lite-latest" }) });
+    const r = await generate("x");
+    expect(r.text).toBe("From the fallback.");
+    expect(r.model).toBe("gemini-flash-lite-latest");
+    expect(calls.map((c) => c.url.match(/models\/(.+):/)?.[1])).toEqual(["gemini-3.1-flash-lite", "gemini-flash-lite-latest"]);
+    await generate("again");
+    expect(calls[2].url).toContain("gemini-flash-lite-latest"); // the unavailable model is skipped for a while
+  });
+
+  it("asks again without a thinking level when a model rejects it", async () => {
+    const calls = mockFetch({ status: 400, body: { error: { code: 400, message: "Thinking level is not supported for this model.", status: "INVALID_ARGUMENT" } } }, { body: ok("Fine.") });
+    expect((await generate("x")).text).toBe("Fine.");
+    expect(calls[0].body.generationConfig.thinkingConfig).toBeDefined();
+    expect(calls[1].body.generationConfig.thinkingConfig).toBeUndefined();
+  });
+
+  it("does not retry a bad key, and never echoes the key", async () => {
+    const calls = mockFetch({ status: 400, body: { error: { code: 400, message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT", details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "API_KEY_INVALID" }] } } });
+    const err = await generate("x").catch((e) => e);
+    expect(err).toBeInstanceOf(GeminiError);
+    expect(err.code).toBe("auth");
+    expect(err.retryable).toBe(false);
+    expect(err.message).not.toContain(KEY);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("maps HTTP errors to codes the job runner acts on", () => {
+    expect(errorFromResponse(429, "{}").code).toBe("rate_limited");
+    expect(errorFromResponse(503, "overloaded").code).toBe("server");
+    expect(errorFromResponse(404, "{}").code).toBe("model_unavailable");
+    expect(errorFromResponse(403, '{"error":{"message":"Permission denied"}}').code).toBe("auth");
+    expect(errorFromResponse(400, '{"error":{"message":"Invalid JSON payload"}}').code).toBe("bad_request");
+    expect(errorFromResponse(429, '{"error":{"details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"17s"}]}}').retryAfterMs).toBe(17_000);
+  });
+});
+
+describe("sources named in an answer", () => {
+  it("finds links and bare domains, and ignores e-mail addresses and file names", () => {
+    const s = sourcesNamedIn("Compare on G2 (https://www.g2.com/categories/crm), capterra.com or reddit.com/r/sales. Email sales@acme.com. Built with Node.js, see readme.md.");
+    expect(s.map((c) => c.url)).toEqual(["https://www.g2.com/categories/crm", "https://capterra.com/", "https://reddit.com/"]);
+  });
+});
+
+describe("cost estimates", () => {
+  it("uses Flash-Lite list prices and prices unknown models high on purpose", () => {
+    expect(costUsd("gemini-3.1-flash-lite", { inputTokens: 1_000_000, outputTokens: 1_000_000 })).toBe(1.75);
+    expect(costUsd("some-bigger-model", { inputTokens: 1_000_000, outputTokens: 0 })).toBe(2);
   });
 });
 
@@ -96,5 +213,11 @@ describe("question counts vs pricing promises", () => {
     expect(extra).toHaveLength(50);
     const all = buildQuestions({ businessName: "Acme", country: "US", profile: rulesProfile("Other", "x".repeat(30)), competitors: [], limit: 60, extra });
     expect(all).toHaveLength(60);
+  });
+  it("a budget stop is not swallowed by the analysis fallbacks", async () => {
+    const { aiExtraQuestions, rulesProfile } = await import("@/lib/research/questions");
+    const { BudgetExceededError } = await import("@/lib/cost");
+    const llm = { complete: async () => { throw new BudgetExceededError("daily", new Date()); } } as unknown as Parameters<typeof aiExtraQuestions>[0];
+    await expect(aiExtraQuestions(llm, { businessName: "Acme", country: "US", profile: rulesProfile("Other", "x".repeat(30)), count: 5 })).rejects.toBeInstanceOf(BudgetExceededError);
   });
 });

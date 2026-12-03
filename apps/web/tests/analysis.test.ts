@@ -54,7 +54,7 @@ describe("questions", () => {
 
 describe("report", () => {
   const row = (id: number, text: string, extra: Partial<QueryRow> = {}): QueryRow => ({
-    id, question_key: `q${id}`, question: `Question ${id}?`, intent: "best", platform: "openai", model: "m", status: "ok",
+    id, question_key: `q${id}`, question: `Question ${id}?`, intent: "best", platform: "gemini", model: "m", status: "ok",
     response_text: text, cited_urls: [{ url: "https://www.g2.com/x" }], brand_mentioned: false, brand_mentions: [], competitor_mentions: [], error: null, created_at: new Date().toISOString(), ...extra,
   });
 
@@ -67,7 +67,7 @@ describe("report", () => {
     const rep = buildReport({
       kind: "preview", simulated: false, business: { name: "Acme", website: "https://acme.io", industry: "SaaS / Software", country: "US" },
       profile: rulesProfile("SaaS / Software", "x".repeat(30)), brandAliases: aliases, competitors: comps, rows, customerPages: [], competitorPages: [],
-      platformInfo: [{ platform: "openai", label: "OpenAI", model: "m" }],
+      platformInfo: [{ platform: "gemini", label: "Gemini (Gemini API, no web search)", model: "m" }],
     });
     expect(rep.brandVisibility).toMatchObject({ mentioned: 1, total: 2, rate: 50 });
     expect(rep.coverage.failed).toBe(1);

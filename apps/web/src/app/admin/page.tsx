@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminShell, StatusPill, Td, Th, requireAdmin } from "@/components/admin";
-import { Card, Notice, Stat } from "@/components/ui";
+import { Card, Notice, Stat, cx } from "@/components/ui";
 import { q } from "@/lib/db";
 import { env } from "@/lib/env";
 import { platformStatus } from "@/lib/research/connectors";
+import { freeCheckCapacity, spend } from "@/lib/cost";
 import { checkoutStatus, testPaymentsAllowed } from "@/lib/payments/provider";
 import { missingCompanyFields } from "@/lib/company";
 import fs from "node:fs";
@@ -44,13 +45,24 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const webhooks = await q<{ n: string; invalid: string }>(`SELECT COUNT(*) n, COUNT(*) FILTER (WHERE NOT signature_valid) invalid FROM payment_events WHERE received_at > now() - interval '7 days'`);
 
   const platforms = platformStatus();
+  const usage = await spend();
+  const freeOpen = await freeCheckCapacity();
+  const [paused] = await q<{ n: string }>(`SELECT COUNT(*) n FROM jobs WHERE status = 'queued' AND run_after > now() + interval '10 minutes'`);
+  const byPurpose = await q<{ purpose: string; calls: string; cost: string; tokens_in: string; tokens_out: string }>(
+    `SELECT purpose, COUNT(*) calls, SUM(cost_usd) cost, SUM(input_tokens) tokens_in, SUM(output_tokens) tokens_out
+       FROM api_calls WHERE created_at >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' GROUP BY purpose ORDER BY SUM(cost_usd) DESC`,
+  );
+  const usd = (n: number) => `$${n.toFixed(n < 1 ? 4 : 2)}`;
   const warnings: string[] = [];
   if (env.simulatedResearch) warnings.push("SIMULATED_RESEARCH is on: investigations use synthetic data.");
   if (testPaymentsAllowed()) warnings.push("Test payments are enabled: anyone can unlock reports with simulated payments. Never enable in production.");
   if (env.paymentProvider === "live" && !(env.stripeKey && env.stripeWebhookSecret)) warnings.push("Card payments are off: set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET. 19 of 20 panel buyers asked for card payment.");
   if (env.paymentProvider === "live" && env.stripeKey.startsWith("sk_test_")) warnings.push("Stripe is in test mode (sk_test_ key): card payments are not real.");
   if (env.paymentProvider === "live" && env.nowpaymentsSandbox) warnings.push("NOWPayments sandbox is on: crypto payments are not real.");
-  if (!platforms.some((p) => p.configured)) warnings.push("No AI research platform is configured. Investigations will fail.");
+  if (!platforms.some((p) => p.configured)) warnings.push("Gemini is not configured (GEMINI_API_KEY is not set): the free check stays closed and investigations cannot run.");
+  if (env.geminiDailyBudgetUsd > 0 && usage.today >= env.geminiDailyBudgetUsd * 0.9) warnings.push(`Today's Gemini spend is at ${Math.round((100 * usage.today) / env.geminiDailyBudgetUsd)}% of the daily cap: new work pauses until 00:05 UTC.`);
+  if (env.geminiMonthlyBudgetUsd > 0 && usage.month >= env.geminiMonthlyBudgetUsd * 0.8) warnings.push(`This month's Gemini spend is at ${Math.round((100 * usage.month) / env.geminiMonthlyBudgetUsd)}% of the monthly cap.`);
+  if (env.geminiDailyBudgetUsd === 0 || env.geminiMonthlyBudgetUsd === 0) warnings.push("A Gemini spend cap is disabled (set to 0). Set GEMINI_DAILY_BUDGET_USD and GEMINI_MONTHLY_BUDGET_USD.");
   if (!env.trustProxy && process.env.NODE_ENV === "production") warnings.push("TRUST_PROXY is off: behind a load balancer every visitor shares one rate-limit bucket. Set TRUST_PROXY=true when a proxy sets X-Forwarded-For.");
   // Jobs run inside requests on Vercel, or whenever no in-process worker is configured.
   const inlineJobs = process.env.VERCEL === "1" || !env.runWorkerInProcess;
@@ -59,7 +71,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   // Production configuration: presence only, never values.
   const set = (k: string) => Boolean((process.env[k] ?? "").trim());
-  const required = ["DATABASE_URL", "APP_URL", "TOKEN_SECRET", "ADMIN_PASSWORD", "CRON_SECRET", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "PERPLEXITY_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NOWPAYMENTS_API_KEY", "NOWPAYMENTS_IPN_SECRET"];
+  const required = ["DATABASE_URL", "APP_URL", "TOKEN_SECRET", "ADMIN_PASSWORD", "CRON_SECRET", "GEMINI_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NOWPAYMENTS_API_KEY", "NOWPAYMENTS_IPN_SECRET"];
   const mustBeOff = ["SIMULATED_RESEARCH", "ALLOW_TEST_PAYMENTS", "UNSAFE_ALLOW_PRIVATE_FETCH", "NOWPAYMENTS_SANDBOX"];
   const isOn = (k: string) => ["1", "true", "yes"].includes((process.env[k] ?? "").trim().toLowerCase());
   let pendingMigrations: string[] = [];
@@ -88,7 +100,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   return (
     <AdminShell active="/admin" msg={msg}>
-      <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+      <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">Overview</h1>
       {warnings.length > 0 && (
         <div className="mt-4 space-y-2">
           {warnings.map((w) => (
@@ -99,16 +111,16 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <Card className="mt-6 overflow-x-auto p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-medium">Production configuration</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Production configuration</h2>
           <p className="text-xs text-subtle">
             {process.env.VERCEL === "1" ? `Vercel (${process.env.VERCEL_ENV ?? "unknown"}) · jobs run in-request · Fluid compute and pooling can’t be detected here` : "Self-hosted"} · values are never shown
           </p>
         </div>
         <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {config.map(([k, ok, note]) => (
-            <li key={k} className="flex items-center justify-between gap-3 border-b border-line py-1.5">
-              <span className="font-mono text-xs">{k}</span>
-              <span className={ok ? "text-accent" : "text-danger"}>{ok ? "✓" : "✗"} <span className="text-xs text-subtle">{note}</span></span>
+            <li key={k} className="flex items-start justify-between gap-3 border-b border-line py-1.5">
+              <span className="flex-none pt-0.5 font-mono text-xs">{k}</span>
+              <span className={cx("min-w-0 text-right", ok ? "text-accent" : "text-danger")}>{ok ? "✓" : "✗"} <span className="break-words text-xs text-subtle">{note}</span></span>
             </li>
           ))}
         </ul>
@@ -132,9 +144,46 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </Card>
       </div>
 
+      <Card className="mt-6 overflow-x-auto p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Gemini API spend</h2>
+          <p className="text-xs text-subtle">Estimated from reported tokens at {usd(env.geminiInputUsdPerM)} in / {usd(env.geminiOutputUsdPerM)} out per 1M tokens. Google’s invoice is the source of truth.</p>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-4">
+          <Stat label="Today (UTC)" value={usd(usage.today)} hint={env.geminiDailyBudgetUsd ? `cap ${usd(env.geminiDailyBudgetUsd)} · ${usage.callsToday} calls` : `no daily cap · ${usage.callsToday} calls`} />
+          <Stat label="This month" value={usd(usage.month)} hint={env.geminiMonthlyBudgetUsd ? `cap ${usd(env.geminiMonthlyBudgetUsd)}` : "no monthly cap"} />
+          <Stat label="Free checks" value={freeOpen ? "Open" : "Paused"} hint={`until ${Math.round(env.freeCheckBudgetShare * 100)}% of the daily cap is used`} />
+          <Stat label="Jobs waiting for budget or retry" value={paused?.n ?? "0"} hint="queued to run later" />
+        </div>
+        {byPurpose.length > 0 && (
+          <table className="mt-4 w-full text-sm">
+            <thead>
+              <tr>
+                <Th>This month by step</Th>
+                <Th>Calls</Th>
+                <Th>Tokens in / out</Th>
+                <Th>Cost</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {byPurpose.map((r) => (
+                <tr key={r.purpose}>
+                  <Td>{r.purpose}</Td>
+                  <Td>{r.calls}</Td>
+                  <Td>
+                    {Number(r.tokens_in).toLocaleString()} / {Number(r.tokens_out).toLocaleString()}
+                  </Td>
+                  <Td>{usd(Number(r.cost))}</Td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Card>
+
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="font-medium">API status</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">API status</h2>
           <table className="mt-3 w-full text-sm">
             <thead>
               <tr>
@@ -170,7 +219,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </table>
         </Card>
         <Card className="p-5">
-          <h2 className="font-medium">Pipeline</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Pipeline</h2>
           <div className="mt-4 grid grid-cols-3 gap-4">
             <Stat label="Running" value={count(invStats, "running") + count(invStats, "full_running")} />
             <Stat label="Queued jobs (7d)" value={count(queue, "queued")} />
@@ -183,7 +232,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </div>
 
       <Card className="mt-6 overflow-x-auto p-5">
-        <h2 className="font-medium">Failed investigations</h2>
+        <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Failed investigations</h2>
         {failed.length === 0 ? (
           <p className="mt-3 text-sm text-subtle">None.</p>
         ) : (
@@ -216,7 +265,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="overflow-x-auto p-5">
-          <h2 className="font-medium">Recent investigations</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Recent investigations</h2>
           <table className="mt-3 w-full text-sm">
             <tbody>
               {recent.map((r) => (
@@ -238,7 +287,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </table>
         </Card>
         <Card className="overflow-x-auto p-5">
-          <h2 className="font-medium">Error log</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Error log</h2>
           {errors.length === 0 ? (
             <p className="mt-3 text-sm text-subtle">No errors.</p>
           ) : (

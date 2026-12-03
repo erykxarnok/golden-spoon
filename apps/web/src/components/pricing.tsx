@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PACKAGE_LIST } from "@/lib/packages";
-import { btnClass, cx } from "./ui";
+import { Arrow, Sticker, btnClass, cx } from "./ui";
 
 const ICONS = [
   // question, competitors, evidence, sources, ranking, calendar, document
@@ -16,46 +16,49 @@ const ICONS = [
 function Icon({ i, className }: { i: number; className?: string }) {
   return (
     <svg viewBox="0 0 16 16" className={cx("size-4 flex-none", className)} aria-hidden>
-      <path d={ICONS[i % ICONS.length]} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={ICONS[i % ICONS.length]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function PricingCards({ cta = "Start with a free preview", href = "/investigate" }: { cta?: string; href?: string }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-3 lg:items-stretch lg:pt-4">
+    <div className="grid gap-4 lg:grid-cols-3 lg:items-stretch">
       {PACKAGE_LIST.map((p, idx) => {
+        // "Recommended" is our suggestion for most businesses, not a sales statistic.
         const featured = p.id === "agency";
         return (
           <div
             key={p.id}
-            data-reveal={String(idx * 80)}
             className={cx(
-              "flex flex-col rounded-[26px] p-7 sm:p-8",
-              featured ? "bg-ink text-white shadow-[var(--shadow-float)] lg:-my-4 lg:py-11" : "border border-line bg-surface shadow-[var(--shadow-soft)]",
+              "relative flex flex-col rounded-[var(--radius-card)] p-7 sm:p-8",
+              featured ? "space dark-panel text-white shadow-[var(--shadow-float)] lg:-translate-y-3" : "bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line",
             )}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-xl font-medium tracking-tight">{p.name}</h3>
-              {featured && <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-medium text-brand-ink">Most popular</span>}
+              <h3 className="flex items-center gap-2.5 font-display text-[1.35rem] font-extrabold tracking-[-0.025em]">
+                <span className={cx("size-3 rounded-full", ["bg-bubble-deep", "bg-sun", "bg-sky"][idx % 3])} aria-hidden />
+                {p.name}
+              </h3>
+              {featured && <Sticker>Recommended</Sticker>}
             </div>
-            <p className={cx("mt-1.5 text-sm", featured ? "text-white/60" : "text-subtle")}>{p.bestFor}</p>
-            <p className="mt-8 flex items-baseline">
-              <span className={cx("mr-0.5 self-start pt-2 text-lg", featured ? "text-white/70" : "text-muted")}>$</span>
-              <span className={cx("text-[3.25rem] font-medium leading-none tracking-tight tabular-nums", featured && "text-brand")}>{p.priceUsd}</span>
-              <span className={cx("ml-2 text-sm", featured ? "text-white/60" : "text-subtle")}>one-time</span>
+            <p className={cx("mt-2 text-sm lg:min-h-10", featured ? "text-white/70" : "text-subtle")}>{p.bestFor}</p>
+            <p className="mt-8 flex items-baseline font-display">
+              <span className={cx("mr-0.5 self-start pt-2 text-xl font-bold", featured ? "text-white/80" : "text-muted")}>$</span>
+              <span className="text-[3.6rem] font-black leading-none tracking-[-0.04em] tabular-nums">{p.priceUsd}</span>
+              <span className={cx("ml-2 font-sans text-sm", featured ? "text-white/70" : "text-subtle")}>one-time</span>
             </p>
-            <p className={cx("mt-3 text-sm", featured ? "text-white/70" : "text-muted")}>{p.blurb}</p>
-            <ul className={cx("mt-7 flex-1 space-y-3.5 border-t pt-7", featured ? "border-white/10" : "border-line")}>
+            <p className={cx("mt-4 text-sm leading-relaxed lg:min-h-10", featured ? "text-white/80" : "text-muted")}>{p.blurb}</p>
+            <ul className={cx("mt-7 flex-1 space-y-3.5 border-t pt-7", featured ? "border-white/15" : "border-line")}>
               {p.includes.map((item, i) => (
                 <li key={item} className={cx("flex gap-3 text-sm", featured ? "text-white/85" : "text-muted")}>
-                  <Icon i={i} className={cx("mt-0.5", featured ? "text-brand" : "text-fg")} />
+                  <Icon i={i} className={cx("mt-0.5", featured ? "text-sun" : "text-fg")} />
                   {item}
                 </li>
               ))}
             </ul>
             <Link href={href} className={btnClass({ variant: featured ? "brand" : "primary", size: "lg", className: "mt-9 w-full" })}>
-              {cta}
+              {cta} <Arrow />
             </Link>
           </div>
         );
@@ -66,10 +69,12 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
 
 export function PricingNotes() {
   return (
-    <ul className="mx-auto mt-12 flex max-w-3xl flex-wrap justify-center gap-2 text-sm text-muted">
+    <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2">
       {["Pay by card or crypto", "Re-check included in every report", "Refund if we find no opportunities", "No subscription, no account"].map((t) => (
-        <li key={t} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5">
-          <span className="size-1.5 rounded-full bg-brand ring-2 ring-brand/30" />
+        <li key={t} className="inline-flex h-10 items-center gap-2 rounded-full bg-pill px-4 font-display text-[14px] font-semibold tracking-[-0.01em] text-fg">
+          <svg viewBox="0 0 12 12" className="size-3 text-accent" aria-hidden>
+            <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           {t}
         </li>
       ))}

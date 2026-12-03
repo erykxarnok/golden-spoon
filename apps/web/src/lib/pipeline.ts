@@ -1,9 +1,14 @@
 import { q, q1 } from "./db";
-import { completeJob, failJob, saveJobState, yieldJob, type Job } from "./jobs";
+import { BudgetExceededError } from "./cost";
+import { completeJob, deferJob, failJob, saveJobState, yieldJob, type Job } from "./jobs";
 import { logError } from "./log";
 import { PACKAGES, PREVIEW_LIMITS, type PackageId } from "./packages";
-import { analysisConnector, researchConnectors, type Citation, type Connector } from "./research/connectors";
+import { PAID_RUN_REQUEUES, scheduleNextRecheck } from "./schedule";
+import { ASKING_STEP, PROGRESS_STEPS, type ProgressStep } from "./progress-steps";
+import { analysisConnector, researchConnectors, type CallContext, type Citation, type Connector } from "./research/connectors";
+import { RobotsCache, crawlSite, type CrawlOutcome } from "./research/crawl";
 import { fetchPage, type PageData } from "./research/fetch-site";
+import { GeminiError } from "./research/gemini";
 import { aiExtraQuestions, aiProfile, buildQuestions, rulesProfile, type BusinessProfile, type Question } from "./research/questions";
 import { brandAliases } from "./analysis/mentions";
 import { buildReport, compareReports, computeMentions, resolveCompetitors, type CompetitorDef, type QueryRow, type Report } from "./analysis/report";
@@ -23,13 +28,18 @@ interface InvestigationRow {
   simulated: boolean;
 }
 
-async function setProgress(id: string, status: string | null, step: string, done?: number, total?: number) {
+async function setProgress(id: string, status: string | null, step: ProgressStep, done?: number, total?: number) {
   await q(
     `UPDATE investigations SET status = COALESCE($2, status), progress = $3, updated_at = now() WHERE id = $1`,
     [id, status, { step, done: done ?? null, total: total ?? null, at: new Date().toISOString() }],
   );
   // Heartbeat: keeps long runs from being reclaimed as "stuck" by another worker.
   await q(`UPDATE jobs SET locked_at = now() WHERE investigation_id = $1 AND status = 'running'`, [id]);
+}
+
+/** A message shown under the progress steps (paused, retrying). Cleared by the next progress update. */
+async function setNote(id: string, note: string) {
+  await q(`UPDATE investigations SET progress = COALESCE(progress, '{}'::jsonb) || jsonb_build_object('note', $2::text), updated_at = now() WHERE id = $1`, [id, note]);
 }
 
 /** Thrown when a time-boxed (serverless) run must stop; the job resumes from stored progress. */
@@ -39,6 +49,9 @@ export class YieldSignal extends Error {
   }
 }
 const pastDeadline = (deadline?: number) => deadline !== undefined && Date.now() > deadline;
+
+/** Too few answers to report on yet: the job is retried (stored answers are kept and reused). */
+class IncompleteRunError extends Error {}
 
 /** Runs async tasks with a concurrency limit. */
 async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
@@ -50,75 +63,61 @@ async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>
   );
 }
 
-const RELEVANT_LINK = /pricing|plans|compare|vs|alternative|faq|review|testimonial|case-stud|customers|features|services|solutions/i;
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** Fetches the homepage plus up to 4 relevant same-host pages, and stores them as evidence. */
-async function crawlCustomer(inv: InvestigationRow, runId: string): Promise<{ pages: PageData[]; error?: string }> {
-  const pages: PageData[] = [];
-  let home: PageData;
-  try {
-    home = await fetchPage(inv.website_url);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    await q(`INSERT INTO pages (investigation_id, run_id, owner, url, status, error) VALUES ($1,$2,'customer',$3,'error',$4) ON CONFLICT (run_id, url) DO NOTHING`, [inv.id, runId, inv.website_url, msg]);
-    return { pages, error: msg };
-  }
-  pages.push(home);
-  const base = new URL(home.finalUrl);
-  const links = [...new Set(
-    home.navLinks
-      .filter((l) => RELEVANT_LINK.test(`${l.text} ${l.href}`))
-      .map((l) => { try { return new URL(l.href, base).toString().split("#")[0]; } catch { return ""; } })
-      .filter((u) => u && new URL(u).hostname === base.hostname && u !== home.finalUrl),
-  )].slice(0, 4);
-  for (const url of links) {
-    try {
-      pages.push(await fetchPage(url));
-    } catch {
-      /* optional pages: ignore failures */
-    }
-  }
-  for (const p of pages) {
-    await q(`INSERT INTO pages (investigation_id, run_id, owner, url, status, data) VALUES ($1,$2,'customer',$3,'ok',$4) ON CONFLICT (run_id, url) DO NOTHING`, [inv.id, runId, p.finalUrl, p]);
-  }
-  return { pages };
+/** Stores what the crawl read, skipped (robots.txt) and failed on, as evidence for the report. */
+async function storeCrawl(invId: string, runId: string, owner: "customer" | "competitor", competitor: string | null, crawl: CrawlOutcome) {
+  for (const p of crawl.pages)
+    await q(`INSERT INTO pages (investigation_id, run_id, owner, competitor, url, status, data) VALUES ($1,$2,$3,$4,$5,'ok',$6) ON CONFLICT (run_id, url) DO NOTHING`, [invId, runId, owner, competitor, p.finalUrl, p]);
+  for (const s of crawl.skipped)
+    await q(`INSERT INTO pages (investigation_id, run_id, owner, competitor, url, status, error) VALUES ($1,$2,$3,$4,$5,'skipped',$6) ON CONFLICT (run_id, url) DO NOTHING`, [invId, runId, owner, competitor, s.url, s.reason]);
+  for (const f of crawl.failed)
+    await q(`INSERT INTO pages (investigation_id, run_id, owner, competitor, url, status, error) VALUES ($1,$2,$3,$4,$5,'error',$6) ON CONFLICT (run_id, url) DO NOTHING`, [invId, runId, owner, competitor, f.url, f.error.slice(0, 500)]);
 }
 
-/** Asks every question on every platform. Rows already stored for this run are reused (retry-safe). */
+/** Asks every question on every platform. Answers already stored for this run are reused (retry-safe). */
 async function research(inv: InvestigationRow, runId: string, questions: Question[], connectors: Connector[], deadline?: number) {
   const tasks = questions.flatMap((qq) => connectors.map((c) => ({ qq, c })));
   const existing = await q<{ question_key: string; platform: string }>(`SELECT question_key, platform FROM ai_queries WHERE run_id = $1 AND status = 'ok'`, [runId]);
   const have = new Set(existing.map((e) => `${e.question_key}|${e.platform}`));
   let done = have.size;
-  await setProgress(inv.id, null, "Asking AI platforms", done, tasks.length);
+  await setProgress(inv.id, null, ASKING_STEP, done, tasks.length);
   let stopped = false;
+  // A problem no retry can fix right now (budget, key, model): stop asking and let the job runner decide.
+  let fatal: unknown = null;
   await pool(tasks.filter((t) => !have.has(`${t.qq.key}|${t.c.platform}`)), 4, async ({ qq, c }) => {
+    if (fatal) return;
     if (pastDeadline(deadline)) {
       stopped = true; // leave remaining questions for the next chunk
       return;
     }
-    const prompt = qq.text.includes(inv.country) || inv.country === "Global" ? qq.text : `${qq.text} (I am based in ${inv.country}.)`;
+    const prompt = qq.text.includes(inv.country) || /^global$/i.test(inv.country) ? qq.text : `${qq.text} (I am based in ${inv.country}.)`;
     const started = Date.now();
     try {
       const ans = await c.ask(prompt);
       await q(
-        `INSERT INTO ai_queries (investigation_id, run_id, question_key, question, intent, platform, model, status, response_text, cited_urls, raw, latency_ms, simulated)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,'ok',$8,$9,$10,$11,$12)
-         ON CONFLICT (run_id, question_key, platform) DO UPDATE SET status='ok', response_text=EXCLUDED.response_text, cited_urls=EXCLUDED.cited_urls, raw=EXCLUDED.raw, error=NULL, latency_ms=EXCLUDED.latency_ms, model=EXCLUDED.model, created_at=now()`,
-        [inv.id, runId, qq.key, prompt, qq.intent, c.platform, ans.model, ans.text, JSON.stringify(ans.citations), JSON.stringify(ans.raw), Date.now() - started, c.platform === "simulated"],
+        `INSERT INTO ai_queries (investigation_id, run_id, question_key, question, intent, platform, model, status, response_text, cited_urls, raw, latency_ms, simulated, input_tokens, output_tokens, cost_usd, finish_reason)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,'ok',$8,$9,$10,$11,$12,$13,$14,$15,$16)
+         ON CONFLICT (run_id, question_key, platform) DO UPDATE SET status='ok', response_text=EXCLUDED.response_text, cited_urls=EXCLUDED.cited_urls, raw=EXCLUDED.raw, error=NULL,
+           latency_ms=EXCLUDED.latency_ms, model=EXCLUDED.model, input_tokens=EXCLUDED.input_tokens, output_tokens=EXCLUDED.output_tokens, cost_usd=EXCLUDED.cost_usd, finish_reason=EXCLUDED.finish_reason, created_at=now()`,
+        [inv.id, runId, qq.key, prompt, qq.intent, c.platform, ans.model, ans.text, JSON.stringify(ans.citations), JSON.stringify(ans.raw), Date.now() - started, c.platform === "simulated", ans.usage.inputTokens, ans.usage.outputTokens, ans.costUsd, ans.finishReason],
       );
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+      if (e instanceof BudgetExceededError || (e instanceof GeminiError && (e.code === "auth" || e.code === "model_unavailable"))) {
+        fatal = e;
+        return;
+      }
       await q(
         `INSERT INTO ai_queries (investigation_id, run_id, question_key, question, intent, platform, model, status, error, latency_ms, simulated)
          VALUES ($1,$2,$3,$4,$5,$6,$7,'error',$8,$9,$10)
          ON CONFLICT (run_id, question_key, platform) DO UPDATE SET status='error', error=EXCLUDED.error, created_at=now()`,
-        [inv.id, runId, qq.key, prompt, qq.intent, c.platform, c.model, msg.slice(0, 1000), Date.now() - started, c.platform === "simulated"],
+        [inv.id, runId, qq.key, prompt, qq.intent, c.platform, c.model, errText(e).slice(0, 1000), Date.now() - started, c.platform === "simulated"],
       );
     }
     done++;
-    await setProgress(inv.id, null, "Asking AI platforms", done, tasks.length);
+    await setProgress(inv.id, null, ASKING_STEP, done, tasks.length);
   });
+  if (fatal) throw fatal;
   if (stopped) throw new YieldSignal();
 }
 
@@ -138,12 +137,12 @@ async function storeMentions(rows: QueryRow[], aliases: string[], competitors: C
   }
 }
 
-/** Competitor pages to investigate: pages the AI cited from a competitor's own domain, plus known homepages. */
-async function crawlCompetitors(inv: InvestigationRow, runId: string, rows: QueryRow[], competitors: CompetitorDef[], max: number, deadline?: number) {
+/** Competitor pages to compare: each competitor's own website (given, or named in Gemini's answers). */
+async function crawlCompetitors(inv: InvestigationRow, runId: string, rows: QueryRow[], competitors: CompetitorDef[], max: number, robots: RobotsCache, deadline?: number) {
   const targets: { competitor: string; url: string }[] = [];
   for (const c of competitors) {
     const keys = c.aliases.map((a) => a.toLowerCase().replace(/[^a-z0-9]/g, "")).filter((k) => k.length >= 4);
-    const cited = rows.flatMap((r) => r.cited_urls as Citation[]).map((x) => x.url).filter((u) => {
+    const named = rows.flatMap((r) => r.cited_urls as Citation[]).map((x) => x.url).filter((u) => {
       try {
         const label = new URL(u).hostname.replace(/^www\./, "").split(".").slice(-2, -1)[0] ?? "";
         return keys.includes(label.replace(/-/g, ""));
@@ -151,18 +150,25 @@ async function crawlCompetitors(inv: InvestigationRow, runId: string, rows: Quer
         return false;
       }
     });
-    for (const url of [...new Set([...(c.website ? [c.website] : []), ...cited])].slice(0, 2)) targets.push({ competitor: c.name, url });
+    for (const url of [...new Set([...(c.website ? [c.website] : []), ...named])].slice(0, 2)) targets.push({ competitor: c.name, url });
   }
   const tried = new Set((await q<{ url: string }>(`SELECT url FROM pages WHERE run_id = $1 AND owner = 'competitor'`, [runId])).map((r) => r.url));
   for (const t of targets.slice(0, max)) {
     if (tried.has(t.url)) continue;
     if (pastDeadline(deadline)) throw new YieldSignal();
-    try {
-      const page = await fetchPage(t.url);
-      await q(`INSERT INTO pages (investigation_id, run_id, owner, competitor, url, status, data) VALUES ($1,$2,'competitor',$3,$4,'ok',$5) ON CONFLICT (run_id, url) DO NOTHING`, [inv.id, runId, t.competitor, page.finalUrl, page]);
-    } catch (e) {
-      await q(`INSERT INTO pages (investigation_id, run_id, owner, competitor, url, status, error) VALUES ($1,$2,'competitor',$3,$4,'error',$5) ON CONFLICT (run_id, url) DO NOTHING`, [inv.id, runId, t.competitor, t.url, e instanceof Error ? e.message : String(e)]);
+    const outcome: CrawlOutcome = { pages: [], skipped: [], failed: [] };
+    const check = await robots.check(t.url).catch((e) => ({ allowed: false, reason: `robots.txt check failed (${errText(e)})`, delayMs: 0, unreachable: true }));
+    if (!check.allowed) {
+      if (check.unreachable) outcome.failed.push({ url: t.url, error: check.reason ?? "Could not reach the website" });
+      else outcome.skipped.push({ url: t.url, reason: check.reason ?? "Not allowed by robots.txt" });
+    } else {
+      try {
+        outcome.pages.push(await fetchPage(t.url));
+      } catch (e) {
+        outcome.failed.push({ url: t.url, error: errText(e) });
+      }
     }
+    await storeCrawl(inv.id, runId, "competitor", t.competitor, outcome);
   }
   return (await loadPages(runId, "competitor")).map((p) => ({ competitor: p.competitor ?? "", page: p.data }));
 }
@@ -171,11 +177,16 @@ async function loadPages(runId: string, owner: "customer" | "competitor") {
   return q<{ competitor: string | null; data: PageData }>(`SELECT competitor, data FROM pages WHERE run_id = $1 AND owner = $2 AND status = 'ok' ORDER BY id`, [runId, owner]);
 }
 
+/** Customer-facing progress text for a paused job. */
+function pausedMessage(until: Date): string {
+  return `Paused: today's research capacity is used up. It resumes automatically at ${until.toISOString().slice(11, 16)} UTC on ${until.toISOString().slice(0, 10)}.`;
+}
+
 /**
  * Runs (or resumes) a job. With a deadline (serverless), work stops starting new steps after it and
  * the job is re-queued with its progress kept; returns "yielded" in that case.
  */
-export async function runJob(job: Job, deadline?: number): Promise<"done" | "yielded" | "failed"> {
+export async function runJob(job: Job, deadline?: number): Promise<"done" | "yielded" | "deferred" | "failed"> {
   const inv = await q1<InvestigationRow>(`SELECT * FROM investigations WHERE id = $1`, [job.investigation_id]);
   if (!inv) {
     await completeJob(job.id);
@@ -187,7 +198,7 @@ export async function runJob(job: Job, deadline?: number): Promise<"done" | "yie
     return "done";
   }
   try {
-    if (job.kind === "regenerate") await regenerate(inv);
+    if (job.kind === "regenerate") await regenerate(inv, job);
     else await investigate(inv, job, deadline);
     await completeJob(job.id);
     return "done";
@@ -196,13 +207,31 @@ export async function runJob(job: Job, deadline?: number): Promise<"done" | "yie
       await yieldJob(job.id);
       return "yielded";
     }
-    const msg = e instanceof Error ? e.message : String(e);
+    if (e instanceof BudgetExceededError) {
+      await deferJob(job.id, e.resumeAt, e.message);
+      await setNote(inv.id, pausedMessage(e.resumeAt));
+      return "deferred";
+    }
+    const msg = errText(e);
     await logError("pipeline", e, { jobId: job.id, investigationId: inv.id, kind: job.kind, attempt: job.attempts });
-    const final = await failJob(job, msg);
+    // Quota errors usually clear within minutes to hours: wait at least five minutes before retrying.
+    const minWait = e instanceof GeminiError && e.code === "rate_limited" ? 300 : 0;
+    const final = await failJob(job, msg, minWait);
     if (final) {
-      await q(`UPDATE investigations SET status = 'failed', error = $2, updated_at = now() WHERE id = $1`, [inv.id, msg.slice(0, 1000)]);
+      const hadReport = job.kind === "full" && Boolean(await q1(`SELECT 1 FROM reports WHERE investigation_id = $1 AND kind = 'full' LIMIT 1`, [inv.id]));
+      if (hadReport) {
+        // A re-check failed: the customer keeps the previous report. The scheduler tries the run again
+        // later; when no automatic attempt is left, the re-check is given back.
+        const retriesLeft = Number(job.state?.requeues ?? 0) < PAID_RUN_REQUEUES;
+        await q(
+          `UPDATE investigations SET status = 'full_ready', error = $2, progress = '{}'::jsonb, rechecks_left = rechecks_left + $3, updated_at = now() WHERE id = $1`,
+          [inv.id, msg.slice(0, 1000), retriesLeft ? 0 : 1],
+        );
+      } else {
+        await q(`UPDATE investigations SET status = 'failed', error = $2, updated_at = now() WHERE id = $1`, [inv.id, msg.slice(0, 1000)]);
+      }
     } else {
-      await setProgress(inv.id, null, `Retrying after an error (attempt ${job.attempts} of ${job.max_attempts})`);
+      await setNote(inv.id, `Retrying automatically after a temporary problem (attempt ${job.attempts} of ${job.max_attempts}).`);
     }
     return "failed";
   }
@@ -214,6 +243,9 @@ interface RunPlan {
   siteError?: string;
 }
 
+/** Minimum share of questions that must have an answer before a report is built (earlier attempts). */
+const MIN_ANSWER_SHARE = { preview: 0.75, full: 0.9 };
+
 async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
   const full = job.kind === "full";
   const runId = `${job.kind}-${job.id}`;
@@ -221,10 +253,13 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
   if (full && !pkg) throw new Error("Full investigation requested without a paid package.");
   const limits = full && pkg ? pkg.limits : PREVIEW_LIMITS;
 
-  const connectors = researchConnectors();
-  if (connectors.length === 0) throw new Error("No AI research platform is configured (set OPENAI_API_KEY, GEMINI_API_KEY or PERPLEXITY_API_KEY).");
+  // Every Gemini call in this run is recorded against it, and capped well above what the plan needs.
+  const ctx: CallContext = { investigationId: inv.id, jobId: job.id, maxCalls: limits.questions * 3 + 25 };
+  const connectors = researchConnectors(ctx);
+  if (connectors.length === 0) throw new Error("Gemini is not configured (set GEMINI_API_KEY).");
   const simulated = connectors.some((c) => c.platform === "simulated");
-  const llm = analysisConnector();
+  const llm = analysisConnector(ctx);
+  const robots = new RobotsCache();
 
   // A re-check (a full run after an earlier full report) asks the same questions as that report,
   // so "what changed" compares like with like.
@@ -238,11 +273,12 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
   let plan = (job.state?.plan as RunPlan | undefined) ?? null;
   let customerPages: PageData[];
   if (plan) {
-    await setProgress(inv.id, full ? "full_running" : "running", "Asking AI platforms");
+    await setProgress(inv.id, full ? "full_running" : "running", ASKING_STEP);
     customerPages = (await loadPages(runId, "customer")).map((p) => p.data);
   } else {
-    await setProgress(inv.id, full ? "full_running" : "running", "Reading your website");
-    const crawl = await crawlCustomer(inv, runId);
+    await setProgress(inv.id, full ? "full_running" : "running", PROGRESS_STEPS[0]);
+    const crawl = await crawlSite(inv.website_url, { maxPages: limits.sitePages, robots });
+    await storeCrawl(inv.id, runId, "customer", null, crawl);
     customerPages = crawl.pages;
 
     if (previousPlan) {
@@ -250,7 +286,9 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
       plan = { profile: previousPlan.profile, questions: previousPlan.questions, siteError: crawl.error };
     } else {
       await setProgress(inv.id, null, "Understanding your business");
-      const profile = llm ? await aiProfile(llm, { businessName: inv.business_name, industry: inv.industry, description: inv.description }, crawl.pages[0] ?? null) : rulesProfile(inv.industry, inv.description);
+      const profile = llm
+        ? await aiProfile(llm, { businessName: inv.business_name, industry: inv.industry, description: inv.description }, crawl.pages)
+        : rulesProfile(inv.industry, inv.description);
       await q(`UPDATE investigations SET site_profile = $2, simulated = simulated OR $3 WHERE id = $1`, [inv.id, { profile, siteError: crawl.error }, simulated]);
 
       await setProgress(inv.id, null, "Writing buyer questions");
@@ -271,14 +309,15 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
     await saveJobState(job.id, job.state);
   }
   const { profile, questions } = plan;
-  const crawl = { pages: customerPages, error: plan.siteError };
 
   await research(inv, runId, questions, connectors, deadline);
   const rows = await loadRows(runId);
-  if (!rows.some((r) => r.status === "ok")) {
-    const sample = rows.find((r) => r.error)?.error ?? "no answers";
-    throw new Error(`No AI platform returned an answer: ${sample}`);
-  }
+  const ok = rows.filter((r) => r.status === "ok").length;
+  const expected = questions.length * connectors.length;
+  if (ok === 0) throw new Error(`Gemini returned no answers: ${rows.find((r) => r.error)?.error ?? "no answers"}`);
+  // Retry the missing answers before settling for a partial report; on the last attempt, report what we have.
+  if (ok < Math.ceil(expected * MIN_ANSWER_SHARE[full ? "full" : "preview"]) && job.attempts < job.max_attempts)
+    throw new IncompleteRunError(`Only ${ok} of ${expected} questions have an answer so far; the rest will be asked again.`);
 
   await setProgress(inv.id, null, "Finding competitors and sources");
   const aliases = brandAliases(inv.business_name, inv.website_url);
@@ -286,7 +325,8 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
   if (llm) competitors = await filterCompetitors(llm, competitors, profile.category);
   await storeMentions(rows, aliases, competitors);
 
-  const competitorPages = full ? await crawlCompetitors(inv, runId, rows, competitors, limits.competitorPages, deadline) : [];
+  const competitorPages = full ? await crawlCompetitors(inv, runId, rows, competitors, limits.competitorPages, robots, deadline) : [];
+  const crawlNotes = await q<{ status: string; n: string }>(`SELECT status, count(*) AS n FROM pages WHERE run_id = $1 AND owner = 'customer' GROUP BY status`, [runId]);
 
   await setProgress(inv.id, null, "Building your report");
   const report = buildReport({
@@ -297,22 +337,24 @@ async function investigate(inv: InvestigationRow, job: Job, deadline?: number) {
     brandAliases: aliases,
     competitors,
     rows,
-    customerPages: crawl.pages,
+    customerPages,
     competitorPages,
     platformInfo: connectors.map((c) => ({ platform: c.platform, label: c.label, model: c.model })),
-    siteError: crawl.error,
+    siteError: plan.siteError,
+    pagesSkippedByRobots: Number(crawlNotes.find((n) => n.status === "skipped")?.n ?? 0),
   });
   if (full && previous) report.progress = compareReports(previous.content, report);
   if (full && questions.length < limits.questions)
-    report.limitations.push(`This run asked ${questions.length} of the ${limits.questions} questions in your package: fewer distinct buyer questions could be generated for this business. Contact support for a re-run or partial refund.`);
+    report.limitations.push(`This run asked ${questions.length} of the ${limits.questions} questions in your package: fewer distinct buyer questions could be generated for this business.`);
   if (full && llm) report.executiveSummary.aiNarrative = await interpret(llm, report);
 
   await q(`INSERT INTO reports (investigation_id, kind, run_id, content) VALUES ($1,$2,$3,$4)`, [inv.id, report.kind, runId, report]);
   await q(`UPDATE investigations SET status = $2, error = NULL, progress = '{}'::jsonb, updated_at = now() WHERE id = $1`, [inv.id, full ? "full_ready" : "preview_ready"]);
+  if (full) await scheduleNextRecheck(inv.id);
 }
 
-/** Rebuilds the latest report from stored evidence (no new API calls). */
-async function regenerate(inv: InvestigationRow) {
+/** Rebuilds the latest report from stored evidence. Only the optional AI interpretation calls Gemini. */
+async function regenerate(inv: InvestigationRow, job: Job) {
   const last = await q1<{ run_id: string; kind: "preview" | "full" }>(
     `SELECT run_id, kind FROM reports WHERE investigation_id = $1 ORDER BY (kind = 'full') DESC, created_at DESC LIMIT 1`,
     [inv.id],
@@ -327,6 +369,8 @@ async function regenerate(inv: InvestigationRow) {
   await storeMentions(rows, aliases, competitors);
   const customerPages = (await loadPages(last.run_id, "customer")).map((p) => p.data);
   const competitorPages = (await loadPages(last.run_id, "competitor")).map((p) => ({ competitor: p.competitor ?? "", page: p.data }));
+  const skipped = await q1<{ n: string }>(`SELECT count(*) AS n FROM pages WHERE run_id = $1 AND owner = 'customer' AND status = 'skipped'`, [last.run_id]);
+  const ctx: CallContext = { investigationId: inv.id, jobId: job.id, maxCalls: 5 };
   const report = buildReport({
     kind: last.kind,
     simulated: inv.simulated || rows.some((r) => r.platform === "simulated"),
@@ -337,10 +381,11 @@ async function regenerate(inv: InvestigationRow) {
     rows,
     customerPages,
     competitorPages,
-    platformInfo: researchConnectors().map((c) => ({ platform: c.platform, label: c.label, model: c.model })),
+    platformInfo: [...new Set(rows.map((r) => r.platform))].map((p) => ({ platform: p, label: p === "simulated" ? "Simulated platform (synthetic data)" : "Gemini (Gemini API, no web search)", model: rows.find((r) => r.platform === p)?.model ?? "" })),
     siteError: inv.site_profile?.siteError,
+    pagesSkippedByRobots: Number(skipped?.n ?? 0),
   });
-  const llm = analysisConnector();
+  const llm = analysisConnector(ctx);
   if (full && llm) report.executiveSummary.aiNarrative = await interpret(llm, report);
   await q(`INSERT INTO reports (investigation_id, kind, run_id, content) VALUES ($1,$2,$3,$4)`, [inv.id, last.kind, last.run_id, report]);
   await q(`UPDATE investigations SET status = $2, error = NULL, updated_at = now() WHERE id = $1`, [inv.id, full ? "full_ready" : "preview_ready"]);

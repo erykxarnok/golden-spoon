@@ -11,6 +11,8 @@ export interface PageData {
   description: string;
   headings: string[];
   navLinks: { text: string; href: string }[];
+  /** Links found anywhere on the page (first 100), used to discover pages worth reading. */
+  links?: { text: string; href: string }[];
   text: string;
   wordCount: number;
   signals: {
@@ -28,7 +30,8 @@ const MAX_BYTES = 1_500_000;
 const TIMEOUT_MS = 12_000;
 const MAX_REDIRECTS = 4;
 // Identifies the crawler and links to how it works on this deployment (no hard-coded domain).
-const UA = `FiftyWorldsBot/1.0 (+${(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}/methodology)`;
+// The product token matches what robots.txt rules address (see robots.ts).
+export const USER_AGENT = `FiftyWorldsBot/1.0 (+${(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}/methodology)`;
 
 export class FetchError extends Error {}
 
@@ -71,7 +74,7 @@ const safeLookup: net.LookupFunction = (hostname, options, callback) => {
   });
 };
 
-function getOnce(url: URL): Promise<{ status: number; location?: string; contentType: string; body: string }> {
+function getOnce(url: URL, accept: string, maxBytes: number): Promise<{ status: number; location?: string; contentType: string; body: string }> {
   return new Promise((resolve, reject) => {
     const mod = url.protocol === "https:" ? https : http;
     const req = mod.request(
@@ -80,7 +83,7 @@ function getOnce(url: URL): Promise<{ status: number; location?: string; content
         method: "GET",
         lookup: safeLookup,
         timeout: TIMEOUT_MS,
-        headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" },
+        headers: { "User-Agent": USER_AGENT, Accept: accept },
       },
       (res) => {
         const status = res.statusCode ?? 0;
@@ -93,8 +96,8 @@ function getOnce(url: URL): Promise<{ status: number; location?: string; content
         const chunks: Buffer[] = [];
         res.on("data", (c: Buffer) => {
           size += c.length;
-          if (size > MAX_BYTES) {
-            req.destroy(new FetchError("Page is larger than 1.5 MB"));
+          if (size > maxBytes) {
+            req.destroy(new FetchError(`Response is larger than ${Math.round(maxBytes / 1000)} kB`));
             return;
           }
           chunks.push(c);
@@ -109,7 +112,11 @@ function getOnce(url: URL): Promise<{ status: number; location?: string; content
   });
 }
 
-export async function fetchHtml(rawUrl: string): Promise<{ finalUrl: string; html: string }> {
+/**
+ * GET with SSRF protection on every hop (redirects included). Returns the final status instead of
+ * throwing on 4xx/5xx, so callers such as robots.txt handling can act on it.
+ */
+export async function fetchText(rawUrl: string, opts: { accept?: string; maxBytes?: number } = {}): Promise<{ finalUrl: string; status: number; contentType: string; body: string }> {
   let url = new URL(rawUrl);
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
     if (url.protocol !== "http:" && url.protocol !== "https:") throw new FetchError("Only http(s) URLs are allowed");
@@ -117,16 +124,21 @@ export async function fetchHtml(rawUrl: string): Promise<{ finalUrl: string; htm
     // Node skips DNS lookup (and so safeLookup) for IP-literal hosts: check them here.
     const literal = url.hostname.replace(/^\[|\]$/g, "");
     if (net.isIP(literal) && !isPublicIp(literal) && !allowPrivate()) throw new FetchError(`Blocked non-public address ${literal}`);
-    const res = await getOnce(url);
+    const res = await getOnce(url, opts.accept ?? "text/html,application/xhtml+xml", opts.maxBytes ?? MAX_BYTES);
     if (res.location) {
       url = new URL(res.location, url);
       continue;
     }
-    if (res.status >= 400) throw new FetchError(`HTTP ${res.status}`);
-    if (!/html|xml/i.test(res.contentType)) throw new FetchError(`Not an HTML page (${res.contentType || "unknown type"})`);
-    return { finalUrl: url.toString(), html: res.body };
+    return { finalUrl: url.toString(), status: res.status, contentType: res.contentType, body: res.body };
   }
   throw new FetchError("Too many redirects");
+}
+
+export async function fetchHtml(rawUrl: string): Promise<{ finalUrl: string; html: string }> {
+  const res = await fetchText(rawUrl);
+  if (res.status >= 400) throw new FetchError(`HTTP ${res.status}`);
+  if (!/html|xml/i.test(res.contentType)) throw new FetchError(`Not an HTML page (${res.contentType || "unknown type"})`);
+  return { finalUrl: res.finalUrl, html: res.body };
 }
 
 export function parsePage(url: string, finalUrl: string, html: string): PageData {
@@ -146,6 +158,11 @@ export function parsePage(url: string, finalUrl: string, html: string): PageData
     .get()
     .filter((l) => l.text && l.href && !l.href.startsWith("#") && !l.href.startsWith("javascript:"))
     .slice(0, 80);
+  const links = $("a[href]")
+    .map((_, el) => ({ text: clean($(el).text()).slice(0, 80), href: $(el).attr("href") ?? "" }))
+    .get()
+    .filter((l) => l.href && !l.href.startsWith("#") && !/^(javascript|mailto|tel):/i.test(l.href))
+    .slice(0, 100);
   const text = clean($("main").text() || $("body").text()).slice(0, 20_000);
   const blob = `${title} ${headings.join(" ")} ${navLinks.map((l) => `${l.text} ${l.href}`).join(" ")}`.toLowerCase();
   return {
@@ -155,6 +172,7 @@ export function parsePage(url: string, finalUrl: string, html: string): PageData
     description,
     headings,
     navLinks,
+    links,
     text,
     wordCount: text ? text.split(" ").length : 0,
     signals: {

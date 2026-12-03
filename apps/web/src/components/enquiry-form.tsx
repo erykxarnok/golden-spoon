@@ -1,23 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { Button, cx } from "./ui";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { Arrow, Button, btnClass, cx } from "./ui";
 import { Field, inputCls } from "./form-field";
 import { ENQUIRY_SERVICES, enquirySchema, fieldErrors } from "@/lib/validation";
 import { SERVICE_LABELS } from "@/lib/services";
 
 type Fields = { name: string; email: string; company: string; website: string; service: string; message: string };
 
-export function EnquiryForm({ initialService = "" }: { initialService?: string }) {
-  const [f, setF] = useState<Fields>({
-    name: "",
-    email: "",
-    company: "",
-    website: "",
-    service: (ENQUIRY_SERVICES as readonly string[]).includes(initialService) ? initialService : "",
-    message: "",
-  });
+const knownService = (s: string | null | undefined) => (s && (ENQUIRY_SERVICES as readonly string[]).includes(s) ? s : "");
+
+/** The form with the service from `?service=` preselected. Needs a <Suspense> boundary on static pages. */
+export function EnquiryFormFromUrl({ checkOpen }: { checkOpen?: boolean }) {
+  return <EnquiryForm initialService={useSearchParams().get("service") ?? ""} checkOpen={checkOpen} />;
+}
+
+/** `checkOpen`: whether the free AI check can run, to suggest it after sending. */
+export function EnquiryForm({ initialService = "", checkOpen = true }: { initialService?: string; checkOpen?: boolean }) {
+  const [f, setF] = useState<Fields>({ name: "", email: "", company: "", website: "", service: knownService(initialService), message: "" });
+  // A "Request a proposal" link on the same page changes ?service= without remounting the form: keep what was typed.
+  useEffect(() => {
+    const s = knownService(initialService);
+    if (s) setF((p) => ({ ...p, service: s }));
+  }, [initialService]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -58,17 +65,30 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
 
   if (state === "sent") {
     return (
-      <div role="status" className="rounded-[22px] border border-brand/50 bg-brand/[0.08] p-6 text-center sm:p-10">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-brand text-xl text-brand-ink shadow-[var(--shadow-glow)]" aria-hidden>
-          ✓
+      <div role="status" className="rounded-[24px] bg-[#e9fbf1] p-6 text-center sm:p-10">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-ink text-white" aria-hidden>
+          <svg viewBox="0 0 12 12" className="size-4">
+            <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </span>
-        <h3 className="mt-5 text-2xl font-medium tracking-tight">Thanks, {f.name.split(" ")[0]}. We have your enquiry.</h3>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-          We’ll reply to {f.email}. In the meantime, the free AI visibility check shows where you stand today, and gives us something concrete to discuss.
-        </p>
-        <Link href={f.website ? `/investigate?url=${encodeURIComponent(f.website)}` : "/investigate"} className="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-2">
-          Run the free check →
-        </Link>
+        <h3 className="mt-5 font-display text-2xl font-extrabold tracking-[-0.025em]">Thanks, {f.name.split(" ")[0]}. We have your enquiry.</h3>
+        {checkOpen ? (
+          <>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+              We’ll reply to {f.email}. In the meantime, the free AI visibility check shows where you stand today, and gives us something concrete to discuss.
+            </p>
+            <Link href={f.website ? `/investigate?url=${encodeURIComponent(f.website)}` : "/investigate"} className={btnClass({ className: "mt-6" })}>
+              Run the free check <Arrow />
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">We’ll reply to {f.email}. In the meantime, the methodology explains how we measure what AI recommends.</p>
+            <Link href="/methodology" className={btnClass({ variant: "secondary", className: "mt-6" })}>
+              Read the methodology
+            </Link>
+          </>
+        )}
       </div>
     );
   }
@@ -76,7 +96,7 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       {formError && (
-        <div role="alert" className="rounded-xl border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+        <div role="alert" className="rounded-[18px] border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
           {formError}
         </div>
       )}
@@ -95,7 +115,7 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
         </Field>
       </div>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-fg">What are you interested in?</legend>
+        <legend className="mb-2 font-display text-[14.5px] font-bold tracking-[-0.01em] text-fg">What are you interested in?</legend>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-invalid={Boolean(errors.service)}>
           {ENQUIRY_SERVICES.map((s, i) => (
             <button
@@ -106,8 +126,8 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
               aria-checked={f.service === s}
               onClick={() => set("service", s)}
               className={cx(
-                "rounded-full border px-4 py-2 text-sm transition-colors",
-                f.service === s ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-muted hover:text-fg",
+                "rounded-full border-2 px-4 py-2 font-display text-[14px] font-semibold transition-[background-color,border-color,color,scale] duration-150 active:scale-[0.97]",
+                f.service === s ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-muted hover:border-[#bdbdb8] hover:text-fg",
               )}
             >
               {SERVICE_LABELS[s]}
@@ -136,8 +156,14 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
           </Link>
           .
         </p>
-        <Button type="submit" size="lg" variant="brand" disabled={state === "sending"} className="flex-none">
-          {state === "sending" ? "Sending…" : "Send enquiry →"}
+        <Button type="submit" size="lg" disabled={state === "sending"} className="flex-none">
+          {state === "sending" ? (
+            "Sending…"
+          ) : (
+            <>
+              Send enquiry <Arrow />
+            </>
+          )}
         </Button>
       </div>
     </form>
