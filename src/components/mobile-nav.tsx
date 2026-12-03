@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
+  { href: "/services", label: "Services" },
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/#what-you-get", label: "What you get" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/methodology", label: "Methodology" },
+  { href: "/pricing", label: "Audit pricing" },
+  { href: "/company", label: "Company" },
   { href: "/faq", label: "FAQ" },
 ];
 

@@ -12,6 +12,7 @@ export function AdminShell({ children, active, msg, link }: { children: React.Re
   const nav = [
     ["/admin", "Overview"],
     ["/admin/orders", "Orders & payments"],
+    ["/admin/enquiries", "Enquiries"],
   ];
   return (
     <div className="min-h-screen">

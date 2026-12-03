@@ -19,12 +19,14 @@ export default function Privacy() {
         <li>
           <strong>Payment records:</strong> order ID, package, amount, status and the payment processor’s payment reference. If you pay by card, the card processor collects your card and billing details and your email for the receipt and invoice; we never see or store card numbers. If you pay in crypto, we never receive your wallet’s private keys, and the public blockchain records the transaction.
         </li>
+        <li><strong>Service enquiries:</strong> if you contact us through the enquiry form, your name, work email, company, website (optional), the service you are interested in and your message. We use them only to reply and to prepare a proposal, never for unrelated marketing.</li>
         <li><strong>Security data:</strong> a salted hash of your IP address for rate limiting and abuse prevention, and error logs.</li>
       </ul>
-      <p>We do not require an account to use the service.</p>
+      <p>We do not require an account to use the service. We only ask for your email if you send a service enquiry.</p>
       <h2>Why we use it</h2>
       <ul>
         <li>To produce and deliver your preview and report, and to process and verify payments and refunds.</li>
+        <li>To reply to your enquiry and, if you ask for one, prepare a proposal.</li>
         <li>To prevent abuse and keep the service secure.</li>
         <li>Legal basis: <F k="legalBasis" />.</li>
       </ul>
@@ -32,6 +34,7 @@ export default function Privacy() {
       <ul>
         <li>AI providers we query through their official APIs: OpenAI, Anthropic (Claude), Google (Gemini) and Perplexity, depending on which are enabled. We send them buyer-style questions and, for analysis, excerpts of public website content and collected answers.</li>
         <li>Payment processors: {paymentProcessors() ?? <mark className="rounded bg-warn/15 px-1 font-medium text-warn">[PAYMENT PROCESSORS]</mark>}.</li>
+        {process.env.ENQUIRY_WEBHOOK_URL && <li>Our team chat tool, which receives your name, company and the service you asked about when you send an enquiry (not your email or message).</li>}
         <li>Hosting and database: {hostingProviders() ?? <mark className="rounded bg-warn/15 px-1 font-medium text-warn">[HOSTING AND DATABASE PROVIDERS]</mark>}.</li>
       </ul>
       <p>We do not sell personal data.</p>

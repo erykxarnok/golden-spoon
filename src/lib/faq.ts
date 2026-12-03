@@ -1,7 +1,19 @@
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "What does Fifty Worlds actually do?",
-    a: "We ask AI assistants the questions your buyers ask, such as “What is the best CRM for small agencies?”, using the official OpenAI, Anthropic Claude, Google Gemini and Perplexity APIs with web search on. We record every answer and every cited source, find out which competitors get recommended instead of you, and turn that evidence into a ranked plan to win those recommendations.",
+    a: "We help businesses become visible, trusted and recommended in AI answers. It starts with an AI Visibility Audit: we ask AI assistants the questions your buyers ask, such as “What is the best CRM for a small business?”, using the official OpenAI, Anthropic Claude, Google Gemini and Perplexity APIs with web search on. We record every answer and cited source, find out which competitors get recommended instead of you, and turn that evidence into a ranked plan. If you want the work done for you, we run improvement projects and monthly visibility management.",
+  },
+  {
+    q: "Can you guarantee that AI will recommend us?",
+    a: "No, and nobody honestly can. AI platforms decide their own answers. What we can do is improve the signals and information that help them understand and discover your business: clear website content, consistent brand information, structured data and credible third-party references. Then we re-ask the same questions and show you what changed, including what did not.",
+  },
+  {
+    q: "How is this different from SEO?",
+    a: "SEO improves where your pages rank in conventional search results. We work on how AI assistants discover, describe, cite and recommend your brand, and we measure it with the questions buyers ask them. SEO can be part of the work, but it is not the whole job.",
+  },
+  {
+    q: "Do you do the work for us, or just report?",
+    a: "Both. The audit is self-serve, with a free preview. Improvement projects (typically $1,000–$2,500) and monthly visibility management (typically $750–$2,000 a month) are done by our team. Scope and price are fixed in a written proposal before anything starts. Use the enquiry form on the Services page.",
   },
   {
     q: "Is this the same as what people see in ChatGPT or Gemini?",

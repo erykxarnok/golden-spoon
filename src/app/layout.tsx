@@ -17,11 +17,11 @@ const instrument = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
-  title: { default: "Fifty Worlds: AI is recommending someone. Make it you.", template: "%s · Fifty Worlds" },
+  title: { default: "Fifty Worlds: AI visibility & brand intelligence", template: "%s · Fifty Worlds" },
   description:
-    "Fifty Worlds asks ChatGPT, Claude, Gemini and Perplexity the questions your buyers ask, shows which competitors they recommend instead of you and which sources they trust, and gives you a plan to get into the answer.",
-  openGraph: { title: "Fifty Worlds", description: "AI is recommending someone. Make it you.", type: "website", siteName: "Fifty Worlds" },
-  twitter: { card: "summary_large_image", title: "Fifty Worlds", description: "AI is recommending someone. Make it you." },
+    "We help brands become visible, trusted and recommended in the age of AI. AI visibility audits, brand intelligence, authority building and ongoing measurement across ChatGPT, Claude, Gemini and Perplexity.",
+  openGraph: { title: "Fifty Worlds", description: "We help brands become visible in the age of AI.", type: "website", siteName: "Fifty Worlds" },
+  twitter: { card: "summary_large_image", title: "Fifty Worlds", description: "We help brands become visible in the age of AI." },
 };
 
 export const viewport: Viewport = { themeColor: "#f6f7fb", width: "device-width", initialScale: 1 };

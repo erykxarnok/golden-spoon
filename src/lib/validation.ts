@@ -67,6 +67,35 @@ export const investigationSchema = z.object({
 
 export type InvestigationInput = z.infer<typeof investigationSchema>;
 
+export const ENQUIRY_SERVICES = ["audit", "improvement", "management", "enterprise", "not_sure"] as const;
+
+/** Service enquiry ("talk to us"). Website is optional; everything else is needed to reply properly. */
+export const enquirySchema = z.object({
+  name: text(2, 100, "Name"),
+  email: z.string().trim().max(200).pipe(z.email("Enter a valid email address.")),
+  company: text(2, 120, "Company"),
+  website: z
+    .string()
+    .trim()
+    .max(2048)
+    .optional()
+    .default("")
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const u = normalizeUrl(v);
+      if (!u) {
+        ctx.addIssue({ code: "custom", message: "Enter a valid website, for example acme.com, or leave it empty." });
+        return z.NEVER;
+      }
+      return u;
+    }),
+  service: z.enum(ENQUIRY_SERVICES, "Choose what you are interested in."),
+  message: text(20, 3000, "Message"),
+  ref_code: z.string().max(500).optional().default(""),
+});
+
+export type EnquiryInput = z.infer<typeof enquirySchema>;
+
 export function fieldErrors(err: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of err.issues) {

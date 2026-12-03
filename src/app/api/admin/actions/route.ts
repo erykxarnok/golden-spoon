@@ -8,6 +8,7 @@ import { env } from "@/lib/env";
 import { stripeRefund } from "@/lib/payments/provider";
 import { hashToken, issueToken, paidAccessDays, revokeTokens } from "@/lib/tokens";
 import { PACKAGES, type PackageId } from "@/lib/packages";
+import { ENQUIRY_STATUSES, setEnquiryStatus } from "@/lib/enquiries";
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("regenerate"), investigationId: z.uuid() }),
@@ -15,6 +16,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reissue_link"), investigationId: z.uuid() }),
   z.object({ action: z.literal("revoke_link"), investigationId: z.uuid() }),
   z.object({ action: z.literal("stripe_refund"), orderId: z.uuid() }),
+  z.object({ action: z.literal("enquiry_status"), enquiryId: z.uuid(), enquiryStatus: z.enum(ENQUIRY_STATUSES) }),
   z.object({ action: z.literal("refund_status"), orderId: z.uuid(), refundStatus: z.enum(["none", "requested", "processing", "refunded", "denied"]), note: z.string().max(500).optional() }),
 ]);
 
@@ -36,6 +38,9 @@ export const POST = route("api.admin.actions", async (req: Request) => {
   };
 
   switch (a.action) {
+    case "enquiry_status":
+      await setEnquiryStatus(a.enquiryId, a.enquiryStatus);
+      return back({ msg: `Enquiry marked ${a.enquiryStatus.replace("_", " ")}.` });
     case "regenerate":
       await enqueue(a.investigationId, "regenerate");
       return back({ msg: "Regeneration queued (uses stored evidence, no new API calls)." });

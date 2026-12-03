@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Fifty Worlds: AI is recommending someone. Make it you.";
+export const alt = "Fifty Worlds: we help brands become visible in the age of AI.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,10 +26,10 @@ export default function OpengraphImage() {
           Fifty Worlds
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 76, fontWeight: 600, letterSpacing: -3, lineHeight: 1.02 }}>
-          <span>AI is recommending someone.</span>
-          <span style={{ color: "#57f2c8" }}>Make it you.</span>
+          <span>We help brands become visible</span>
+          <span style={{ color: "#57f2c8" }}>in the age of AI.</span>
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "rgba(255,255,255,0.6)" }}>See who ChatGPT, Claude, Gemini and Perplexity recommend instead of you, and why.</div>
+        <div style={{ display: "flex", fontSize: 26, color: "rgba(255,255,255,0.6)" }}>AI visibility · Brand intelligence · Growth</div>
       </div>
     ),
     size,

@@ -26,6 +26,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   );
   const byPkg = await q<{ package: string; n: string; usd: string }>(`SELECT package, COUNT(*) n, SUM(price_usd) usd FROM orders WHERE status='paid' AND NOT test_mode GROUP BY package ORDER BY package`);
   const refunds = await q<{ n: string }>(`SELECT COUNT(*) n FROM orders WHERE refund_status IN ('requested','processing')`);
+  const enquiries = await q<{ n: string; open: string }>(`SELECT COUNT(*) FILTER (WHERE status='new') n, COUNT(*) FILTER (WHERE status IN ('contacted','proposal_sent')) open FROM enquiries`);
   const invStats = await q<{ status: string; n: string }>(`SELECT status, COUNT(*) n FROM investigations GROUP BY status`);
   const queue = await q<{ status: string; n: string }>(`SELECT status, COUNT(*) n FROM jobs WHERE created_at > now() - interval '7 days' GROUP BY status`);
   const api = await q<{ platform: string; ok: string; err: string; avg_ms: string | null; last_error: string | null; last_at: Date | null }>(
@@ -113,7 +114,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </ul>
       </Card>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Card className="p-5">
+          <Stat label="New service enquiries" value={enquiries[0]?.n ?? "0"} hint={<Link href="/admin/enquiries?status=new" className="underline">{`${enquiries[0]?.open ?? 0} in progress · View`}</Link>} />
+        </Card>
         <Card className="p-5">
           <Stat label="Revenue (real payments)" value={`$${Number(revenue.total).toLocaleString()}`} hint={`$${Number(revenue.d30).toLocaleString()} in last 30 days`} />
         </Card>

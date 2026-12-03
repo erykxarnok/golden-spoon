@@ -6,6 +6,10 @@ Fifty Worlds is an AI search visibility and competitive intelligence product. A 
 
 Pricing: AI Visibility Report $149 (1 re-check), Agency Pack $299 (2 re-checks, white-label PDF), Growth Pack $499 (4 re-checks), extra re-check $49. Findings guarantee: full refund if the report finds no opportunities. The reasoning for these choices is in `founder/` (board review, competitor map, simulated buyer panel, pricing and CFO model).
 
+## Company model and services
+
+Fifty Worlds is positioned as an AI visibility and brand intelligence company (`founder/strategy.md`). The self-serve **AI Visibility Audit** ($149–$499, free preview first) is the product this codebase sells and delivers. The done-for-you services (improvement project $1,000–$2,500, monthly management $750–$2,000/month, enterprise custom) are sold by proposal. `/services` collects enquiries into the `enquiries` table (`migrations/004_enquiries.sql`), and the team works them at `/admin/enquiries` (new → contacted → proposal sent → won/lost). Set `ENQUIRY_WEBHOOK_URL` (Slack or Discord incoming webhook) to get a heads-up for each new enquiry. That alert is untested until a real webhook has received one. Service copy and prices live in `src/lib/services.ts`; the company story is at `/company`.
+
 ## Design system
 
 "Aurora" palette, defined as tokens in `src/app/globals.css`: cool paper surfaces, deep-space ink (`ink`) for the hero, feature panels and footer, aurora mint (`brand`) as the fill colour with `brand-ink` text on it, and violet (`violet`) as the second light. Type is Geist Sans for UI and body, with Instrument Serif italic for accent words in headlines (`.serif-accent`). The hero's orbit graphic (`src/components/orbit.tsx`) is pure CSS and stops for users who prefer reduced motion. Text colours meet WCAG AA. The favicon is `src/app/icon.svg` and the share image is `src/app/opengraph-image.tsx`.

@@ -3,55 +3,11 @@ import { PageShell } from "@/components/site";
 import { ButtonLink, Eyebrow, KindBadge, SectionHeading, btnClass } from "@/components/ui";
 import { AnswerMock, HeroCards } from "@/components/product-preview";
 import { OrbitHero } from "@/components/orbit";
-import { PricingCards, PricingNotes } from "@/components/pricing";
+import { AskAiBubbles, EngagementSteps, Pillars, Segments, SeoComparison, ServiceCards } from "@/components/marketing";
 import { FaqList } from "@/components/faq-list";
 import { ScrollFillText } from "@/components/reveal";
 
 const PLATFORMS = ["OpenAI ChatGPT", "Anthropic Claude", "Google Gemini", "Perplexity"];
-
-const STEPS = [
-  {
-    n: "01",
-    t: "Enter your business",
-    d: "Your website, market and the competitors you already know. Two minutes, no account.",
-    art: (
-      <div className="flex h-12 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm shadow-[var(--shadow-soft)]">
-        <span className="size-2 rounded-full bg-brand shadow-[0_0_8px_var(--color-brand)]" />
-        <span className="text-muted">yourcompany.com</span>
-        <span className="h-4 w-px animate-pulse bg-fg" />
-      </div>
-    ),
-  },
-  {
-    n: "02",
-    t: "We visit every AI world",
-    d: "We ask ChatGPT’s, Claude’s, Gemini’s and Perplexity’s official APIs the questions your buyers ask, with web search on, and record who gets recommended and which sources they cite.",
-    art: (
-      <div className="flex items-center" aria-hidden>
-        <span className="relative z-40 grid size-16 place-items-center rounded-full bg-violet text-sm font-medium text-white ring-4 ring-bg">42%</span>
-        <span className="relative z-30 -ml-3 -mt-5 grid size-12 place-items-center rounded-full bg-ink text-xs font-medium text-white ring-4 ring-bg">31%</span>
-        <span className="relative z-20 -ml-2 mt-4 grid size-10 place-items-center rounded-full bg-surface-3 text-[11px] font-medium ring-4 ring-bg">19%</span>
-        <span className="relative z-10 -ml-1.5 -mt-3 grid size-8 place-items-center rounded-full bg-brand text-[10px] font-medium text-brand-ink ring-4 ring-bg">8%</span>
-      </div>
-    ),
-  },
-  {
-    n: "03",
-    t: "Get your plan to become the answer",
-    d: "Your biggest gap first, then ranked opportunities, the exact sources to win, and 7-day and 30-day plans your team can start on Monday.",
-    art: (
-      <div className="w-48 rounded-2xl border border-line bg-surface p-3 text-[11px] shadow-[var(--shadow-soft)]" aria-hidden>
-        <p className="text-subtle">7-day plan</p>
-        {["Publish “alternatives” page", "Claim g2.com profile", "Pitch bestbi.example"].map((t, i) => (
-          <p key={t} className="mt-1.5 flex items-center gap-1.5">
-            <span className={`grid size-3.5 place-items-center rounded-full text-[8px] ${i === 0 ? "bg-brand text-brand-ink" : "border border-line-strong"}`}>{i === 0 && "✓"}</span>
-            <span className="truncate">{t}</span>
-          </p>
-        ))}
-      </div>
-    ),
-  },
-];
 
 const DELIVERABLES = [
   { t: "Your biggest gap, first", d: "The one question where a competitor is named instead of you, the source behind it, and the first fix.", k: "calculated" as const },
@@ -72,14 +28,14 @@ export default function Home() {
             <div className="animate-fade-up">
               <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/75 backdrop-blur">
                 <span className="size-1.5 animate-pulse-dot rounded-full bg-brand" aria-hidden />
-                AI search visibility for businesses and agencies
+                AI visibility · Brand intelligence · Growth
               </p>
               <h1 className="mt-6 text-[2.6rem] font-medium leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[3.45rem]">
-                AI is recommending someone. <br className="hidden sm:block" />
-                <span className="serif-accent text-aurora pr-1 text-[1.12em]">Make it you.</span>
+                We help brands become visible <br className="hidden sm:block" />
+                <span className="serif-accent text-aurora pr-1 text-[1.12em]">in the age of AI.</span>
               </h1>
-              <p className="mt-6 max-w-xl text-pretty text-[17px] leading-relaxed text-white/65 sm:text-lg">
-                Fifty Worlds asks ChatGPT, Claude, Gemini and Perplexity the questions your buyers ask. See who they recommend instead of you, which sources they trust, and exactly what to do to get into the answer.
+              <p className="mt-6 max-w-lg text-pretty text-[17px] leading-relaxed text-white/65 sm:text-lg">
+                People used to search and compare websites. Now they ask ChatGPT, Claude, Gemini and Perplexity, and AI recommends businesses directly. We show whether it recommends you, why it recommends your competitors, and how to change that.
               </p>
               <form action="/investigate" method="get" className="mt-8 flex max-w-xl flex-col gap-2 rounded-[22px] bg-white/[0.07] p-2 ring-1 ring-white/15 backdrop-blur sm:flex-row sm:rounded-full">
                 <label htmlFor="hero-url" className="sr-only">
@@ -89,7 +45,7 @@ export default function Home() {
                 <button className="h-12 flex-none rounded-full bg-brand px-6 text-[15px] font-medium text-brand-ink shadow-[var(--shadow-glow)] transition-colors hover:bg-brand-dim">Run my free check →</button>
               </form>
               <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-white/55">
-                {["Free preview", "No signup", "Card or crypto", "Reports from $149, one-time"].map((t) => (
+                {["Free AI visibility check", "No signup", "Audits from $149, one-time"].map((t) => (
                   <li key={t} className="inline-flex items-center gap-1.5">
                     <svg viewBox="0 0 12 12" className="size-3 text-brand" aria-hidden>
                       <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -98,6 +54,9 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              <Link href="/services" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
+                Want it done for you? See our services →
+              </Link>
             </div>
             <div className="animate-fade-up px-2 [animation-delay:150ms] sm:px-8 lg:px-0">
               <OrbitHero />
@@ -125,17 +84,19 @@ export default function Home() {
       {/* Problem: bento */}
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
         <div data-reveal>
-          <SectionHeading
-            center
-            eyebrow="The problem"
-            title={
-              <>
-                Buyers ask AI who to choose.
-                <br className="hidden sm:block" /> <span className="serif-accent text-violet">AI is naming someone else.</span>
-              </>
-            }
-            sub="More people ask ChatGPT, Claude, Gemini or Perplexity for a shortlist before they ever visit a website. If you’re not in that answer, you’re not in the deal, and it never shows up in your analytics."
-          />
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
+            <SectionHeading
+              eyebrow="What is changing"
+              title={
+                <>
+                  People used to search.
+                  <br className="hidden sm:block" /> <span className="serif-accent text-violet">Now they ask AI.</span>
+                </>
+              }
+              sub="When AI recommends a competitor and doesn’t mention you, you may be losing customers you never knew about. It never shows up in your analytics."
+            />
+            <AskAiBubbles />
+          </div>
         </div>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
           <div data-reveal className="relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-6 md:min-h-[300px]">
@@ -222,69 +183,51 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works: numbered rows */}
+      {/* What we do */}
+      <section id="what-we-do" className="scroll-mt-24 border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
+          <div data-reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading
+              eyebrow="What we do"
+              title={
+                <>
+                  Visible, understood, trusted, <span className="serif-accent text-violet">recommended.</span>
+                </>
+              }
+              sub="Four capabilities, from measuring where you stand to growing what AI says about you."
+            />
+            <Link href="/services" className={btnClass({ variant: "secondary", className: "flex-none" })}>
+              Explore services
+            </Link>
+          </div>
+          <div className="mt-12">
+            <Pillars />
+          </div>
+        </div>
+      </section>
+
+      {/* How it works: the engagement */}
       <section id="how-it-works" className="scroll-mt-24 border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
-          <div className="grid gap-10 md:grid-cols-[0.9fr_1.6fr]">
+          <div className="grid gap-12 md:grid-cols-[0.85fr_1.4fr]">
             <div data-reveal className="md:sticky md:top-28 md:self-start">
               <SectionHeading
                 eyebrow="How it works"
                 title={
                   <>
-                    From invisible to <span className="serif-accent text-violet">on the shortlist</span>
+                    Measure, fix, <span className="serif-accent text-violet">measure again.</span>
                   </>
                 }
-                sub="Three steps. The free preview takes a few minutes."
+                sub="The same buyer questions before and after, so progress is something you can check, not something we claim."
               />
-              <ButtonLink href="/investigate" className="mt-8">
-                Start free preview →
-              </ButtonLink>
+              <div className="mt-8 flex flex-wrap gap-2">
+                <ButtonLink href="/investigate">Start with a free check →</ButtonLink>
+                <ButtonLink href="/services#enquire" variant="secondary">
+                  Talk to us
+                </ButtonLink>
+              </div>
             </div>
-            <ol className="border-t border-line">
-              {STEPS.map((s, i) => (
-                <li key={s.n} data-reveal={String(i * 80)} className="grid gap-6 border-b border-line py-9 sm:grid-cols-[13rem_1fr] sm:items-center">
-                  <div className="flex min-h-16 items-center">{s.art}</div>
-                  <div>
-                    <p className="font-mono text-sm text-subtle">{s.n}</p>
-                    <h3 className="mt-1 text-[1.75rem] font-medium leading-tight tracking-tight sm:text-4xl">{s.t}</h3>
-                    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">{s.d}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* The idea behind the name */}
-      <section className="px-3 sm:px-4">
-        <div data-reveal className="space mx-auto max-w-[1400px] overflow-hidden rounded-[28px] text-white">
-          <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 sm:px-10 md:grid-cols-[1.1fr_1fr] md:items-center md:py-24">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Why “Fifty Worlds”</p>
-              <h2 className="mt-4 text-balance text-[2.1rem] font-medium leading-[1.05] tracking-tight sm:text-5xl">
-                Every AI is its own world, <span className="serif-accent text-aurora">with its own shortlist.</span>
-              </h2>
-              <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-white/65">
-                ChatGPT, Claude, Gemini and Perplexity don’t agree. Each one answers differently, per question and per country, and cites different sources. You can win one world and be invisible in the next. We map them one by one, so you know exactly where you stand and where to go next.
-              </p>
-            </div>
-            <dl className="grid grid-cols-2 gap-3">
-              {[
-                ["4", "AI platforms, through their official APIs"],
-                ["60", "buyer questions per platform, on the Growth Pack"],
-                ["100%", "of answers stored as evidence, with sources"],
-                ["4", "re-checks a year to track what changed"],
-              ].map(([v, l]) => (
-                <div key={l} className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur">
-                  <dt className="sr-only">{l}</dt>
-                  <dd>
-                    <p className="text-aurora text-4xl font-medium tabular-nums tracking-tight">{v}</p>
-                    <p className="mt-2 text-[13px] leading-snug text-white/60">{l}</p>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <EngagementSteps />
           </div>
         </div>
       </section>
@@ -294,7 +237,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 md:grid-cols-[0.85fr_1.5fr] md:py-32">
           <div data-reveal className="md:sticky md:top-28 md:self-start">
             <SectionHeading
-              eyebrow="What you get"
+              eyebrow="Inside the audit"
               title={
                 <>
                   A report built on <span className="serif-accent text-violet">evidence,</span> not guesses
@@ -331,26 +274,87 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Pricing */}
+      {/* Different: not an SEO agency, and who we work with */}
+      <section className="scroll-mt-24 border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
+          <div data-reveal>
+            <SectionHeading
+              eyebrow="What makes us different"
+              title={
+                <>
+                  Not another <span className="serif-accent text-violet">SEO agency.</span>
+                </>
+              }
+              sub="We help businesses understand and improve how they are discovered, represented, cited and recommended across AI-powered discovery platforms."
+            />
+          </div>
+          <div data-reveal className="mt-12">
+            <SeoComparison />
+          </div>
+          <div className="mt-20">
+            <div data-reveal>
+              <SectionHeading eyebrow="Who we work with" title="Businesses where being recommended matters" />
+            </div>
+            <div className="mt-10">
+              <Segments />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Services & pricing */}
       <section id="pricing" className="scroll-mt-24 border-t border-line bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
           <div data-reveal>
             <SectionHeading
-              eyebrow="Pricing"
+              eyebrow="Services & pricing"
               title={
                 <>
-                  One-time reports. <span className="serif-accent text-violet">No subscription.</span>
+                  Start with evidence. <span className="serif-accent text-violet">Grow from there.</span>
                 </>
               }
-              sub="See your free preview first. Pay once for the full report when you are convinced."
+              sub="Every engagement begins with an AI Visibility Audit, and the audit begins with a free preview. When you want the work done for you, we scope it in a written proposal."
               center
             />
           </div>
           <div className="mt-14">
-            <PricingCards />
-            <PricingNotes />
+            <ServiceCards />
           </div>
-          <p className="mt-8 text-center text-[11px] text-subtle">Not affiliated with or endorsed by OpenAI, Anthropic, Google or Perplexity.</p>
+          <p className="mt-6 text-center text-xs text-subtle">Prices in US dollars, before tax. Project and monthly prices are fixed in your written proposal before any work starts.</p>
+          <p className="mt-2 text-center text-[11px] text-subtle">Not affiliated with or endorsed by OpenAI, Anthropic, Google or Perplexity.</p>
+        </div>
+      </section>
+
+      {/* The idea behind the name */}
+      <section className="px-3 sm:px-4">
+        <div data-reveal className="space mx-auto max-w-[1400px] overflow-hidden rounded-[28px] text-white">
+          <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 sm:px-10 md:grid-cols-[1.1fr_1fr] md:items-center md:py-24">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Why “Fifty Worlds”</p>
+              <h2 className="mt-4 text-balance text-[2.1rem] font-medium leading-[1.05] tracking-tight sm:text-5xl">
+                Every AI is its own world, <span className="serif-accent text-aurora">with its own shortlist.</span>
+              </h2>
+              <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-white/65">
+                ChatGPT, Claude, Gemini and Perplexity don’t agree. Each one answers differently, per question and per country, and cites different sources. You can win one world and be invisible in the next. We map them one by one, so you know exactly where you stand and where to go next.
+              </p>
+            </div>
+            <dl className="grid grid-cols-2 gap-3">
+              {[
+                ["4", "AI platforms, through their official APIs"],
+                ["60", "buyer questions per platform, on the Growth Pack"],
+                ["100%", "of answers stored as evidence, with sources"],
+                ["4", "re-checks a year to track what changed"],
+              ].map(([v, l]) => (
+                <div key={l} className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur">
+                  <dt className="sr-only">{l}</dt>
+                  <dd>
+                    <p className="text-aurora text-4xl font-medium tabular-nums tracking-tight">{v}</p>
+                    <p className="mt-2 text-[13px] leading-snug text-white/60">{l}</p>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 

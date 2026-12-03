@@ -16,6 +16,10 @@ export default function Terms() {
       <p>
         Fifty Worlds queries third-party AI platforms through their official APIs, analyses their answers and the sources they cite, and produces reports with recommendations. A free preview is limited. Paid packages are one-time purchases described on the <Link href="/pricing">pricing page</Link>; included re-checks must be started within the period stated for your package.
       </p>
+      <h2>Done-for-you services</h2>
+      <p>
+        Improvement projects, monthly visibility management and enterprise work are not sold through this website. Each is governed by a separate written proposal or agreement that sets out its scope, price, term and deliverables. Where that agreement conflicts with these terms, the agreement applies to that work. Prices shown on the <Link href="/services">services page</Link> are indicative ranges, not offers.
+      </p>
       <h2>No guarantee of results</h2>
       <p>AI platforms change their answers over time and differ from their consumer apps. Our metrics describe a sample of answers at a point in time. Opportunity scores are a priority index, not a prediction. We do not guarantee that following our recommendations will cause any AI system to recommend you. The findings guarantee in our <Link href="/refunds">refund policy</Link> applies.</p>
       <h2>Your responsibilities</h2>

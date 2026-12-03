@@ -35,10 +35,10 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
 }
 
 export const NAV = [
+  { href: "/services", label: "Services" },
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/#what-you-get", label: "What you get" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/methodology", label: "Methodology" },
+  { href: "/pricing", label: "Audit pricing" },
+  { href: "/company", label: "Company" },
   { href: "/faq", label: "FAQ" },
 ];
 
@@ -71,8 +71,8 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const cols = [
-    { title: "Product", links: [["How it works", "/#how-it-works"], ["Pricing", "/pricing"], ["Methodology", "/methodology"], ["Start a free check", "/investigate"]] },
-    { title: "Help", links: [["FAQ", "/faq"], ["Refund policy", "/refunds"]] },
+    { title: "Services", links: [["AI Visibility Audit", "/pricing"], ["Improvement projects", "/services#service-improvement"], ["Monthly management", "/services#service-management"], ["Enterprise", "/services#service-enterprise"], ["Free AI check", "/investigate"]] },
+    { title: "Company", links: [["About Fifty Worlds", "/company"], ["Methodology", "/methodology"], ["Talk to us", "/services#enquire"], ["FAQ", "/faq"], ["Refund policy", "/refunds"]] },
     { title: "Legal", links: [["Privacy policy", "/privacy"], ["Terms of service", "/terms"]] },
   ];
   return (
@@ -96,10 +96,10 @@ export function SiteFooter() {
           </form>
         </div>
         <div className="mx-6 border-t border-white/10 sm:mx-10" />
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:px-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr_0.8fr]">
           <div>
             <Logo inverted />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">Every AI assistant is its own world. Fifty Worlds shows who each one recommends, and how to become the answer.</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">AI visibility, brand intelligence and growth. We help brands become visible, trusted and recommended in the age of AI.</p>
           </div>
           {cols.map((c) => (
             <div key={c.title}>
