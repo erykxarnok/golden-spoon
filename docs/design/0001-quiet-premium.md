@@ -1,6 +1,6 @@
 # Design direction: "Quiet" (premium, fast)
 
-Status: Implemented on the marketing site. Date: 2026-12-03.
+Status: Superseded by `0002-bold-play.md` for the look (2026-12-03). The speed rules below still apply. Date: 2026-12-03.
 
 ## Why
 

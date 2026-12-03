@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/site";
 import { FaqList } from "@/components/faq-list";
-import { Arrow, ButtonLink, SectionHeading } from "@/components/ui";
+import { Arrow, ButtonLink, CtaBand } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
+import { ChatBubble } from "@/components/art";
 import { freeCheckOpen } from "@/lib/free-check";
 
 export const metadata: Metadata = { title: "FAQ", description: "How Fifty Worlds measures AI recommendations, what the reports contain, and how payment works." };
@@ -10,22 +12,21 @@ export default function FaqPage() {
   const open = freeCheckOpen();
   return (
     <PageShell>
-      <div className="mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-24">
-        <SectionHeading as="h1" eyebrow="FAQ" title="Frequently asked questions" />
-        <div className="mt-10">
+      <PageHero eyebrow="FAQ" dot="sky" title="Frequently asked questions" art={<ChatBubble id="faq-bubble" className="w-[78%] rotate-[8deg]" />} />
+      <div className="mx-auto max-w-[1240px] px-4 pb-24 sm:px-6">
+        <div className="max-w-3xl">
           <FaqList />
-        </div>
-        <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-muted">{open ? "The fastest way to understand it is to see your own results." : "Still have a question? Tell us about your business and we’ll answer it."}</p>
-          {open ? (
-            <ButtonLink href="/investigate" className="flex-none">
-              Start free preview <Arrow />
-            </ButtonLink>
-          ) : (
-            <ButtonLink href="/services#enquire" className="flex-none">
-              Talk to us <Arrow />
-            </ButtonLink>
-          )}
+          <CtaBand text={open ? "The fastest way to understand it is to see your own results." : "Still have a question? Tell us about your business and we’ll answer it."}>
+            {open ? (
+              <ButtonLink href="/investigate" size="lg" className="flex-none">
+                Start free preview <Arrow />
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/services#enquire" size="lg" className="flex-none">
+                Talk to us <Arrow />
+              </ButtonLink>
+            )}
+          </CtaBand>
         </div>
       </div>
     </PageShell>

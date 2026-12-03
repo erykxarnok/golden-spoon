@@ -3,19 +3,27 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { cx } from "./ui";
+import { Arrow, cx } from "./ui";
 
 type NavLink = { href: string; label: string };
 
 const isActive = (path: string, href: string) => !href.includes("#") && (path === href || path.startsWith(`${href}/`));
 
-/** Desktop navigation. Marks the current page for screen readers and with a darker label. */
+/** Desktop navigation, inside the grey pill. The current page gets a white pill and `aria-current`. */
 export function NavLinks({ links }: { links: NavLink[] }) {
   const path = usePathname();
   return links.map((n) => {
     const active = isActive(path, n.href);
     return (
-      <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cx("rounded-full px-3 py-2 text-[14px] transition-colors", active ? "text-fg" : "text-muted hover:text-fg")}>
+      <Link
+        key={n.href}
+        href={n.href}
+        aria-current={active ? "page" : undefined}
+        className={cx(
+          "inline-flex h-10 items-center rounded-full px-4 font-display text-[14.5px] font-semibold tracking-[-0.01em] transition-colors duration-150",
+          active ? "bg-white text-fg shadow-[var(--shadow-soft)]" : "text-muted hover:bg-white/60 hover:text-fg",
+        )}
+      >
         {n.label}
       </Link>
     );
@@ -40,35 +48,43 @@ export function MobileNav({ links, cta }: { links: NavLink[]; cta: NavLink }) {
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((o) => !o)}
-        className="relative z-10 grid size-10 place-items-center rounded-full border border-line-strong bg-surface text-fg transition-[background-color,transform] duration-150 active:scale-95"
+        className={cx("relative z-10 grid size-11 place-items-center rounded-full transition-[background-color,color,scale] duration-150 active:scale-95", open ? "bg-ink text-white" : "bg-pill text-fg hover:bg-pill-hover")}
       >
-        <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
-          {open ? <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : <path d="M3 7h14M3 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
+        <svg viewBox="0 0 20 20" className="size-[18px]" aria-hidden>
+          {open ? <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /> : <path d="M3.5 7h13M3.5 13h13" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />}
         </svg>
       </button>
       {open && (
         <>
           {/* Tap outside to close. */}
-          <button type="button" aria-hidden tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 top-16 cursor-default bg-fg/10 transition-opacity duration-200 starting:opacity-0" />
+          <button type="button" aria-hidden tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 top-[72px] cursor-default bg-ink/15 transition-opacity duration-200 starting:opacity-0" />
           <div
             id="mobile-menu"
-            className="absolute inset-x-3 top-[68px] rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-float)] transition-[opacity,transform] duration-200 ease-out starting:-translate-y-1.5 starting:opacity-0"
+            className="absolute inset-x-2 top-[76px] rounded-[28px] bg-surface p-2 shadow-[var(--shadow-float)] ring-1 ring-line transition-[opacity,translate] duration-200 ease-out starting:-translate-y-2 starting:opacity-0"
           >
             <nav className="flex flex-col" aria-label="Mobile">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={isActive(path, l.href) ? "page" : undefined}
-                  className="rounded-xl px-3 py-3 text-[16px] text-fg transition-colors active:bg-surface-2"
-                >
-                  {l.label}
-                </Link>
-              ))}
+              {links.map((l) => {
+                const active = isActive(path, l.href);
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cx("flex items-center justify-between rounded-[20px] px-4 py-3.5 font-display text-[22px] font-extrabold tracking-[-0.025em] transition-colors active:bg-pill", active ? "bg-pill text-fg" : "text-fg")}
+                  >
+                    {l.label}
+                    {active && <span className="size-2 rounded-full bg-sun-deep" aria-hidden />}
+                  </Link>
+                );
+              })}
             </nav>
-            <Link href={cta.href} onClick={() => setOpen(false)} className="mt-1 flex h-12 items-center justify-center rounded-xl bg-fg text-[15px] font-medium text-white transition-transform active:scale-[0.98]">
-              {cta.label}
+            <Link
+              href={cta.href}
+              onClick={() => setOpen(false)}
+              className="mt-2 flex h-14 items-center justify-center gap-2 rounded-full bg-ink font-display text-[16px] font-bold tracking-[-0.01em] text-white transition-[scale] active:scale-[0.98]"
+            >
+              {cta.label} <Arrow />
             </Link>
           </div>
         </>

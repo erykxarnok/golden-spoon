@@ -1,66 +1,54 @@
 import Link from "next/link";
 import { ENGAGEMENT, EXAMPLE_QUESTIONS, PILLARS, SEGMENTS, SERVICES, type Service } from "@/lib/services";
-import { btnClass, cx } from "./ui";
+import { Arrow, Sticker, btnClass, cx } from "./ui";
+import { Bars, ChatBubble, Magnifier, Medal } from "./art";
 import { freeCheckOpen } from "@/lib/free-check";
 
-const PILLAR_ICONS = [
-  // analysis (radar), intelligence (brain/node), authority (shield), growth (chart)
-  "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l6-6",
-  "M7 8a3 3 0 1 1 6 0M12 8a3 3 0 1 1 5 2M5 13a3 3 0 0 1 3-3h1M19 13a3 3 0 0 0-3-3M8 16h8M12 12v8",
-  "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4",
-  "M4 19h16M6 16l4-5 3 3 5-7M15 7h3v3",
-];
+const PILLAR_ART = [Magnifier, ChatBubble, Medal, Bars];
 
-export function PillarIcon({ i, className }: { i: number; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={cx("size-5", className)} aria-hidden>
-      <path d={PILLAR_ICONS[i % PILLAR_ICONS.length]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** What we do: the four capabilities, as one hairline grid. */
+/** What we do: the four capabilities, each with its clay illustration. */
 export function Pillars() {
   return (
-    <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-      {PILLARS.map((p, i) => (
-        <div key={p.t} className="flex flex-col bg-surface p-6 sm:p-7">
-          <div className="flex items-center justify-between">
-            <span className="grid size-10 place-items-center rounded-xl border border-line bg-surface-2 text-fg">
-              <PillarIcon i={i} />
-            </span>
-            <span className="font-mono text-[11px] text-subtle">{p.n}</span>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {PILLARS.map((p, i) => {
+        const Art = PILLAR_ART[i % PILLAR_ART.length];
+        return (
+          <div key={p.t} className="flex flex-col rounded-[var(--radius-card)] bg-surface p-7 shadow-[var(--shadow-soft)] ring-1 ring-line">
+            <div className="flex items-start justify-between">
+              <Art id={`pillar-${i}`} className="size-[76px]" />
+              <span className="font-mono text-[11px] text-subtle">{p.n}</span>
+            </div>
+            <h3 className="mt-8 font-display text-[1.4rem] font-extrabold leading-[1.05] tracking-[-0.025em]">{p.t}</h3>
+            <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{p.d}</p>
           </div>
-          <h3 className="mt-8 text-[17px] font-medium tracking-tight">{p.t}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{p.d}</p>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
+
+const STEP_TONES = ["bg-sun text-ink", "bg-bubble text-ink", "bg-sky text-ink", "bg-mint text-ink", "bg-ink text-white"];
 
 /** The five-step engagement, told with a fictional client. */
 export function EngagementSteps() {
   return (
     <div>
-      <p className="mb-7 font-mono text-[11px] uppercase tracking-[0.12em] text-subtle">Illustrative client · “ABC CRM”, a software company</p>
+      <p className="mb-8 inline-flex rounded-full bg-white px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Illustrative client · “ABC CRM”, a software company</p>
       <ol>
         {ENGAGEMENT.map((s, i) => (
-          <li key={s.t} className="relative grid grid-cols-[2.5rem_1fr] gap-4 pb-8 last:pb-0">
-            {i < ENGAGEMENT.length - 1 && <span className="absolute bottom-0 left-[1.25rem] top-10 w-px bg-line-strong" aria-hidden />}
-            <span className={cx("relative grid size-10 place-items-center rounded-full font-mono text-[11px]", i === ENGAGEMENT.length - 1 ? "bg-fg text-white" : "border border-line-strong bg-surface text-fg")}>
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div className="pt-1.5">
-              <h3 className="text-lg font-medium tracking-tight sm:text-xl">{s.t}</h3>
-              <p className={cx("mt-1.5 max-w-xl text-[15px] leading-relaxed", s.quote ? "text-fg" : "text-muted")}>{s.d}</p>
+          <li key={s.t} className="relative grid grid-cols-[3rem_1fr] gap-5 pb-9 last:pb-0">
+            {i < ENGAGEMENT.length - 1 && <span className="absolute bottom-0 left-6 top-12 border-l-2 border-dashed border-line-strong" aria-hidden />}
+            <span className={cx("relative grid size-12 place-items-center rounded-full font-display text-[17px] font-black tabular-nums", STEP_TONES[i % STEP_TONES.length])}>{i + 1}</span>
+            <div className="pt-2">
+              <h3 className="font-display text-[1.35rem] font-extrabold leading-tight tracking-[-0.025em] sm:text-[1.55rem]">{s.t}</h3>
+              <p className={cx("mt-2 max-w-xl text-[15px] leading-relaxed", s.quote ? "font-medium text-fg" : "text-muted")}>{s.d}</p>
             </div>
           </li>
         ))}
       </ol>
-      <div className="mt-10 rounded-2xl border border-line bg-surface p-5 text-sm leading-relaxed text-muted">
-        <p className="font-medium text-fg">What we can and can’t promise</p>
-        <p className="mt-1">
+      <div className="mt-10 rounded-[24px] bg-sun p-6 text-[15px] leading-relaxed text-ink">
+        <p className="font-display text-[17px] font-extrabold tracking-[-0.015em]">What we can and can’t promise</p>
+        <p className="mt-1.5">
           We cannot guarantee that an AI platform will recommend you. We can improve the signals and information that help it understand and discover your business, and show you, with the same questions, what changed.
         </p>
       </div>
@@ -72,47 +60,55 @@ function ServiceCta({ s }: { s: Service }) {
   const open = freeCheckOpen();
   return s.selfServe ? (
     <div className="mt-8 flex flex-col gap-2">
-      <Link href={open ? "/investigate" : "/services?service=audit#enquire"} className={btnClass({ variant: "brand", className: "w-full" })}>
-        {open ? "Start with a free check" : "Request an audit"}
+      <Link href={open ? "/investigate" : "/services?service=audit#enquire"} className={btnClass({ variant: "brand", size: "lg", className: "w-full" })}>
+        {open ? "Start with a free check" : "Request an audit"} <Arrow />
       </Link>
-      <Link href="/pricing" className={btnClass({ variant: "inverse", className: "w-full" })}>
+      <Link href="/pricing" className={btnClass({ variant: "inverse", size: "lg", className: "w-full" })}>
         See audit packages
       </Link>
     </div>
   ) : (
-    <Link href={`/services?service=${s.id}#enquire`} className={btnClass({ variant: "secondary", className: "mt-8 w-full" })}>
+    <Link href={`/services?service=${s.id}#enquire`} className={btnClass({ variant: "secondary", size: "lg", className: "mt-8 w-full" })}>
       {s.price === "Custom" ? "Talk to us" : "Request a proposal"}
     </Link>
   );
 }
 
+const SERVICE_DOTS = ["bg-sun", "bg-bubble", "bg-sky", "bg-mint"];
+
 /** The service ladder. `detailed` shows every inclusion (services page). */
 export function ServiceCards({ detailed = false }: { detailed?: boolean }) {
   return (
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-      {SERVICES.map((s) => {
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      {SERVICES.map((s, i) => {
         const dark = s.selfServe;
         return (
           <div
             key={s.id}
             id={`service-${s.id}`}
-            className={cx("flex scroll-mt-24 flex-col rounded-2xl p-6 sm:p-7", dark ? "space dark-panel text-white shadow-[var(--shadow-float)]" : "border border-line bg-surface")}
+            className={cx(
+              "relative flex scroll-mt-28 flex-col rounded-[var(--radius-card)] p-7",
+              dark ? "space dark-panel text-white shadow-[var(--shadow-float)]" : "bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line",
+            )}
           >
             <div className="flex items-center justify-between">
-              <span className={cx("font-mono text-[11px]", dark ? "text-white/50" : "text-subtle")}>{s.n}</span>
-              {dark && <span className="rounded-full border border-brand/40 px-2.5 py-0.5 text-[11px] font-medium text-brand">Start here</span>}
+              <span className={cx("inline-flex items-center gap-2 font-mono text-[11px]", dark ? "text-white/65" : "text-subtle")}>
+                <span className={cx("size-2.5 rounded-full", SERVICE_DOTS[i % SERVICE_DOTS.length])} aria-hidden />
+                {s.n}
+              </span>
+              {dark && <Sticker>Start here</Sticker>}
             </div>
-            <h3 className="mt-6 text-lg font-medium leading-snug tracking-tight xl:min-h-[3.1rem]">{s.name}</h3>
-            <p className={cx("mt-1 text-sm xl:min-h-10", dark ? "text-white/55" : "text-subtle")}>{s.bestFor}</p>
-            <p className="mt-6 whitespace-nowrap text-[1.6rem] font-medium leading-none tracking-tight tabular-nums">{s.price}</p>
-            <p className={cx("mt-1.5 text-xs", dark ? "text-white/50" : "text-subtle")}>{s.priceNote}</p>
-            <p className={cx("mt-5 text-sm leading-relaxed", dark ? "text-white/70" : "text-muted")}>{s.summary}</p>
+            <h3 className="mt-7 font-display text-[1.4rem] font-extrabold leading-[1.05] tracking-[-0.025em] xl:min-h-[2.95rem]">{s.name}</h3>
+            <p className={cx("mt-2 text-sm xl:min-h-10", dark ? "text-white/70" : "text-subtle")}>{s.bestFor}</p>
+            <p className="mt-7 whitespace-nowrap font-display text-[2rem] font-black leading-none tracking-[-0.03em] tabular-nums">{s.price}</p>
+            <p className={cx("mt-2 text-xs", dark ? "text-white/65" : "text-subtle")}>{s.priceNote}</p>
+            <p className={cx("mt-5 text-sm leading-relaxed", dark ? "text-white/80" : "text-muted")}>{s.summary}</p>
             {detailed && (
-              <ul className={cx("mt-6 space-y-2.5 border-t pt-6 text-sm", dark ? "border-white/10 text-white/80" : "border-line text-muted")}>
+              <ul className={cx("mt-6 space-y-2.5 border-t pt-6 text-sm", dark ? "border-white/15 text-white/85" : "border-line text-muted")}>
                 {s.includes.map((x) => (
                   <li key={x} className="flex gap-2.5">
-                    <svg viewBox="0 0 12 12" className={cx("mt-1 size-3 flex-none", dark ? "text-brand" : "text-accent")} aria-hidden>
-                      <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <svg viewBox="0 0 12 12" className={cx("mt-1 size-3 flex-none", dark ? "text-sun" : "text-accent")} aria-hidden>
+                      <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                     {x}
                   </li>
@@ -139,31 +135,36 @@ const SEO_ROWS: [string, string, string][] = [
 /** Not another SEO agency. */
 export function SeoComparison() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <div className="grid grid-cols-[1fr_1fr] text-sm sm:grid-cols-[0.8fr_1fr_1fr]">
-        <div className="hidden border-b border-line px-5 py-4 sm:block" />
-        <div className="border-b border-line px-5 py-4 font-medium text-subtle">Traditional SEO agency</div>
-        <div className="border-b border-line bg-surface-2 px-5 py-4 font-medium text-fg">Fifty Worlds</div>
+    <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line">
+      <div className="grid grid-cols-[1fr_1fr] text-[14.5px] sm:grid-cols-[0.8fr_1fr_1fr]">
+        <div className="hidden px-5 py-4 sm:block" />
+        <div className="px-5 py-4 font-display font-bold text-subtle">Traditional SEO agency</div>
+        <div className="bg-sun px-5 py-4 font-display font-extrabold tracking-[-0.01em] text-ink">Fifty Worlds</div>
         {SEO_ROWS.map(([label, a, b]) => (
           <div key={label} className="contents">
             <div className="col-span-2 border-t border-line px-5 pt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-subtle sm:col-span-1 sm:py-4">{label}</div>
             <div className="border-line px-5 py-3 text-muted sm:border-t sm:py-4">{a}</div>
-            <div className="border-line bg-surface-2 px-5 py-3 text-fg sm:border-t sm:py-4">{b}</div>
+            <div className="border-sun-deep/40 bg-[#fff6c2] px-5 py-3 font-medium text-ink sm:border-t sm:py-4">{b}</div>
           </div>
         ))}
       </div>
-      <p className="border-t border-line px-5 py-4 text-sm text-muted">SEO can be one of our capabilities. The larger job is helping your brand compete for attention and trust as the way people discover businesses changes.</p>
+      <p className="border-t border-line px-5 py-4 text-sm leading-relaxed text-muted">SEO can be one of our capabilities. The larger job is helping your brand compete for attention and trust as the way people discover businesses changes.</p>
     </div>
   );
 }
 
+const SEGMENT_DOTS = ["bg-sun-deep", "bg-bubble-deep", "bg-sky", "bg-[#3fcf8e]", "bg-lilac", "bg-ink"];
+
 export function Segments() {
   return (
-    <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-      {SEGMENTS.map((s) => (
-        <div key={s.t} className="bg-surface p-5 sm:p-6">
-          <p className="font-medium tracking-tight">{s.t}</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">{s.d}</p>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {SEGMENTS.map((s, i) => (
+        <div key={s.t} className="rounded-[24px] bg-surface p-6 ring-1 ring-line">
+          <p className="flex items-center gap-2.5 font-display text-[17px] font-extrabold tracking-[-0.015em]">
+            <span className={cx("size-2.5 flex-none rounded-full", SEGMENT_DOTS[i % SEGMENT_DOTS.length])} aria-hidden />
+            {s.t}
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.d}</p>
         </div>
       ))}
     </div>
@@ -173,17 +174,18 @@ export function Segments() {
 /** "Now people ask AI": the example buyer questions as a chat. */
 export function AskAiBubbles() {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-float)] sm:p-7" aria-label="Examples of questions people now ask AI">
-      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-subtle">Now people ask AI</p>
+    <div className="relative rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-float)] ring-1 ring-line sm:p-7" aria-label="Examples of questions people now ask AI">
+      <ChatBubble id="ask-bubble" className="pointer-events-none absolute -right-2 -top-8 w-16 rotate-[10deg] sm:-right-6 sm:-top-11 sm:w-[88px]" />
+      <p className="inline-flex rounded-full bg-pill px-3 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Now people ask AI</p>
       <ul className="mt-5 space-y-2.5">
         {EXAMPLE_QUESTIONS.map((q, i) => (
           <li key={q} className={cx("flex", i % 2 ? "justify-end" : "justify-start")}>
-            <span className={cx("max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] leading-snug", i % 2 ? "rounded-br-md bg-fg text-white" : "rounded-bl-md bg-surface-2 text-fg")}>“{q}”</span>
+            <span className={cx("max-w-[85%] rounded-[22px] px-4 py-3 text-[15px] leading-snug", i % 2 ? "rounded-br-md bg-ink text-white" : "rounded-bl-md bg-pill text-fg")}>“{q}”</span>
           </li>
         ))}
       </ul>
-      <p className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-sm text-muted">
-        <span className="size-1.5 rounded-full bg-accent-fill" aria-hidden />
+      <p className="mt-6 flex items-center gap-2.5 border-t border-line pt-4 font-display text-[15px] font-bold tracking-[-0.01em] text-fg">
+        <span className="size-2.5 rounded-full bg-sun-deep" aria-hidden />
         AI answers with a shortlist. Are you on it?
       </p>
     </div>

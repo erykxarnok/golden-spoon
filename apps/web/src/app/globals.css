@@ -1,45 +1,69 @@
 @import "tailwindcss";
 
 /*
- * Fifty Worlds design tokens: "Quiet".
- * Neutral paper and ink carry the page; colour is kept for meaning. Mint is the brand light: the logo, small
- * highlights on ink, and the brand button on dark panels only. On light surfaces `accent` (text-safe green) and
- * `accent-fill` (data marks) stand in for it. At most one serif italic phrase per page.
- * Contrast (checked): fg 18.8:1, muted 7.5:1, subtle 5.0:1 on bg (4.7:1 on surface-2); accent 5.5:1 on bg;
- * accent-fill 3.2:1 on white (graphics); mint on ink 13.9:1.
+ * Fifty Worlds design tokens: "Bold Play". Rules and reasons: docs/design/0002-bold-play.md.
+ * White paper and near-black ink carry every page. Five bright colours (sun, bubble, sky, mint, lilac) are for
+ * cards, stickers, tags and illustrations, always with full-strength ink text on them (never muted grey: on sky it
+ * fails contrast). Headlines are Inter Tight at 800-900 with tight tracking; reading text is Geist. Status colours
+ * (accent, danger, warn, info) keep their meaning in reports.
+ * Contrast (WCAG 2, checked): fg 18.4:1 on white; muted 8.7:1; subtle 5.4:1 (4.9:1 on surface-2, 4.6:1 on pill);
+ * ink on sun 14.0:1, bubble 10.6:1, sky 5.1:1, mint 12.8:1, lilac 10.7:1; white on sky-deep 6.0:1;
+ * sun on ink 14.0:1; accent 5.8:1 and danger 5.5:1 on white. Form-field borders (`field`) 3.5:1 on white.
  */
 @theme {
-  --color-bg: #fafafa;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-2: #f4f4f5;
-  --color-surface-3: #e9e9ec;
-  --color-line: #e7e7ea;
-  --color-line-strong: #d4d4d8;
-  --color-fg: #0b0b0f;
-  --color-muted: #51515a;
-  --color-subtle: #6c6c75;
-  --color-ink: #0b0c11;
-  --color-ink-2: #16181f;
-  --color-ink-line: #262833;
-  --color-brand: #57f2c8;
-  --color-brand-dim: #3ce3b5;
-  --color-brand-ink: #03150f;
+  --color-surface-2: #f4f4f2;
+  --color-surface-3: #e9e9e6;
+  --color-pill: #ededeb;
+  --color-pill-hover: #e1e1de;
+  --color-line: #e7e7e4;
+  --color-line-strong: #d2d2ce;
+  /* Borders that identify a form field: 3.5:1 on white, 3.2:1 on surface-2 (WCAG 1.4.11 asks 3:1). */
+  --color-field: #8a8a85;
+  --color-orbit: #d6d6d2;
+  --color-fg: #141414;
+  --color-muted: #4b4b50;
+  --color-subtle: #6a6a70;
+  --color-ink: #141414;
+  --color-ink-2: #1f1f22;
+  --color-ink-line: #313136;
+
+  /* The playful layer. Ink text only on these. */
+  --color-sun: #ffe03b;
+  --color-sun-deep: #ffcf0f;
+  --color-bubble: #ffa9ea;
+  --color-bubble-deep: #ff8ade;
+  --color-sky: #5d7dff;
+  --color-sky-deep: #3a54e0;
+  --color-mint: #86ebb7;
+  --color-lilac: #cbbcff;
+
+  /* Brand light on dark panels (the "Your biggest gap" cards, progress dots): sun with ink text. */
+  --color-brand: #ffe03b;
+  --color-brand-dim: #ffd30f;
+  --color-brand-ink: #141414;
+
+  /* Meaning, not decoration. */
   --color-accent: #0b7458;
   --color-accent-fill: #12a37f;
-  --color-violet: #5b47d6;
-  --color-violet-soft: #b6a8ff;
   --color-danger: #c4320a;
   --color-warn: #a15c07;
   --color-info: #2652c9;
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-display: var(--font-inter-tight), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --radius-card: 16px;
-  --shadow-soft: 0 1px 2px rgb(11 11 15 / 0.04);
-  --shadow-float: 0 1px 2px rgb(11 11 15 / 0.04), 0 18px 40px -18px rgb(11 11 15 / 0.18);
-  --shadow-glow: 0 0 0 1px rgb(87 242 200 / 0.25);
+
+  --radius-card: 28px;
+  --radius-panel: 40px;
+  --shadow-soft: 0 1px 2px rgb(20 20 20 / 0.05);
+  --shadow-float: 0 1px 2px rgb(20 20 20 / 0.05), 0 28px 56px -28px rgb(20 20 20 / 0.28);
+
   /* One easing for the whole site: fast start, soft landing. Also what Tailwind's `ease-out` uses. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Slight overshoot for playful things that land: stickers, cards, the mascot. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -63,8 +87,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3 {
-    letter-spacing: -0.025em;
+  /* Inter Tight's word space is narrow; tight tracking narrows it further, so headings get a little back. */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    word-spacing: 0.04em;
   }
 
   h1, h2 {
@@ -72,18 +99,18 @@
   }
 
   ::selection {
-    background: rgb(18 163 127 / 0.22);
-    color: var(--color-fg);
+    background: var(--color-sun);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-    border-radius: 8px;
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 10px;
   }
 
   .dark-panel :focus-visible {
-    outline-color: var(--color-brand);
+    outline-color: var(--color-sun);
   }
 
   /* Instant tap response on touch screens: no double-tap zoom delay, no grey flash. */
@@ -94,21 +121,17 @@
 }
 
 @layer components {
-  /* The one serif italic phrase on a page (the home headline), and the wordmark. */
-  .serif-accent {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-  }
-
   /* Live status dot on the investigation progress page: the only looping animation on the site. */
   .animate-pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
 
-  .animate-fade-up { animation: fade-up 0.4s var(--ease-out) both; }
-
   /* Bars in the illustrative report grow once on load. Transform only, so it runs on the compositor. */
   .animate-bar { transform-origin: left center; animation: bar-grow 0.9s var(--ease-out) 0.15s backwards; }
+
+  /*
+   * Decorative stickers (illustrations around the hero) land once on first paint. Transform and opacity only,
+   * never on text, so the headline (the largest paint) is never delayed. `--pop-delay` staggers them.
+   */
+  .animate-pop { animation: pop-in 0.7s var(--ease-spring) var(--pop-delay, 0ms) backwards; }
 
   /* Page change: the new page's content fades in. Added by <Motion /> on client navigation only, never on first load. */
   .page-in { animation: page-in 0.24s var(--ease-out); }
@@ -119,28 +142,40 @@
    * not on elements with their own transitions.
    */
   [data-reveal] { transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
-  [data-reveal].reveal-wait { opacity: 0; transform: translateY(14px); transition: none; }
+  [data-reveal].reveal-wait { opacity: 0; transform: translateY(18px); transition: none; }
 
-  /* Dark panel: near-black with one faint light source. Used for the footer, feature panels and report highlights. */
+  /* Dark panel: flat ink with faint dashed orbits, painted once from a static SVG. Footer, enquiry, report highlights. */
   .space {
     background-color: var(--color-ink);
-    background-image:
-      radial-gradient(70% 55% at 85% 0%, rgb(87 242 200 / 0.09), transparent 70%),
-      radial-gradient(55% 50% at 0% 100%, rgb(182 168 255 / 0.07), transparent 70%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23ffffff' stroke-opacity='0.11' stroke-width='1.4' stroke-dasharray='3 9'%3E%3Ccircle cx='500' cy='500' r='170'/%3E%3Ccircle cx='500' cy='500' r='290'/%3E%3Ccircle cx='500' cy='500' r='410'/%3E%3Ccircle cx='500' cy='500' r='495'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: min(1100px, 140%) auto;
+    background-position: 92% 30%;
   }
 
-  /* Soft light behind the home hero: a static gradient, painted once. */
-  .hero-glow {
-    background:
-      radial-gradient(45% 60% at 78% 30%, rgb(18 163 127 / 0.1), transparent 70%),
-      radial-gradient(35% 45% at 95% 70%, rgb(91 71 214 / 0.06), transparent 70%);
+  /* Light sections with the same dashed orbits, in ink. */
+  .orbits-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23141414' stroke-opacity='0.13' stroke-width='1.4' stroke-dasharray='3 9'%3E%3Ccircle cx='500' cy='500' r='170'/%3E%3Ccircle cx='500' cy='500' r='290'/%3E%3Ccircle cx='500' cy='500' r='410'/%3E%3Ccircle cx='500' cy='500' r='495'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: min(1100px, 150%) auto;
+    background-position: 50% 40%;
   }
 
-  .prose-legal h2 { font-size: 1.2rem; font-weight: 600; margin-top: 2.25rem; margin-bottom: 0.5rem; color: var(--color-fg); }
+  /* Text highlighter: a sun-coloured stroke behind a phrase, slightly tilted, like a marker. */
+  .marker {
+    background: linear-gradient(transparent 58%, var(--color-sun) 58%, var(--color-sun) 92%, transparent 92%);
+    padding: 0 0.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .prose-legal h2 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin-top: 2.75rem; margin-bottom: 0.7rem; color: var(--color-fg); scroll-margin-top: 6.5rem; }
+  .prose-legal code { font-family: var(--font-mono); font-size: 0.86em; background: var(--color-pill); padding: 0.1em 0.4em; border-radius: 6px; }
+  .prose-legal strong { color: var(--color-fg); }
   .prose-legal p, .prose-legal li { color: var(--color-muted); line-height: 1.75; font-size: 0.975rem; }
   .prose-legal ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
   .prose-legal p + p { margin-top: 0.75rem; }
-  .prose-legal a { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-legal a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-sun-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 }
 
 /* FAQ answers open and close smoothly where the browser can animate to `auto` height; elsewhere they snap. */
@@ -159,13 +194,12 @@
   50% { opacity: 0.35; }
 }
 
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
 @keyframes bar-grow {
   from { transform: scaleX(0); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.6) rotate(-12deg); }
 }
 
 @keyframes page-in {

@@ -26,7 +26,7 @@ Fifty Worlds is positioned as an AI visibility and brand intelligence company (`
 
 ## Design system
 
-"Aurora" palette, defined as tokens in `src/app/globals.css`: cool paper surfaces, deep-space ink (`ink`) for the hero, feature panels and footer, aurora mint (`brand`) as the fill colour with `brand-ink` text on it, and violet (`violet`) as the second light. Type is Geist Sans for UI and body, with Instrument Serif italic for accent words in headlines (`.serif-accent`). The hero's orbit graphic (`src/components/orbit.tsx`) is pure CSS and stops for users who prefer reduced motion. Text colours meet WCAG AA. The favicon is `src/app/icon.svg` and the share image is `src/app/opengraph-image.tsx`.
+"Bold Play", defined as tokens in `src/app/globals.css` and explained in `docs/design/0002-bold-play.md`: white paper and near-black ink carry every page; five bright colours (`sun`, `bubble`, `sky`, `mint`, `lilac`) are for cards, stickers and illustrations, always with ink text on them. Headlines are Inter Tight at 800–900 weight (self-hosted from `@fontsource-variable/inter-tight`); body text is Geist Sans. The homepage hero sets the huge uppercase headline around the mascot, over dashed orbits, with a carousel of tilted cards below it (`src/components/hero-cards.tsx`). All illustrations are original inline SVGs in `src/components/art.tsx`; no image files, and no looping animation except live status indicators. Text colours meet WCAG AA. The favicon is `src/app/icon.svg` and the share image is `src/app/opengraph-image.tsx`.
 
 Internal identifiers (database names such as `stealmyspot`, the `spot` package id) keep their old names so existing deployments and orders keep working. Only the user-facing brand changed.
 

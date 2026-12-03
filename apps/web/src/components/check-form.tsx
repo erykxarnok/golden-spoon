@@ -17,6 +17,7 @@ export function CheckForm({ id, dark = false, className }: { id: string; dark?: 
       <label htmlFor={id} className="sr-only">
         Your website
       </label>
+      {/* 16px text: phones don't zoom in on focus. `sm:flex-1` only: in a column, flex-1 would squash the field. */}
       <input
         id={id}
         name="url"
@@ -24,13 +25,13 @@ export function CheckForm({ id, dark = false, className }: { id: string; dark?: 
         autoComplete="url"
         placeholder="yourcompany.com"
         className={cx(
-          "h-12 min-w-0 flex-1 rounded-full border px-5 text-[15px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-4",
+          "h-14 min-w-0 rounded-full border-2 px-6 text-[16px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-4 sm:flex-1",
           dark
-            ? "border-white/15 bg-white/[0.05] text-white placeholder:text-white/40 focus:border-white/45 focus:ring-white/10"
-            : "border-line-strong bg-surface text-fg shadow-[var(--shadow-soft)] placeholder:text-subtle focus:border-fg/50 focus:ring-fg/[0.08]",
+            ? "border-white/40 bg-white/[0.06] text-white placeholder:text-white/55 hover:border-white/60 focus:border-sun focus:ring-sun/20"
+            : "border-field bg-surface text-fg placeholder:text-subtle hover:border-subtle focus:border-ink focus:ring-ink/[0.08]",
         )}
       />
-      <button type="submit" className={btnClass({ variant: dark ? "brand" : "primary", size: "lg" })}>
+      <button type="submit" className={btnClass({ variant: dark ? "brand" : "primary", size: "lg", className: "h-14" })}>
         Run free check <Arrow />
       </button>
     </form>

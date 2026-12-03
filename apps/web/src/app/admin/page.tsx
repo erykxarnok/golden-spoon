@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminShell, StatusPill, Td, Th, requireAdmin } from "@/components/admin";
-import { Card, Notice, Stat } from "@/components/ui";
+import { Card, Notice, Stat, cx } from "@/components/ui";
 import { q } from "@/lib/db";
 import { env } from "@/lib/env";
 import { platformStatus } from "@/lib/research/connectors";
@@ -100,7 +100,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   return (
     <AdminShell active="/admin" msg={msg}>
-      <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+      <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">Overview</h1>
       {warnings.length > 0 && (
         <div className="mt-4 space-y-2">
           {warnings.map((w) => (
@@ -111,16 +111,16 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <Card className="mt-6 overflow-x-auto p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-medium">Production configuration</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Production configuration</h2>
           <p className="text-xs text-subtle">
             {process.env.VERCEL === "1" ? `Vercel (${process.env.VERCEL_ENV ?? "unknown"}) · jobs run in-request · Fluid compute and pooling can’t be detected here` : "Self-hosted"} · values are never shown
           </p>
         </div>
         <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {config.map(([k, ok, note]) => (
-            <li key={k} className="flex items-center justify-between gap-3 border-b border-line py-1.5">
-              <span className="font-mono text-xs">{k}</span>
-              <span className={ok ? "text-accent" : "text-danger"}>{ok ? "✓" : "✗"} <span className="text-xs text-subtle">{note}</span></span>
+            <li key={k} className="flex items-start justify-between gap-3 border-b border-line py-1.5">
+              <span className="flex-none pt-0.5 font-mono text-xs">{k}</span>
+              <span className={cx("min-w-0 text-right", ok ? "text-accent" : "text-danger")}>{ok ? "✓" : "✗"} <span className="break-words text-xs text-subtle">{note}</span></span>
             </li>
           ))}
         </ul>
@@ -146,7 +146,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <Card className="mt-6 overflow-x-auto p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-medium">Gemini API spend</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Gemini API spend</h2>
           <p className="text-xs text-subtle">Estimated from reported tokens at {usd(env.geminiInputUsdPerM)} in / {usd(env.geminiOutputUsdPerM)} out per 1M tokens. Google’s invoice is the source of truth.</p>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-4">
@@ -183,7 +183,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="font-medium">API status</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">API status</h2>
           <table className="mt-3 w-full text-sm">
             <thead>
               <tr>
@@ -219,7 +219,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </table>
         </Card>
         <Card className="p-5">
-          <h2 className="font-medium">Pipeline</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Pipeline</h2>
           <div className="mt-4 grid grid-cols-3 gap-4">
             <Stat label="Running" value={count(invStats, "running") + count(invStats, "full_running")} />
             <Stat label="Queued jobs (7d)" value={count(queue, "queued")} />
@@ -232,7 +232,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </div>
 
       <Card className="mt-6 overflow-x-auto p-5">
-        <h2 className="font-medium">Failed investigations</h2>
+        <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Failed investigations</h2>
         {failed.length === 0 ? (
           <p className="mt-3 text-sm text-subtle">None.</p>
         ) : (
@@ -265,7 +265,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="overflow-x-auto p-5">
-          <h2 className="font-medium">Recent investigations</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Recent investigations</h2>
           <table className="mt-3 w-full text-sm">
             <tbody>
               {recent.map((r) => (
@@ -287,7 +287,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </table>
         </Card>
         <Card className="overflow-x-auto p-5">
-          <h2 className="font-medium">Error log</h2>
+          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Error log</h2>
           {errors.length === 0 ? (
             <p className="mt-3 text-sm text-subtle">No errors.</p>
           ) : (

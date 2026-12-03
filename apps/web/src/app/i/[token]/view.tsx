@@ -34,7 +34,7 @@ function CheckYourself({ question }: { question: string }) {
   const [copied, setCopied] = useState(false);
   const q = question.replace(/\s*\(I am based in [^)]*\)\s*$/, "");
   return (
-    <div className="mt-4 flex flex-col gap-2 rounded-xl bg-white/[0.06] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-4 flex flex-col gap-2 rounded-[18px] bg-white/[0.06] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p className="text-white/70">
         Check it yourself: ask <span className="text-white">{"\u201c"}{q}{"\u201d"}</span> in Gemini. The Gemini app can search the web and personalise its answers, so expect some differences from the Gemini API answers measured here.
       </p>
@@ -104,7 +104,7 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
       <div className="mt-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-subtle">{s.websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
-          <h1 className="mt-1 text-4xl font-medium tracking-tight sm:text-5xl">{s.businessName}</h1>
+          <h1 className="mt-1 font-display text-[2.6rem] font-extrabold leading-[0.98] tracking-[-0.036em] sm:text-[3.6rem]">{s.businessName}</h1>
         </div>
         {s.packageName && (
           <span className="self-start sm:self-auto">
@@ -182,9 +182,9 @@ function SaveLink({ token, expiresAt }: { token: string; expiresAt: string | nul
     window.location.replace(`/i/${data.token}?rotated=1`);
   }
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">Save your private link</p>
+        <p className="font-display text-[15px] font-bold tracking-[-0.01em]">Save your private link</p>
         <p className="text-xs text-subtle">
           No account needed. This link is the only way back to your preview and report. Keep it private.
           {expiresAt && ` Valid until ${new Date(expiresAt).toLocaleDateString()}.`}
@@ -224,8 +224,8 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
   return (
     <Card className="mt-8 p-6 sm:p-8">
       <div className="flex items-center gap-3">
-        <span className="size-2 animate-pulse-dot rounded-full bg-brand" aria-hidden />
-        <h2 className="text-lg font-semibold">{paid ? "Payment confirmed. Building your full report." : "Investigating…"}</h2>
+        <span className="size-2.5 animate-pulse-dot rounded-full bg-sky-deep" aria-hidden />
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">{paid ? "Payment confirmed. Building your full report." : "Investigating…"}</h2>
       </div>
       <p className="mt-1 text-sm text-muted">
         {paid
@@ -237,7 +237,7 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
           const state = idx < 0 ? (i === 0 && step !== "Queued" ? "active" : "todo") : i < idx ? "done" : i === idx ? "active" : "todo";
           return (
             <li key={label} className="flex items-center gap-3 text-sm">
-              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-brand bg-brand text-brand-ink" : state === "active" ? "border-brand text-accent" : "border-line-strong text-subtle")} aria-hidden>
+              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-ink bg-ink text-white" : state === "active" ? "border-sky-deep font-bold text-sky-deep" : "border-line-strong text-subtle")} aria-hidden>
                 {state === "done" ? "✓" : i + 1}
               </span>
               <span className={state === "todo" ? "text-subtle" : "text-fg"}>
@@ -270,7 +270,7 @@ function Preview({ s }: { s: InvestigationState }) {
   return (
     <section className="mt-10" aria-labelledby="preview-h">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="preview-h" className="text-3xl font-medium tracking-tight">
+        <h2 id="preview-h" className="font-display text-[2rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">
           Free preview
         </h2>
         <p className="text-xs text-subtle">
@@ -285,7 +285,7 @@ function Preview({ s }: { s: InvestigationState }) {
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Your biggest gap</p>
             <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {p.heroFinding.score}</span>
           </div>
-          <p className="mt-3 text-balance text-xl font-medium leading-snug sm:text-2xl">{p.heroFinding.headline}</p>
+          <p className="mt-3 text-balance font-display text-xl font-bold leading-snug tracking-[-0.015em] sm:text-2xl">{p.heroFinding.headline}</p>
           {p.heroFinding.evidence && (
             <blockquote className="mt-4 border-l-2 border-brand/60 pl-3 text-sm text-white/70">
               {p.heroFinding.evidence.quote.slice(0, 260)}
@@ -296,13 +296,13 @@ function Preview({ s }: { s: InvestigationState }) {
           {p.heroFinding.question && <CheckYourself question={p.heroFinding.question} />}
           <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
             {p.heroFinding.source && (
-              <div className="rounded-xl bg-white/[0.06] px-4 py-3">
+              <div className="rounded-[18px] bg-white/[0.06] px-4 py-3">
                 <p className="text-xs text-white/50">Source behind it</p>
                 <p className="mt-0.5 font-mono">{p.heroFinding.source}</p>
               </div>
             )}
             {p.heroFinding.firstAction && (
-              <div className="rounded-xl bg-brand px-4 py-3 text-brand-ink">
+              <div className="rounded-[18px] bg-brand px-4 py-3 text-brand-ink">
                 <p className="text-xs opacity-70">Do this first</p>
                 <p className="mt-0.5 font-medium">{p.heroFinding.firstAction}</p>
               </div>
@@ -314,10 +314,10 @@ function Preview({ s }: { s: InvestigationState }) {
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr] [&>*]:min-w-0">
         <Card className="p-6">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Brand visibility</p>
+            <p className="font-display text-[15px] font-bold tracking-[-0.01em]">Brand visibility</p>
             <KindBadge kind="calculated" />
           </div>
-          <p className="mt-4 text-6xl font-medium tracking-tight tabular-nums">
+          <p className="mt-4 font-display text-6xl font-black tracking-[-0.04em] tabular-nums">
             {p.brandVisibility.rate}
             <span className="text-2xl text-subtle">%</span>
           </p>
@@ -341,7 +341,7 @@ function Preview({ s }: { s: InvestigationState }) {
 
         <Card className="p-6">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Competitor mentions</p>
+            <p className="font-display text-[15px] font-bold tracking-[-0.01em]">Competitor mentions</p>
             <KindBadge kind="observed" />
           </div>
           {p.competitors.length === 0 ? (
@@ -350,7 +350,7 @@ function Preview({ s }: { s: InvestigationState }) {
             <ul className="mt-5 space-y-3.5">
               <li>
                 <div className="mb-1 flex justify-between text-sm">
-                  <span className="text-accent">{s.businessName} (you)</span>
+                  <span className="font-semibold text-sky-deep">{s.businessName} (you)</span>
                   <span className="tabular-nums text-subtle">{p.brandVisibility.mentioned} {p.brandVisibility.mentioned === 1 ? "answer" : "answers"}</span>
                 </div>
                 <Bar value={p.brandVisibility.mentioned} max={maxComp} />
@@ -373,7 +373,7 @@ function Preview({ s }: { s: InvestigationState }) {
 
       <Card className="mt-4 p-6">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium">AI recommendation evidence</p>
+          <p className="font-display text-[15px] font-bold tracking-[-0.01em]">AI recommendation evidence</p>
           <KindBadge kind="observed" />
         </div>
         {p.evidence.length === 0 ? (
@@ -383,7 +383,7 @@ function Preview({ s }: { s: InvestigationState }) {
             {p.evidence.map((e) => (
               <li key={e.queryId} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
-                  <span className="rounded border border-line px-1.5 py-0.5 text-muted">{PLATFORM[e.platform] ?? e.platform}</span>
+                  <span className="rounded-full bg-pill px-2 py-0.5 font-medium text-muted">{PLATFORM[e.platform] ?? e.platform}</span>
                   <span>{e.model}</span>
                   <span>· {new Date(e.askedAt).toLocaleString()}</span>
                 </div>
@@ -401,7 +401,7 @@ function Preview({ s }: { s: InvestigationState }) {
       <div className="mt-4 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Card className="p-6">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Sample sources Gemini named</p>
+            <p className="font-display text-[15px] font-bold tracking-[-0.01em]">Sample sources Gemini named</p>
             <KindBadge kind="observed" />
           </div>
           {p.sampleSources.length === 0 ? (
@@ -423,7 +423,7 @@ function Preview({ s }: { s: InvestigationState }) {
 
         <Card className="relative overflow-hidden p-6">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Premium opportunities</p>
+            <p className="font-display text-[15px] font-bold tracking-[-0.01em]">Premium opportunities</p>
             <span className="inline-flex items-center gap-1 text-xs text-subtle">
               <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
                 <rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -432,12 +432,12 @@ function Preview({ s }: { s: InvestigationState }) {
               Locked
             </span>
           </div>
-          <p className="mt-4 text-4xl font-semibold tabular-nums">{p.locked.opportunities}</p>
+          <p className="mt-4 font-display text-5xl font-black tracking-[-0.03em] tabular-nums">{p.locked.opportunities}</p>
           <p className="text-sm text-subtle">opportunities found in the preview sample</p>
           {p.locked.opportunityTypes.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {p.locked.opportunityTypes.map((t) => (
-                <span key={t} className="rounded-md border border-line px-2 py-1 text-xs text-muted">
+                <span key={t} className="rounded-full bg-pill px-2.5 py-1 text-xs text-muted">
                   {t}
                 </span>
               ))}
@@ -449,7 +449,7 @@ function Preview({ s }: { s: InvestigationState }) {
         </Card>
       </div>
 
-      <details className="mt-4 rounded-xl border border-line bg-surface px-5 py-4 text-sm">
+      <details className="mt-4 rounded-[18px] border border-line bg-surface px-5 py-4 text-sm">
         <summary className="cursor-pointer text-muted">How to read these results</summary>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-subtle">
           {p.limitations.map((l) => (
@@ -484,14 +484,14 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
 
   return (
     <section id="unlock" className="mt-12 scroll-mt-20" aria-labelledby="unlock-h">
-      <h2 id="unlock-h" className="text-3xl font-medium tracking-tight">
+      <h2 id="unlock-h" className="font-display text-[2rem] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">
         Unlock the full report
       </h2>
       <p className="mt-2 text-muted">
         One-time payment{s.checkout.methods.length > 1 ? " by card or crypto" : s.checkout.methods[0] === "crypto" ? " in crypto (USDC)" : " by card"}, no subscription. Your report unlocks automatically once the payment is verified.
       </p>
       <p className="mt-2 text-sm text-fg">
-        <span className="mr-1.5 inline-block size-1.5 rounded-full bg-brand align-middle ring-2 ring-brand/30" />
+        <span className="mr-1.5 inline-block size-2 rounded-full bg-accent-fill align-middle ring-2 ring-accent/25" />
         Findings guarantee: if the full report finds no opportunities, you get a full refund.{" "}
         <Link href="/refunds" className="text-muted underline underline-offset-2">
           Details
@@ -521,15 +521,15 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
             role="radio"
             aria-checked={pkg === p.id}
             onClick={() => setPkg(p.id)}
-            className={cx("rounded-[var(--radius-card)] border p-5 text-left transition-colors", pkg === p.id ? "border-brand bg-surface-2" : "border-line bg-surface hover:border-line-strong")}
+            className={cx("rounded-[var(--radius-card)] border-2 p-5 text-left transition-colors", pkg === p.id ? "border-ink bg-surface-2" : "border-line bg-surface hover:border-line-strong")}
           >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{p.name}</span>
-              <span className={cx("grid size-4 place-items-center rounded-full border", pkg === p.id ? "border-brand" : "border-line-strong")} aria-hidden>
-                {pkg === p.id && <span className="size-2 rounded-full bg-brand" />}
+              <span className="font-display text-[16px] font-extrabold tracking-[-0.015em]">{p.name}</span>
+              <span className={cx("grid size-5 place-items-center rounded-full border-2", pkg === p.id ? "border-ink" : "border-field")} aria-hidden>
+                {pkg === p.id && <span className="size-2.5 rounded-full bg-ink" />}
               </span>
             </div>
-            <p className="mt-3 text-2xl font-semibold tabular-nums">${p.priceUsd}</p>
+            <p className="mt-3 font-display text-3xl font-black tracking-[-0.03em] tabular-nums">${p.priceUsd}</p>
             <p className="mt-1 text-xs text-subtle">
               {p.limits.questions} questions · {p.limits.competitors} competitors{p.limits.rechecks ? ` · ${p.limits.rechecks} re-check${p.limits.rechecks > 1 ? "s" : ""}` : ""}
             </p>
@@ -549,10 +549,10 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
 
       {selected.limits.preparedBy && (
         <div className="mt-6 max-w-md">
-          <label htmlFor="preparedBy" className="mb-2 block text-sm font-medium">
+          <label htmlFor="preparedBy" className="mb-2 block font-display text-[14.5px] font-bold">
             “Prepared by” name on the PDF <span className="font-normal text-subtle">(optional)</span>
           </label>
-          <input id="preparedBy" maxLength={80} value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your agency name" className="block w-full rounded-[10px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/40" />
+          <input id="preparedBy" maxLength={80} value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your agency name" className="block w-full rounded-[18px] border-2 border-field bg-surface px-4 py-3 text-[16px] focus:border-ink focus:outline-none focus:ring-4 focus:ring-ink/[0.08]" />
         </div>
       )}
 
@@ -588,11 +588,11 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
   const canRecheck = s.rechecksLeft > 0 && s.status === "full_ready" && (!s.recheckUntil || new Date(s.recheckUntil) > new Date());
   const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   return (
-    <Card className="mt-8 border-brand/40 p-6 sm:p-8">
+    <Card className="mt-8 border-2 border-ink p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-accent">Payment verified{s.testPayment ? " (TEST MODE: no real payment)" : ""}</p>
-          <h2 className="mt-1 text-3xl font-medium tracking-tight">Your full report is ready</h2>
+          <h2 className="mt-1 font-display text-[2rem] font-extrabold tracking-[-0.03em]">Your full report is ready</h2>
           {s.status === "full_running" && <p className="mt-1 text-sm text-muted">A re-check run is in progress. You are viewing the previous report until it finishes.</p>}
           {s.status === "full_running" && s.progress.note && <p className="mt-1 text-sm text-warn">{s.progress.note}</p>}
         </div>

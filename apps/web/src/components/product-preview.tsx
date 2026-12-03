@@ -25,34 +25,38 @@ const SOURCES = [
   ["bestbi.example", 3],
 ] as const;
 
+function IllustrativeTag() {
+  return <span className="inline-flex h-6 -rotate-2 items-center rounded-full bg-sun px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-ink">Illustrative</span>;
+}
+
 function Status({ rank }: { rank: number | null }) {
   return rank ? (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-accent">
-      <span className="size-1.5 rounded-full bg-accent-fill" aria-hidden />
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold text-accent">
+      <span className="size-2 rounded-full bg-accent-fill" aria-hidden />
       Named #{rank}
     </span>
   ) : (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] text-subtle">
-      <span className="size-1.5 rounded-full bg-danger/80" aria-hidden />
+      <span className="size-2 rounded-full bg-danger/80" aria-hidden />
       Not named
     </span>
   );
 }
 
-/** The home hero's product shot: what a report shows, in one panel. */
+/** What a report shows, in one panel. */
 export function ReportPreview() {
   return (
     <figure className="relative">
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-float)]">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-          <p className="flex items-center gap-2 text-[13px] font-medium text-fg">
+      <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-float)] ring-1 ring-ink/[0.06]">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+          <p className="flex items-center gap-2 font-display text-[14px] font-bold tracking-[-0.01em] text-fg">
             <LogoMark className="size-5" />
             AI visibility report
           </p>
-          <span className="rounded-full border border-line-strong px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">Illustrative</span>
+          <IllustrativeTag />
         </div>
 
-        <div className="px-4 pb-2 pt-4 sm:px-5">
+        <div className="px-5 pb-2 pt-4">
           <p className="flex items-center justify-between gap-2 text-[12px] text-subtle">
             <span>Buyer questions, asked to Gemini</span>
             <span className="font-mono text-[10px]">Gemini API</span>
@@ -66,7 +70,7 @@ export function ReportPreview() {
                   {a.named.map((n, i) => (
                     <span key={n}>
                       {i > 0 && <span className="text-line-strong"> · </span>}
-                      <span className={n === "You" ? "font-medium text-accent" : undefined}>{n}</span>
+                      <span className={n === "You" ? "font-semibold text-sky-deep" : undefined}>{n}</span>
                     </span>
                   ))}
                 </span>
@@ -78,15 +82,15 @@ export function ReportPreview() {
           </ul>
         </div>
 
-        <div className="grid gap-5 border-t border-line bg-surface-2/70 px-4 py-4 sm:grid-cols-[1.35fr_1fr] sm:px-5">
+        <div className="grid gap-5 border-t border-line bg-surface-2 px-5 py-4 sm:grid-cols-[1.35fr_1fr]">
           <div>
             <p className="text-[12px] text-subtle">Named in {TOTAL} answers</p>
             <ul className="mt-2.5 space-y-2">
               {NAMED.map((b) => (
                 <li key={b.name} className="grid grid-cols-[4.75rem_1fr_1.25rem] items-center gap-2 text-[12px]">
-                  <span className={b.name === "You" ? "font-medium text-accent" : "text-muted"}>{b.name}</span>
-                  <span className="h-1.5 overflow-hidden rounded-full bg-surface-3">
-                    <span className={`animate-bar block h-full rounded-full ${b.name === "You" ? "bg-accent-fill" : "bg-fg/75"}`} style={{ width: `${(b.n / TOTAL) * 100}%` }} />
+                  <span className={b.name === "You" ? "font-semibold text-sky-deep" : "text-muted"}>{b.name}</span>
+                  <span className="h-2 overflow-hidden rounded-full bg-surface-3">
+                    <span className={`animate-bar block h-full rounded-full ${b.name === "You" ? "bg-sky-deep" : "bg-ink/80"}`} style={{ width: `${(b.n / TOTAL) * 100}%` }} />
                   </span>
                   <span className="text-right tabular-nums text-fg">{b.n}</span>
                 </li>
@@ -106,7 +110,7 @@ export function ReportPreview() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 text-[12px] text-subtle">Illustrative example with fictional companies, not research results.</figcaption>
+      <figcaption className="mt-3 inline-flex rounded-full bg-surface px-3 py-1 text-[12px] text-fg shadow-[var(--shadow-soft)]">Illustrative example with fictional companies, not research results.</figcaption>
     </figure>
   );
 }
@@ -114,23 +118,22 @@ export function ReportPreview() {
 /** Example AI answer with the businesses it names highlighted. */
 export function AnswerMock() {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-float)] sm:p-6">
+    <div className="rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-float)] ring-1 ring-ink/[0.06] sm:p-6">
       <div className="flex items-center justify-between gap-2 text-[12px] text-subtle">
         <span className="inline-flex items-center gap-2">
-          <span className="rounded-full border border-line px-2 py-0.5 font-medium text-fg">Gemini</span>
+          <span className="rounded-full bg-pill px-2.5 py-0.5 font-display font-bold text-fg">Gemini</span>
           Gemini API
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-wider">Illustrative</span>
+        <IllustrativeTag />
       </div>
-      <p className="mt-4 text-[15px] font-medium tracking-tight">“What is the best BI tool for a growing startup?”</p>
+      <p className="mt-4 font-display text-[17px] font-bold leading-snug tracking-[-0.02em]">“What is the best BI tool for a growing startup?”</p>
       <p className="mt-3 text-[14px] leading-relaxed text-muted">
-        Popular choices include <mark className="rounded bg-accent/[0.1] px-1 text-fg">Northwind Analytics</mark>, which is easy to set up, and{" "}
-        <mark className="rounded bg-accent/[0.1] px-1 text-fg">Contoso Metrics</mark>, although some teams find it expensive. For lightweight dashboards,{" "}
-        <mark className="rounded bg-accent/[0.1] px-1 text-fg">Fabrikam BI</mark> is often recommended. Comparison sites such as g2.com and discussions on reddit.com are useful for checking reviews.
+        Popular choices include <mark className="marker text-fg">Northwind Analytics</mark>, which is easy to set up, and <mark className="marker text-fg">Contoso Metrics</mark>, although some teams find it expensive. For
+        lightweight dashboards, <mark className="marker text-fg">Fabrikam BI</mark> is often recommended. Comparison sites such as g2.com and discussions on reddit.com are useful for checking reviews.
       </p>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {SOURCES.slice(0, 2).map(([d]) => (
-          <span key={d} className="rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px] text-muted">
+          <span key={d} className="rounded-full bg-pill px-2.5 py-1 font-mono text-[11px] text-muted">
             {d}
           </span>
         ))}
@@ -138,15 +141,15 @@ export function AnswerMock() {
       <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-[12px]">
         <div>
           <dt className="text-subtle">Businesses named</dt>
-          <dd className="mt-0.5 font-medium text-fg">3</dd>
+          <dd className="mt-0.5 font-display text-[15px] font-extrabold text-fg">3</dd>
         </div>
         <div>
           <dt className="text-subtle">Sites named</dt>
-          <dd className="mt-0.5 font-medium text-fg">2</dd>
+          <dd className="mt-0.5 font-display text-[15px] font-extrabold text-fg">2</dd>
         </div>
         <div>
           <dt className="text-subtle">Your brand</dt>
-          <dd className="mt-0.5 font-medium text-danger">Not named</dd>
+          <dd className="mt-0.5 font-display text-[15px] font-extrabold text-danger">Not named</dd>
         </div>
       </dl>
     </div>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/site";
-import { KindBadge, SectionHeading } from "@/components/ui";
+import { KindBadge } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
+import { Magnifier } from "@/components/art";
 import { SCORING_CONFIG, SOURCE_TYPE_LABELS, type SourceType } from "@/lib/analysis/scoring";
 import { INTENT_LABELS, INTENT_WEIGHTS, type Intent } from "@/lib/research/questions";
 import { PACKAGES, PREVIEW_LIMITS } from "@/lib/packages";
@@ -12,10 +14,10 @@ export default function MethodologyPage() {
   const w = SCORING_CONFIG.weights;
   return (
     <PageShell>
-      <article className="prose-legal mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-24">
-        <SectionHeading as="h1" eyebrow="Methodology" title="How we measure AI recommendations" sub="What we collect, what we calculate, and what we will not claim." />
-
-        <h2 id="scope">What we measure, and what we don’t</h2>
+      <PageHero eyebrow="Methodology" dot="sky" title="How we measure AI recommendations" sub="What we collect, what we calculate, and what we will not claim." art={<Magnifier id="me-magnifier" className="mx-auto w-[62%] -rotate-12" />} />
+      <div className="mx-auto grid max-w-[1240px] gap-12 px-4 pb-24 sm:px-6 lg:grid-cols-[minmax(0,48rem)_1fr]">
+      <article className="prose-legal min-w-0">
+        <h2 id="scope" className="!mt-0">What we measure, and what we don’t</h2>
         <ul>
           <li>
             <strong>One AI platform: Google Gemini, through the official Gemini API.</strong> We ask each question once, as a buyer would type it, with no instructions of our own, using Gemini 3.1 Flash-Lite when Google makes it available to us (otherwise Google’s latest Flash-Lite model). Every answer records the exact model version Google reports.
@@ -28,7 +30,7 @@ export default function MethodologyPage() {
           </li>
         </ul>
 
-        <h2>1. Research process</h2>
+        <h2 id="research">1. Research process</h2>
         <ul>
           <li>
             We read your public website with a clearly identified crawler (user agent <code>{BOT_TOKEN}/1.0</code>): your homepage and the most relevant pages it links to, such as pricing, comparisons, FAQ and reviews. That is up to {PREVIEW_LIMITS.sitePages} pages for the free check and up to {PACKAGES.spot.limits.sitePages}–{PACKAGES.growth.limits.sitePages} for paid reports.
@@ -43,7 +45,7 @@ export default function MethodologyPage() {
           <li>Paid reports include automatic re-checks: the same questions are asked again after a set number of days, so you can see what changed.</li>
         </ul>
 
-        <h2>2. Four kinds of statements</h2>
+        <h2 id="statements">2. Four kinds of statements</h2>
         <p>Every statement in a report is labelled:</p>
         <ul>
           <li><KindBadge kind="observed" /> Literal data from stored answers or fetched pages: quotes, business names, websites named.</li>
@@ -52,15 +54,15 @@ export default function MethodologyPage() {
           <li><KindBadge kind="recommendation" /> Actions we suggest, each tied to opportunities and evidence.</li>
         </ul>
 
-        <h2>3. Mentions and competitors</h2>
+        <h2 id="mentions">3. Mentions and competitors</h2>
         <p>Your brand counts as mentioned when your business name, domain, or a distinctive domain stem appears in the answer as a whole word. Competitors are the ones you list, plus names that AI answers present as recommendations (list items or bold names) in at least two answers in a paid run, or one answer in the free preview. Position is the order in which tracked businesses first appear in an answer. We do not add competitors from any other source.</p>
 
-        <h2>4. Sources named in answers</h2>
+        <h2 id="sources">4. Sources named in answers</h2>
         <p>
           Because answers come without web search, Gemini does not cite pages it read. Instead, we collect the websites written in each answer: links and domain names such as g2.com. Each is grouped by domain and classified as your site, a competitor’s site, or a third-party type: {Object.values(SOURCE_TYPE_LABELS).slice(2).join(", ").toLowerCase()}. These are sources Gemini names, not pages it opened while answering, and we do not check that each page exists.
         </p>
 
-        <h2>5. Opportunity score</h2>
+        <h2 id="score">5. Opportunity score</h2>
         <p>
           Index = 100 × ({w.competitorVisibility} × competitor visibility + {w.sourceAccessibility} × source accessibility + {w.intent} × buyer intent + {w.contentGap} × content gap) ÷ {(w.competitorVisibility + w.sourceAccessibility + w.intent + w.contentGap).toFixed(2)}. Each factor is between 0 and 1:
         </p>
@@ -70,9 +72,9 @@ export default function MethodologyPage() {
           <li><strong>Buyer intent</strong>: a fixed weight per question type (below).</li>
           <li><strong>Content gap</strong>: whether your fetched pages already cover the topic (for example, an alternatives or pricing page, or the question’s key terms). If your site could not be fetched, we use {SCORING_CONFIG.unknownContentGap}.</li>
         </ul>
-        <div className="not-prose mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="not-prose mt-6 grid gap-4 rounded-[24px] bg-surface-2 p-5 sm:grid-cols-2 sm:p-6">
           <table className="w-full text-sm">
-            <caption className="mb-2 text-left text-xs text-subtle">Source accessibility</caption>
+            <caption className="mb-2 text-left font-display text-[13px] font-bold text-fg">Source accessibility</caption>
             <tbody>
               {(Object.entries(SCORING_CONFIG.accessibility) as [SourceType, number][]).map(([k, v]) => (
                 <tr key={k} className="border-t border-line">
@@ -83,7 +85,7 @@ export default function MethodologyPage() {
             </tbody>
           </table>
           <table className="w-full text-sm">
-            <caption className="mb-2 text-left text-xs text-subtle">Buyer intent weight</caption>
+            <caption className="mb-2 text-left font-display text-[13px] font-bold text-fg">Buyer intent weight</caption>
             <tbody>
               {(Object.entries(INTENT_WEIGHTS) as [Intent, number][]).map(([k, v]) => (
                 <tr key={k} className="border-t border-line">
@@ -98,7 +100,7 @@ export default function MethodologyPage() {
           <strong>This score is a priority index, not a probability.</strong> It has not been validated against outcomes, and it does not predict whether an AI system will recommend you. It orders your work so the evidence-heavy, reachable, high-intent opportunities come first. Scoring model version {SCORING_CONFIG.version}.
         </p>
 
-        <h2>6. What we do not claim</h2>
+        <h2 id="limits">6. What we do not claim</h2>
         <ul>
           <li>Gemini API answers are not what any individual sees in the Gemini app, Google Search or other AI assistants, which can search the web, personalise answers and change over time.</li>
           <li>Without web search, changes you make online usually take months to show up in Gemini’s answers, typically when Google updates the model. A re-check measures what changed; it does not promise change.</li>
@@ -107,6 +109,29 @@ export default function MethodologyPage() {
           <li>We are not affiliated with or endorsed by Google or any other AI provider.</li>
         </ul>
       </article>
+      <nav aria-label="On this page" className="hidden lg:block">
+        <div className="sticky top-28 rounded-[24px] bg-surface-2 p-6">
+          <p className="font-display text-[15px] font-extrabold tracking-[-0.01em]">On this page</p>
+          <ol className="mt-4 space-y-1 text-sm">
+            {[
+              ["scope", "What we measure"],
+              ["research", "Research process"],
+              ["statements", "Four kinds of statements"],
+              ["mentions", "Mentions and competitors"],
+              ["sources", "Sources named in answers"],
+              ["score", "Opportunity score"],
+              ["limits", "What we do not claim"],
+            ].map(([id, label]) => (
+              <li key={id}>
+                <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-white hover:text-fg">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </nav>
+      </div>
     </PageShell>
   );
 }

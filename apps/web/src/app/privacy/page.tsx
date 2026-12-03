@@ -36,9 +36,9 @@ export default function Privacy() {
           Google, which provides the Gemini API we use for research and analysis. We send it buyer-style questions and, for analysis, the business details you enter, excerpts of public website content and collected answers. Google’s use of that data is governed by the{" "}
           <a href="https://ai.google.dev/gemini-api/terms" rel="noopener noreferrer" target="_blank">Gemini API terms</a>. We do not send your payment details or enquiry messages to Google.
         </li>
-        <li>Payment processors: {paymentProcessors() ?? <mark className="rounded bg-warn/15 px-1 font-medium text-warn">[PAYMENT PROCESSORS]</mark>}.</li>
+        <li>Payment processors: {paymentProcessors() ?? <mark className="rounded-md bg-warn/15 px-1 font-medium text-[#7d4500]">[PAYMENT PROCESSORS]</mark>}.</li>
         {process.env.ENQUIRY_WEBHOOK_URL && <li>Our team chat tool, which receives your name, company and the service you asked about when you send an enquiry (not your email or message).</li>}
-        <li>Hosting and database: {hostingProviders() ?? <mark className="rounded bg-warn/15 px-1 font-medium text-warn">[HOSTING AND DATABASE PROVIDERS]</mark>}.</li>
+        <li>Hosting and database: {hostingProviders() ?? <mark className="rounded-md bg-warn/15 px-1 font-medium text-[#7d4500]">[HOSTING AND DATABASE PROVIDERS]</mark>}.</li>
       </ul>
       <p>We do not sell personal data.</p>
       <h2>Retention</h2>

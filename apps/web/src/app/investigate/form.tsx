@@ -116,7 +116,7 @@ export function InvestigationForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       {formError && (
-        <div role="alert" className="rounded-xl border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+        <div role="alert" className="rounded-[18px] border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
           {formError}
         </div>
       )}
@@ -175,9 +175,9 @@ export function InvestigationForm() {
       <Field id="competitors" label="Competitors you know about" optional hint="Names or websites. Press Enter or comma to add. We also find competitors in the AI answers." error={errors.competitors}>
         <div className={cx(inputCls(errors.competitors), "flex flex-wrap items-center gap-2 py-2")}>
           {competitors.map((c) => (
-            <span key={c} className="inline-flex items-center gap-1 rounded-md border border-line-strong bg-surface-3 py-1 pl-2 pr-1 text-sm">
+            <span key={c} className="inline-flex items-center gap-1 rounded-full bg-pill py-1 pl-3 pr-1 text-sm font-medium">
               {c}
-              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-5 place-items-center rounded text-subtle hover:text-fg" aria-label={`Remove ${c}`}>
+              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-6 place-items-center rounded-full text-subtle hover:bg-white hover:text-fg" aria-label={`Remove ${c}`}>
                 ×
               </button>
             </span>
@@ -189,7 +189,7 @@ export function InvestigationForm() {
             onKeyDown={onCompKey}
             onBlur={addCompetitor}
             placeholder={competitors.length ? "" : "e.g. HubSpot, pipedrive.com"}
-            className="min-w-[8rem] flex-1 bg-transparent py-1 text-[15px] placeholder:text-subtle focus:outline-none"
+            className="min-w-[8rem] flex-1 bg-transparent py-1 text-[16px] placeholder:text-subtle focus:outline-none"
             disabled={competitors.length >= 10}
           />
         </div>
