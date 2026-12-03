@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Clients are already asking me whether ChatGPT mentions them, and a $299 white-label PDF I can put my name on and bill as an AI visibility audit pays for itself with one client. I'd run the free preview on my own agency first, and only buy if it shows a real gap.",
+  "objection": "The report tells me where we're missing, but nothing proves that following the 30-day plan actually changes what ChatGPT says, and the API answers might not match what my clients see in the app. The guarantee refunds me if there are no findings, not if the fixes don't work.",
+  "would_change_my_mind": "If the free preview came back generic, or showed nothing I couldn't get by typing the questions into ChatGPT myself in ten minutes, I wouldn't pay.",
+  "price_too_cheap": 49,
+  "price_cheap": 149,
+  "price_expensive": 499,
+  "price_too_expensive": 900
+}

@@ -2,14 +2,14 @@ import { q, q1, tx } from "../db";
 import { env } from "../env";
 import { enqueue } from "../jobs";
 import { logError } from "../log";
-import { PACKAGES, type PackageId } from "../packages";
+import { PACKAGES, RECHECK_ADDON, type OrderPackage, type PackageId } from "../packages";
 import { paidAccessDays } from "../tokens";
-import { activeProvider, checkoutStatus, type OrderStatus, type PaymentEvent, type PaymentProvider } from "./provider";
+import { checkoutStatus, providerFor, type PayMethod, type OrderStatus, type PaymentEvent, type PaymentProvider } from "./provider";
 
 export interface OrderRow {
   id: string;
   investigation_id: string;
-  package: PackageId;
+  package: OrderPackage;
   price_usd: string;
   pay_currency: string;
   provider: "nowpayments" | "test";
@@ -35,31 +35,46 @@ export class CheckoutError extends Error {
  * Creates (or reuses) an invoice for an investigation. One open invoice per package is reused so
  * double-clicks and refreshes never create several payable invoices.
  */
-export async function createCheckout(investigationId: string, pkgId: PackageId, preparedBy: string | null): Promise<OrderRow> {
+export async function createCheckout(investigationId: string, pkgId: PackageId, preparedBy: string | null, method: PayMethod = "card"): Promise<OrderRow> {
   const pkg = PACKAGES[pkgId];
   const inv = await q1<{ status: string; package: string | null; simulated: boolean }>(`SELECT status, package, simulated FROM investigations WHERE id = $1`, [investigationId]);
   if (!inv) throw new CheckoutError("Investigation not found.", 404);
   if (inv.package) throw new CheckoutError("This report is already unlocked.", 409);
   if (inv.status !== "preview_ready") throw new CheckoutError("Your free preview must finish before checkout.", 409);
+  return createOrder(investigationId, inv.simulated, pkgId, pkg.priceUsd, `Fifty Worlds ${pkg.name}`, pkg.limits.preparedBy ? preparedBy : null, method);
+}
 
-  if (!checkoutStatus().open) throw new CheckoutError("Paid reports are not available yet. Your free preview stays available.", 503);
-  const provider = activeProvider();
+/** Checkout for one extra re-check on an unlocked report. */
+export async function createRecheckCheckout(investigationId: string, method: PayMethod = "card"): Promise<OrderRow> {
+  const inv = await q1<{ package: string | null; simulated: boolean }>(`SELECT package, simulated FROM investigations WHERE id = $1`, [investigationId]);
+  if (!inv) throw new CheckoutError("Investigation not found.", 404);
+  if (!inv.package) throw new CheckoutError("Re-checks are for unlocked reports. Unlock the full report first.", 409);
+  return createOrder(investigationId, inv.simulated, RECHECK_ADDON.id, RECHECK_ADDON.priceUsd, `Fifty Worlds ${RECHECK_ADDON.name}`, null, method);
+}
+
+async function createOrder(investigationId: string, simulated: boolean, pkgId: OrderPackage, priceUsd: number, description: string, preparedBy: string | null, method: PayMethod): Promise<OrderRow> {
+  const inv = { simulated };
+  const status = checkoutStatus();
+  if (!status.open) throw new CheckoutError("Paid reports are not available yet. Your free preview stays available.", 503);
+  if (!status.methods.includes(method)) throw new CheckoutError(method === "card" ? "Card payment is not available right now. Please pay with crypto." : "Crypto payment is not available right now. Please pay by card.", 409);
+  const provider = providerFor(method);
+  const payCurrency = method === "card" ? "usd" : env.payCurrency;
   // Never take real money for a report built on synthetic development data.
   if (inv.simulated && !provider.testMode) throw new CheckoutError("This investigation used simulated development data and cannot be purchased.", 409);
   const reusable = await q1<OrderRow>(
-    `SELECT * FROM orders WHERE investigation_id = $1 AND package = $2 AND provider = $3 AND status IN ('pending','waiting') AND expires_at > now() AND invoice_url IS NOT NULL ORDER BY created_at DESC LIMIT 1`,
-    [investigationId, pkgId, provider.id],
+    `SELECT * FROM orders WHERE investigation_id = $1 AND package = $2 AND provider = $3 AND pay_currency = $4 AND status IN ('pending','waiting') AND expires_at > now() AND invoice_url IS NOT NULL ORDER BY created_at DESC LIMIT 1`,
+    [investigationId, pkgId, provider.id, payCurrency],
   );
   if (reusable) return reusable;
 
   const order = await q1<OrderRow>(
     `INSERT INTO orders (investigation_id, package, price_usd, pay_currency, provider, test_mode, prepared_by, expires_at)
      VALUES ($1,$2,$3,$4,$5,$6,$7, now() + interval '24 hours') RETURNING *`,
-    [investigationId, pkgId, pkg.priceUsd, env.payCurrency, provider.id, provider.testMode, pkg.limits.preparedBy ? preparedBy : null],
+    [investigationId, pkgId, priceUsd, payCurrency, provider.id, provider.testMode, preparedBy],
   );
   if (!order) throw new Error("Order insert failed");
   try {
-    const inv2 = await provider.createInvoice({ orderId: order.id, priceUsd: pkg.priceUsd, description: `StealMySpot ${pkg.name}`, payCurrency: env.payCurrency });
+    const inv2 = await provider.createInvoice({ orderId: order.id, priceUsd, description, payCurrency });
     const updated = await q1<OrderRow>(`UPDATE orders SET provider_invoice_id = $2, invoice_url = $3, updated_at = now() WHERE id = $1 RETURNING *`, [order.id, inv2.invoiceId, inv2.invoiceUrl]);
     return updated!;
   } catch (e) {
@@ -142,14 +157,21 @@ export async function handlePaymentNotification(provider: PaymentProvider, rawBo
       [order.id, confirmed.status, confirmed.paymentId, confirmed.amountPaid],
     );
 
-    if (confirmed.status === "paid") {
+    if (confirmed.status === "paid" && order.package === "recheck") {
+      // Extra re-check: one more run, and links stay valid for a year after purchase (+30 days).
+      await c.query(`UPDATE investigations SET rechecks_left = rechecks_left + 1, updated_at = now() WHERE id = $1`, [order.investigation_id]);
+      await c.query(
+        `UPDATE access_tokens SET expires_at = GREATEST(expires_at, now() + ($2 || ' days')::interval) WHERE investigation_id = $1 AND revoked_at IS NULL`,
+        [order.investigation_id, String(paidAccessDays(RECHECK_ADDON.validDays))],
+      );
+    } else if (confirmed.status === "paid") {
       const { rows: inv } = await c.query<{ package: string | null }>(`SELECT package FROM investigations WHERE id = $1 FOR UPDATE`, [order.investigation_id]);
       if (inv[0]?.package) {
         // Already unlocked by another order: flag this one for a refund instead of charging twice.
-        const { rows: first } = await c.query<{ id: string }>(`SELECT id FROM orders WHERE investigation_id = $1 AND status = 'paid' AND id <> $2 ORDER BY paid_at LIMIT 1`, [order.investigation_id, order.id]);
+        const { rows: first } = await c.query<{ id: string }>(`SELECT id FROM orders WHERE investigation_id = $1 AND status = 'paid' AND package <> 'recheck' AND id <> $2 ORDER BY paid_at LIMIT 1`, [order.investigation_id, order.id]);
         await c.query(`UPDATE orders SET duplicate_of = $2, refund_status = 'requested', admin_note = 'Duplicate payment: refund required' WHERE id = $1`, [order.id, first[0]?.id ?? null]);
       } else {
-        const pkg = PACKAGES[order.package];
+        const pkg = PACKAGES[order.package as PackageId];
         await c.query(`UPDATE investigations SET package = $2, prepared_by = $3, rechecks_left = $4, updated_at = now() WHERE id = $1`, [
           order.investigation_id,
           order.package,
@@ -164,9 +186,11 @@ export async function handlePaymentNotification(provider: PaymentProvider, rawBo
         );
       }
     }
-    if (confirmed.status === "refunded") {
-      // A refunded order no longer grants access unless another paid order exists.
-      const { rows: other } = await c.query(`SELECT 1 FROM orders WHERE investigation_id = $1 AND status = 'paid' AND id <> $2`, [order.investigation_id, order.id]);
+    if (confirmed.status === "refunded" && order.package === "recheck") {
+      await c.query(`UPDATE investigations SET rechecks_left = GREATEST(rechecks_left - 1, 0), updated_at = now() WHERE id = $1`, [order.investigation_id]);
+    } else if (confirmed.status === "refunded") {
+      // A refunded order no longer grants access unless another paid report order exists.
+      const { rows: other } = await c.query(`SELECT 1 FROM orders WHERE investigation_id = $1 AND status = 'paid' AND package <> 'recheck' AND id <> $2`, [order.investigation_id, order.id]);
       if (other.length === 0) {
         await c.query(`UPDATE investigations SET package = NULL, updated_at = now() WHERE id = $1 AND package IS NOT NULL`, [order.investigation_id]);
         // Refund ends the paid entitlement: links fall back to the standard 180-day lifetime.

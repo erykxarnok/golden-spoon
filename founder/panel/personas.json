@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Victor",
+  "age": 46,
+  "segment": "Founder of an e-commerce brand",
+  "income": 158000,
+  "behaviour": "Early adopter of AI tools",
+  "behaviour_how": "Buys new AI tools quickly and experiments with them.",
+  "objection": "HubSpot has a free AI grader, why pay?",
+  "habit": "you lost a deal last month and the prospect said they 'asked ChatGPT for options'"
+ },
+ {
+  "id": "P002",
+  "name": "Farah",
+  "age": 29,
+  "segment": "Owner of a B2B service business (consulting, IT, legal, accounting)",
+  "income": 113000,
+  "behaviour": "Pays on a company card with expense rules",
+  "behaviour_how": "Needs an invoice and a normal card payment that bookkeeping accepts.",
+  "objection": "Who is behind this? I can't find any reviews",
+  "habit": "your boss asked whether the company shows up in AI answers"
+ },
+ {
+  "id": "P003",
+  "name": "Owen",
+  "age": 48,
+  "segment": "Owner of a B2B service business (consulting, IT, legal, accounting)",
+  "income": 182000,
+  "behaviour": "Pays on a company card with expense rules",
+  "behaviour_how": "Needs an invoice and a normal card payment that bookkeeping accepts.",
+  "objection": "Why not a monthly tracker like Peec or Otterly instead?",
+  "habit": "you spend Monday mornings on client reports"
+ },
+ {
+  "id": "P004",
+  "name": "Maeve",
+  "age": 45,
+  "segment": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+  "income": 112000,
+  "behaviour": "Needs proof",
+  "behaviour_how": "Wants reviews, case studies or a named company behind a product before buying.",
+  "objection": "AI answers change every week, so a one-off report goes stale",
+  "habit": "you have never bought anything with cryptocurrency"
+ },
+ {
+  "id": "P005",
+  "name": "Harper",
+  "age": 46,
+  "segment": "Marketing lead at a SaaS or software company",
+  "income": 152000,
+  "behaviour": "Free tools first",
+  "behaviour_how": "Tries every free checker and grader before paying for anything.",
+  "objection": "Will following the plan actually change what ChatGPT says about us?",
+  "habit": "you lost a deal last month and the prospect said they 'asked ChatGPT for options'"
+ },
+ {
+  "id": "P006",
+  "name": "Hamza",
+  "age": 50,
+  "segment": "Marketing lead at a SaaS or software company",
+  "income": 85000,
+  "behaviour": "Already pays for an SEO suite",
+  "behaviour_how": "Has Semrush or Ahrefs and expects new features to show up there first.",
+  "objection": "Will following the plan actually change what ChatGPT says about us?",
+  "habit": "you spend Monday mornings on client reports"
+ },
+ {
+  "id": "P007",
+  "name": "Malik",
+  "age": 42,
+  "segment": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+  "income": 85000,
+  "behaviour": "Early adopter of AI tools",
+  "behaviour_how": "Buys new AI tools quickly and experiments with them.",
+  "objection": "I could just ask ChatGPT these questions myself",
+  "habit": "your boss asked whether the company shows up in AI answers"
+ },
+ {
+  "id": "P008",
+  "name": "Cole",
+  "age": 30,
+  "segment": "Owner of a B2B service business (consulting, IT, legal, accounting)",
+  "income": 65000,
+  "behaviour": "Needs proof",
+  "behaviour_how": "Wants reviews, case studies or a named company behind a product before buying.",
+  "objection": "Crypto only? I pay with a company card",
+  "habit": "you pitch two or three new clients a month"
+ },
+ {
+  "id": "P009",
+  "name": "Lucia",
+  "age": 46,
+  "segment": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+  "income": 57000,
+  "behaviour": "Needs proof",
+  "behaviour_how": "Wants reviews, case studies or a named company behind a product before buying.",
+  "objection": "Who is behind this? I can't find any reviews",
+  "habit": "you hold a little crypto on an exchange from 2021"
+ },
+ {
+  "id": "P010",
+  "name": "Leah",
+  "age": 29,
+  "segment": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+  "income": 72000,
+  "behaviour": "Free tools first",
+  "behaviour_how": "Tries every free checker and grader before paying for anything.",
+  "objection": "AI answers change every week, so a one-off report goes stale",
+  "habit": "you pitch two or three new clients a month"
+ },
+ {
+  "id": "P011",
+  "name": "Sienna",
+  "age": 54,
+  "segment": "Owner of a B2B service business (consulting, IT, legal, accounting)",
+  "income": 171000,
+  "behaviour": "Already pays for an SEO suite",
+  "behaviour_how": "Has Semrush or Ahrefs and expects new features to show up there first.",
+  "objection": "Will following the plan actually change what ChatGPT says about us?",
+  "habit": "you pitch two or three new clients a month"
+ },
+ {
+  "id": "P012",
+  "name": "Levi",
+  "age": 30,
+  "segment": "Founder of an e-commerce brand",
+  "income": 71000,
+  "behaviour": "Already pays for an SEO suite",
+  "behaviour_how": "Has Semrush or Ahrefs and expects new features to show up there first.",
+  "objection": "AI answers change every week, so a one-off report goes stale",
+  "habit": "you lost a deal last month and the prospect said they 'asked ChatGPT for options'"
+ },
+ {
+  "id": "P013",
+  "name": "Idris",
+  "age": 44,
+  "segment": "Founder of an e-commerce brand",
+  "income": 130000,
+  "behaviour": "Already pays for an SEO suite",
+  "behaviour_how": "Has Semrush or Ahrefs and expects new features to show up there first.",
+  "objection": "Why not a monthly tracker like Peec or Otterly instead?",
+  "habit": "you pitch two or three new clients a month"
+ },
+ {
+  "id": "P014",
+  "name": "Emma",
+  "age": 40,
+  "segment": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+  "income": 116000,
+  "behaviour": "Free tools first",
+  "behaviour_how": "Tries every free checker and grader before paying for anything.",
+  "objection": "Will following the plan actually change what ChatGPT says about us?",
+  "habit": "you have never bought anything with cryptocurrency"
+ },
+ {
+  "id": "P015",
+  "name": "Clara",
+  "age": 26,
+  "segment": "Marketing lead at a SaaS or software company",
+  "income": 95000,
+  "behaviour": "Justifies every dollar",
+  "behaviour_how": "Must explain each tool cost to a client, a boss or a partner.",
+  "objection": "AI answers change every week, so a one-off report goes stale",
+  "habit": "your boss asked whether the company shows up in AI answers"
+ },
+ {
+  "id": "P016",
+  "name": "Callum",
+  "age": 34,
+  "segment": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+  "income": 127000,
+  "behaviour": "Justifies every dollar",
+  "behaviour_how": "Must explain each tool cost to a client, a boss or a partner.",
+  "objection": "AI answers change every week, so a one-off report goes stale",
+  "habit": "you spend Monday mornings on client reports"
+ },
+ {
+  "id": "P017",
+  "name": "Beatriz",
+  "age": 45,
+  "segment": "Marketing lead at a SaaS or software company",
+  "income": 147000,
+  "behaviour": "Justifies every dollar",
+  "behaviour_how": "Must explain each tool cost to a client, a boss or a partner.",
+  "objection": "Who is behind this? I can't find any reviews",
+  "habit": "you spend Monday mornings on client reports"
+ },
+ {
+  "id": "P018",
+  "name": "Ezra",
+  "age": 42,
+  "segment": "Owner of a small marketing or AI automation agency (2 to 15 staff)",
+  "income": 165000,
+  "behaviour": "Pays on a company card with expense rules",
+  "behaviour_how": "Needs an invoice and a normal card payment that bookkeeping accepts.",
+  "objection": "Will following the plan actually change what ChatGPT says about us?",
+  "habit": "you spend Monday mornings on client reports"
+ },
+ {
+  "id": "P019",
+  "name": "Adrian",
+  "age": 54,
+  "segment": "Marketing lead at a SaaS or software company",
+  "income": 147000,
+  "behaviour": "Early adopter of AI tools",
+  "behaviour_how": "Buys new AI tools quickly and experiments with them.",
+  "objection": "I could just ask ChatGPT these questions myself",
+  "habit": "you spend Monday mornings on client reports"
+ },
+ {
+  "id": "P020",
+  "name": "Yara",
+  "age": 52,
+  "segment": "Founder of an e-commerce brand",
+  "income": 101000,
+  "behaviour": "Free tools first",
+  "behaviour_how": "Tries every free checker and grader before paying for anything.",
+  "objection": "It doesn't cover Claude or Google AI Overviews",
+  "habit": "you hold a little crypto on an exchange from 2021"
+ }
+]

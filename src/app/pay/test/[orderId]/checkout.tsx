@@ -22,11 +22,11 @@ export function TestCheckout({ orderId, packageName, price, currency, status }: 
     <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
       <div className="rounded-xl border-2 border-dashed border-warn/60 bg-warn/[0.06] px-4 py-3 text-center">
         <p className="font-mono text-xs font-semibold uppercase tracking-widest text-warn">Test mode: no real payment</p>
-        <p className="mt-1 text-xs text-muted">This is a simulated invoice. Real deployments use the configured crypto payment provider.</p>
+        <p className="mt-1 text-xs text-muted">This is a simulated invoice. Real deployments use the configured card (Stripe) or crypto (NOWPayments) checkout.</p>
       </div>
       <Card className="mt-6 p-8">
         <p className="text-sm text-subtle">Invoice for</p>
-        <h1 className="mt-1 text-xl font-semibold">StealMySpot {packageName}</h1>
+        <h1 className="mt-1 text-xl font-semibold">Fifty Worlds {packageName}</h1>
         <p className="mt-4 text-4xl font-semibold tabular-nums">${price.toFixed(2)}</p>
         <p className="mt-1 text-sm text-subtle">Payable in {currency.toUpperCase()} · current status: {status}</p>
         <div className="mt-8 grid gap-2">

@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd run the free preview out of curiosity, but I can't put a crypto-only charge from a company I can't find reviews for on an expense report. My finance team would reject it outright and I'd look careless asking.",
+  "objection": "Who is behind this? No reviews, no card payments, and USDC only. That reads like a fly-by-night operation, and I'd have to explain it to my boss.",
+  "would_change_my_mind": "Card or invoice payment with a real company name on the receipt, plus a few named customers or case studies I can check.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

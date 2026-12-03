@@ -11,7 +11,7 @@ import type { Report } from "@/lib/analysis/report";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Full report", robots: { index: false, follow: false } };
 
-const PLATFORM: Record<string, string> = { openai: "OpenAI", gemini: "Gemini", perplexity: "Perplexity", simulated: "Simulated" };
+const PLATFORM: Record<string, string> = { openai: "OpenAI", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity", simulated: "Simulated" };
 const SECTIONS = [
   ["summary", "Executive summary"],
   ["visibility", "Brand visibility"],
@@ -104,10 +104,99 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </nav>
 
           <div className="min-w-0 space-y-10">
+            {/* Re-check: what changed */}
+            {r.progress && (
+              <section id="changes" className="scroll-mt-24 rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-[var(--shadow-soft)] sm:p-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">What changed since {new Date(r.progress.previousGeneratedAt).toLocaleDateString()}</h2>
+                  <KindBadge kind="calculated" />
+                </div>
+                {!r.progress.sameQuestions && <p className="mt-2 text-sm text-warn">The question set differs from the previous run, so changes are indicative.</p>}
+                <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl bg-surface-2 p-4">
+                    <p className="text-xs text-subtle">Your visibility</p>
+                    <p className="mt-1 text-3xl font-medium tabular-nums">
+                      {r.progress.brandRate.before}% <span className="text-subtle">{"\u2192"}</span> {r.progress.brandRate.after}%
+                    </p>
+                    <p className={cx("mt-1 text-sm font-medium", r.progress.brandRate.after > r.progress.brandRate.before ? "text-accent" : r.progress.brandRate.after < r.progress.brandRate.before ? "text-danger" : "text-subtle")}>
+                      {r.progress.brandRate.after - r.progress.brandRate.before > 0 ? "+" : ""}
+                      {Math.round((r.progress.brandRate.after - r.progress.brandRate.before) * 10) / 10} points
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-surface-2 p-4 sm:col-span-2">
+                    <p className="text-xs text-subtle">By platform</p>
+                    <ul className="mt-2 space-y-1 text-sm">
+                      {r.progress.byPlatform.map((b) => (
+                        <li key={b.platform} className="flex justify-between">
+                          <span className="text-muted">{PLATFORM[b.platform] ?? b.label}</span>
+                          <span className="tabular-nums">
+                            {b.before === null ? "new" : `${b.before}%`} {"\u2192"} {b.after}%
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  <div>
+                    <p className="text-sm font-medium">Competitors (answers naming them)</p>
+                    <ul className="mt-2 space-y-1 text-sm">
+                      {r.progress.competitors.slice(0, 8).map((c) => (
+                        <li key={c.name} className="flex justify-between gap-3">
+                          <span className="truncate text-muted">{c.name}</span>
+                          <span className="tabular-nums">
+                            {c.before} {"\u2192"} {c.after}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="space-y-3 text-sm">
+                    {r.progress.nowCitedWithYou.length > 0 && (
+                      <p>
+                        <span className="font-medium text-accent">Now cited in answers that name you:</span> <span className="font-mono">{r.progress.nowCitedWithYou.join(", ")}</span>
+                      </p>
+                    )}
+                    {r.progress.newSources.length > 0 && (
+                      <p>
+                        <span className="font-medium">New sources AI cites:</span> <span className="font-mono text-muted">{r.progress.newSources.join(", ")}</span>
+                      </p>
+                    )}
+                    {r.progress.lostSources.length > 0 && (
+                      <p>
+                        <span className="font-medium">No longer cited:</span> <span className="font-mono text-muted">{r.progress.lostSources.join(", ")}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
+
             {/* 1 */}
             <section>
               <H n={1} id="summary" title="Executive summary" />
               <p className="mt-5 text-xl leading-snug text-fg sm:text-2xl">{r.executiveSummary.headline}</p>
+              {r.heroFinding && (
+                <div className="space mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-float)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Your biggest gap</p>
+                    <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {r.heroFinding.score}</span>
+                  </div>
+                  <p className="mt-3 text-balance text-xl font-medium leading-snug">{r.heroFinding.headline}</p>
+                  {r.heroFinding.evidence && (
+                    <p className="mt-3 border-l-2 border-brand/60 pl-3 text-sm text-white/70">
+                      {r.heroFinding.evidence.quote.slice(0, 300)}{" "}
+                      <a href={`#ans-${r.heroFinding.evidence.queryId}`} className="text-white/50 underline underline-offset-2">
+                        answer #{r.heroFinding.evidence.queryId}
+                      </a>
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-2 text-sm">
+                    {r.heroFinding.source && <span className="rounded-full bg-white/10 px-3 py-1 font-mono">{r.heroFinding.source}</span>}
+                    {r.heroFinding.firstAction && <span className="rounded-full bg-brand px-3 py-1 font-medium text-brand-ink">First: {r.heroFinding.firstAction}</span>}
+                  </div>
+                </div>
+              )}
               <ul className="mt-6 space-y-4">
                 {r.executiveSummary.points.map((p) => (
                   <li key={p.text} className="flex flex-col gap-1.5 sm:flex-row sm:gap-4">
@@ -239,7 +328,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-t border-line bg-lime/[0.04]">
+                      <tr className="border-t border-line bg-brand/[0.04]">
                         <td className="px-5 py-3 text-accent">{r.business.name} (you)</td>
                         <td className="tabular-nums">{r.brandVisibility.mentioned}</td>
                         <td className="pr-6">
@@ -305,7 +394,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                         <span className="mt-1.5 block text-sm font-medium">{a.question}</span>
                       </span>
                       <span className="flex flex-none flex-wrap gap-1.5 text-xs">
-                        {a.brandMentioned ? <Badge tone="lime">You · #{a.brandPosition}</Badge> : <Badge>Not mentioned</Badge>}
+                        {a.brandMentioned ? <Badge tone="brand">You · #{a.brandPosition}</Badge> : <Badge>Not mentioned</Badge>}
                         {a.named.length > 0 && <Badge>{a.named.length} competitors</Badge>}
                       </span>
                     </summary>
@@ -442,7 +531,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                           <p className="mt-1 font-medium">{o.title}</p>
                           <p className="mt-1.5 text-sm text-muted">{o.explanation}</p>
                         </div>
-                        <span className="flex-none rounded-lg bg-lime/10 px-2.5 py-1 font-mono text-lg tabular-nums text-accent">{o.score}</span>
+                        <span className="flex-none rounded-lg bg-brand/10 px-2.5 py-1 font-mono text-lg tabular-nums text-accent">{o.score}</span>
                       </div>
                       <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                         {(
@@ -487,7 +576,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs text-accent">{a.id.toUpperCase()}</span>
                       <p className="font-medium">{a.title}</p>
-                      <span className={cx("rounded-full border px-2 py-0.5 text-[11px]", a.effort === "low" ? "border-lime/40 text-accent" : a.effort === "medium" ? "border-line-strong text-muted" : "border-warn/40 text-warn")}>{a.effort} effort</span>
+                      <span className={cx("rounded-full border px-2 py-0.5 text-[11px]", a.effort === "low" ? "border-brand/40 text-accent" : a.effort === "medium" ? "border-line-strong text-muted" : "border-warn/40 text-warn")}>{a.effort} effort</span>
                     </div>
                     <p className="mt-2 text-sm text-subtle">Why: {a.why}</p>
                     <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-muted">

@@ -6,6 +6,7 @@ import { q } from "@/lib/db";
 import { env } from "@/lib/env";
 import { platformStatus } from "@/lib/research/connectors";
 import { checkoutStatus, testPaymentsAllowed } from "@/lib/payments/provider";
+import { missingCompanyFields } from "@/lib/company";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -45,8 +46,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const warnings: string[] = [];
   if (env.simulatedResearch) warnings.push("SIMULATED_RESEARCH is on: investigations use synthetic data.");
   if (testPaymentsAllowed()) warnings.push("Test payments are enabled: anyone can unlock reports with simulated payments. Never enable in production.");
-  if (env.paymentProvider === "nowpayments" && (!env.nowpaymentsKey || !env.nowpaymentsIpnSecret)) warnings.push("NOWPayments is selected but NOWPAYMENTS_API_KEY or NOWPAYMENTS_IPN_SECRET is missing.");
-  if (env.paymentProvider === "nowpayments" && env.nowpaymentsSandbox) warnings.push("NOWPayments sandbox is on: payments are not real.");
+  if (env.paymentProvider === "live" && !(env.stripeKey && env.stripeWebhookSecret)) warnings.push("Card payments are off: set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET. 19 of 20 panel buyers asked for card payment.");
+  if (env.paymentProvider === "live" && env.stripeKey.startsWith("sk_test_")) warnings.push("Stripe is in test mode (sk_test_ key): card payments are not real.");
+  if (env.paymentProvider === "live" && env.nowpaymentsSandbox) warnings.push("NOWPayments sandbox is on: crypto payments are not real.");
   if (!platforms.some((p) => p.configured)) warnings.push("No AI research platform is configured. Investigations will fail.");
   if (!env.trustProxy && process.env.NODE_ENV === "production") warnings.push("TRUST_PROXY is off: behind a load balancer every visitor shares one rate-limit bucket. Set TRUST_PROXY=true when a proxy sets X-Forwarded-For.");
   // Jobs run inside requests on Vercel, or whenever no in-process worker is configured.
@@ -56,7 +58,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   // Production configuration: presence only, never values.
   const set = (k: string) => Boolean((process.env[k] ?? "").trim());
-  const required = ["DATABASE_URL", "APP_URL", "TOKEN_SECRET", "ADMIN_PASSWORD", "CRON_SECRET", "OPENAI_API_KEY", "GEMINI_API_KEY", "PERPLEXITY_API_KEY", "NOWPAYMENTS_API_KEY", "NOWPAYMENTS_IPN_SECRET"];
+  const required = ["DATABASE_URL", "APP_URL", "TOKEN_SECRET", "ADMIN_PASSWORD", "CRON_SECRET", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "PERPLEXITY_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NOWPAYMENTS_API_KEY", "NOWPAYMENTS_IPN_SECRET"];
   const mustBeOff = ["SIMULATED_RESEARCH", "ALLOW_TEST_PAYMENTS", "UNSAFE_ALLOW_PRIVATE_FETCH", "NOWPAYMENTS_SANDBOX"];
   const isOn = (k: string) => ["1", "true", "yes"].includes((process.env[k] ?? "").trim().toLowerCase());
   let pendingMigrations: string[] = [];
@@ -68,10 +70,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     pendingMigrations = ["(could not check)"];
   }
   const checkout = checkoutStatus();
+  const missingLegal = missingCompanyFields();
   const config: [string, boolean, string][] = [
     ...required.map((k): [string, boolean, string] => [k, set(k), set(k) ? "set" : "missing"]),
     ...mustBeOff.map((k): [string, boolean, string] => [`${k}=false`, !isOn(k), isOn(k) ? "ON (unsafe in production)" : "off"]),
-    ["PAYMENT_PROVIDER=nowpayments", env.paymentProvider === "nowpayments", env.paymentProvider],
+    ["PAYMENT_PROVIDER=live", env.paymentProvider === "live", env.paymentProvider],
+    ["Card payments (Stripe live)", checkout.methods.includes("card") && !env.stripeKey.startsWith("sk_test_") && env.paymentProvider === "live", checkout.methods.includes("card") ? (env.stripeKey.startsWith("sk_test_") ? "test key" : "on") : "off"],
+    ["Legal details set", missingLegal.length === 0, missingLegal.length ? `missing: ${missingLegal.join(", ")}` : "all set"],
     ["LEGAL_DOCS_APPROVED=true", isOn("LEGAL_DOCS_APPROVED"), isOn("LEGAL_DOCS_APPROVED") ? "approved" : "real checkout closed"],
     ["APP_URL is https", env.appUrl.startsWith("https://"), env.appUrl.startsWith("https://") ? "yes" : "no"],
     ["Database migrations applied", pendingMigrations.length === 0, pendingMigrations.length ? `pending: ${pendingMigrations.join(", ")}` : "all applied"],
@@ -153,9 +158,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               })}
               <tr>
                 <Td>Payments</Td>
-                <Td>{env.paymentProvider === "nowpayments" ? (env.nowpaymentsKey && env.nowpaymentsIpnSecret ? <StatusPill s="ok" /> : <StatusPill s="error" />) : <StatusPill s="test" />}</Td>
-                <Td>{env.paymentProvider}</Td>
-                <Td>{env.payCurrency.toUpperCase()}</Td>
+                <Td>{checkout.open ? <StatusPill s={checkout.testMode ? "test" : "ok"} /> : <StatusPill s="error" />}</Td>
+                <Td>{env.paymentProvider === "test" ? "test mode" : checkout.methods.join(" + ") || "closed"}</Td>
+                <Td>card USD · crypto {env.payCurrency.toUpperCase()}</Td>
               </tr>
             </tbody>
           </table>

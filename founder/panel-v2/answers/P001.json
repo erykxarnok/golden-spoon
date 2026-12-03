@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I literally lost a deal last month because the prospect asked ChatGPT and got someone else, so this is a real problem for me. I'd run the free preview first, and if it shows a competitor beating me on real buyer questions, $149 one-time with a refund guarantee is an easy experiment.",
+  "objection": "HubSpot already gives me a free AI grader, and API answers may not match what my buyers actually see in the ChatGPT app, so I'm not sure the paid report tells me much more than free tools.",
+  "would_change_my_mind": "If the free preview came back generic or showed nothing I couldn't get from HubSpot's grader, I wouldn't pay.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

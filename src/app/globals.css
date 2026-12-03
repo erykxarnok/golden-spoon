@@ -1,35 +1,41 @@
 @import "tailwindcss";
 
 /*
- * StealMySpot design tokens.
- * Light, airy surfaces with soft depth; near-black ink; electric lime as the brand fill.
- * Lime is only used as a fill (with dark ink on top) — `accent` is its text-safe counterpart.
+ * Fifty Worlds design tokens: "Aurora".
+ * Cool paper surfaces, deep-space ink for the hero and feature panels, aurora mint as the brand fill
+ * and violet as the second light. Mint is a fill (with `brand-ink` text on top) or text on ink;
+ * `accent` is its text-safe counterpart on light surfaces. Violet text uses `violet`, never `violet-soft`.
+ * All text pairs meet WCAG AA (checked: muted 7.4:1, subtle 4.6:1, accent 5.4:1, brand-ink on brand 13:1).
  */
 @theme {
-  --color-bg: #f7f7f5;
+  --color-bg: #f6f7fb;
   --color-surface: #ffffff;
-  --color-surface-2: #f2f2ef;
-  --color-surface-3: #e9e9e5;
-  --color-line: #e6e6e1;
-  --color-line-strong: #d3d3cc;
-  --color-fg: #111111;
-  --color-muted: #55575c;
-  --color-subtle: #74767c;
-  --color-ink: #121212;
-  --color-ink-2: #1c1c1c;
-  --color-ink-line: #2c2c2c;
-  --color-lime: #c6f432;
-  --color-lime-dim: #b6e41f;
-  --color-lime-ink: #0b0d02;
-  --color-accent: #4a6b00;
+  --color-surface-2: #eff1f7;
+  --color-surface-3: #e5e8f1;
+  --color-line: #e3e6ee;
+  --color-line-strong: #cbd0dd;
+  --color-fg: #0a0d1f;
+  --color-muted: #4a5068;
+  --color-subtle: #646b84;
+  --color-ink: #070a1a;
+  --color-ink-2: #0f1430;
+  --color-ink-line: #232a4d;
+  --color-brand: #57f2c8;
+  --color-brand-dim: #3ce3b5;
+  --color-brand-ink: #03150f;
+  --color-accent: #0b7458;
+  --color-violet: #6a4ff5;
+  --color-violet-soft: #b6a8ff;
   --color-danger: #c4320a;
   --color-warn: #a15c07;
-  --color-info: #175cd3;
-  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --color-info: #2652c9;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --radius-card: 22px;
-  --shadow-soft: 0 1px 2px rgb(17 17 17 / 0.04), 0 8px 24px -8px rgb(17 17 17 / 0.08);
-  --shadow-float: 0 2px 4px rgb(17 17 17 / 0.04), 0 24px 48px -16px rgb(17 17 17 / 0.16);
+  --shadow-soft: 0 1px 2px rgb(10 13 31 / 0.04), 0 8px 24px -8px rgb(10 13 31 / 0.08);
+  --shadow-float: 0 2px 4px rgb(10 13 31 / 0.04), 0 24px 48px -16px rgb(10 13 31 / 0.18);
+  --shadow-glow: 0 0 0 1px rgb(87 242 200 / 0.35), 0 10px 40px -8px rgb(87 242 200 / 0.45);
 }
 
 :root {
@@ -45,29 +51,36 @@ body {
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3 {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
+}
+
+/* Serif italic accent words inside headlines ("Make it <em>you</em>"). */
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  background: var(--color-lime);
-  color: var(--color-lime-ink);
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-violet);
   outline-offset: 2px;
   border-radius: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 @keyframes fade-up {
@@ -87,14 +100,65 @@ h1, h2, h3 {
 }
 .animate-pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
 
+/* Orbit system for the hero: a ring spins, its planets counter-spin so labels stay upright. */
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes orbit-rev { to { transform: rotate(-360deg); } }
+.orbit { animation: orbit var(--orbit-dur, 60s) linear infinite; }
+.orbit-rev { animation: orbit-rev var(--orbit-dur, 60s) linear infinite; }
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+.animate-glow { animation: glow-pulse 6s ease-in-out infinite; }
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 40s linear infinite; }
+
 /* Scroll reveal (progressive enhancement: content is visible without JS). */
 .js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
 
 .dot-bg {
-  background-image: radial-gradient(rgb(17 17 17 / 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(10 13 31 / 0.07) 1px, transparent 1px);
   background-size: 22px 22px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 100%);
+}
+
+/* Deep-space panel: aurora glows + faint star grid. Used by the hero, feature panels and footer. */
+.space {
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(60% 50% at 85% 0%, rgb(106 79 245 / 0.35), transparent 70%),
+    radial-gradient(50% 45% at 10% 100%, rgb(87 242 200 / 0.18), transparent 70%),
+    radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px;
+}
+
+/* Gradient hairline border (mint → violet) for highlighted cards. */
+.ring-aurora {
+  position: relative;
+  isolation: isolate;
+}
+.ring-aurora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--color-brand), var(--color-violet) 60%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.text-aurora {
+  background: linear-gradient(100deg, var(--color-brand) 10%, var(--color-violet-soft) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hatch {

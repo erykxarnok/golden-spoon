@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd run the free preview, since losing that deal to 'I asked ChatGPT' still stings, but I'm not paying a business expense in USDC that I can't put on the company card. And Semrush is already rolling out AI visibility stuff, so I'd rather wait for it to show up in the tool I already pay for.",
+  "objection": "AI answers change every week, so a one-off $149 report is stale in a month, and the API results aren't even what my buyers see in the ChatGPT app. On top of that, crypto-only payment from a brand I've never heard of feels sketchy.",
+  "would_change_my_mind": "Card payment plus a cheap monthly re-check, so I'm tracking it over time and not just getting one snapshot.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 149,
+  "price_too_expensive": 300
+}

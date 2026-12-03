@@ -27,7 +27,8 @@ export interface PageData {
 const MAX_BYTES = 1_500_000;
 const TIMEOUT_MS = 12_000;
 const MAX_REDIRECTS = 4;
-const UA = "StealMySpotBot/1.0 (+https://stealmyspot.com/methodology)";
+// Identifies the crawler and links to how it works on this deployment (no hard-coded domain).
+const UA = `FiftyWorldsBot/1.0 (+${(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}/methodology)`;
 
 export class FetchError extends Error {}
 

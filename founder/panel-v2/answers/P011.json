@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I'd probably run the free preview out of curiosity, but I already pay for an SEO suite and I'd expect this kind of AI visibility tracking to show up there before I pay a separate vendor. A one-off report from a company I've never heard of isn't where my marketing money goes.",
+  "objection": "Being told ChatGPT recommends a competitor is easy. Nothing here shows me that following the 7-day or 30-day plan actually changes what these assistants say about my firm, and the refund only covers the report finding a gap, not the fix working.",
+  "would_change_my_mind": "Before-and-after proof from a firm like mine, a B2B service business where the re-check showed the assistants started naming them after they followed the plan.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 249,
+  "price_too_expensive": 499
+}

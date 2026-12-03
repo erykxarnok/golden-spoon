@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I'd run the free preview out of curiosity, but I already pay for Semrush and they're shipping AI visibility tracking. If I want ongoing numbers I'd sooner try Peec or Otterly monthly than drop $149 on a one-off snapshot.",
+  "objection": "A one-time report on answers that change every week feels stale fast, and API results may not match what my customers actually see in ChatGPT. My SEO suite will probably cover this soon anyway.",
+  "would_change_my_mind": "If the free preview showed a specific competitor getting recommended over my brand on high-intent product questions, with a fix I could act on that week, I'd pay the $149 once to see the full picture.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 199,
+  "price_too_expensive": 350
+}

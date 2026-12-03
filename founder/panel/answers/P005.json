@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd run the free preview, no question, but I'm not paying a new vendor in USDC. I can't expense crypto, and crypto-only payment makes me wonder who's behind this. On top of that, they say themselves the API answers can differ from what my buyers see in the ChatGPT app.",
+  "objection": "Nothing shows me that following their 30-day plan actually changes what ChatGPT recommends. Plus a crypto-only checkout and a disclaimer that the results may not match the real apps makes it feel like a gamble I couldn't defend to my CFO.",
+  "would_change_my_mind": "Card or invoice payment, plus a before-and-after case study showing a company that followed the plan and then started showing up in ChatGPT answers.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

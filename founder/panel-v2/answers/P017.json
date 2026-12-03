@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd probably run the free preview out of curiosity, but I can't put $149 from an unknown vendor with no reviews, no team page and a crypto option on an expense line I have to defend to my boss. The refund guarantee barely counts, because almost any report will find one answer where a competitor shows up instead of us.",
+  "objection": "Who is behind this? I can't find any reviews or case studies, and if API answers differ from what buyers actually see in ChatGPT, I can't tell whether this is real insight or noise I'd have to explain away in a client report.",
+  "would_change_my_mind": "A free preview that turns up a gap I can verify myself in the consumer apps, plus named founders and a couple of case studies from real SaaS companies showing that the fixes changed their AI recommendations.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 249,
+  "price_too_expensive": 450
+}

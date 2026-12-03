@@ -45,7 +45,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       <h1 className="text-2xl font-semibold tracking-tight">Orders & payments</h1>
       <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {filters.map((f) => (
-          <Link key={f} href={f === "all" ? "/admin/orders" : `/admin/orders?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-lime text-accent" : "border-line-strong text-muted"}`}>
+          <Link key={f} href={f === "all" ? "/admin/orders" : `/admin/orders?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-brand text-accent" : "border-line-strong text-muted"}`}>
             {f}
           </Link>
         ))}
@@ -104,7 +104,17 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                     <button className="rounded border border-line-strong px-2 py-1 text-xs hover:bg-surface-2">Save</button>
                   </form>
                 </Td>
-                <Td className="max-w-xs truncate text-xs text-subtle">{o.admin_note ?? ""}</Td>
+                <Td className="max-w-xs text-xs text-subtle">
+                  <span className="block truncate">{o.admin_note ?? ""}</span>
+                  {o.provider === "stripe" && o.status === "paid" && !["processing", "refunded"].includes(o.refund_status) && (
+                    <form method="post" action="/api/admin/actions" className="mt-1">
+                      <input type="hidden" name="action" value="stripe_refund" />
+                      <input type="hidden" name="orderId" value={o.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <button className="rounded border border-danger/40 px-2 py-0.5 text-[11px] text-danger hover:bg-surface-2">Refund via Stripe</button>
+                    </form>
+                  )}
+                </Td>
               </tr>
             ))}
           </tbody>

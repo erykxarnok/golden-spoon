@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I literally lost a deal last month because a prospect asked ChatGPT and got someone else, so I'd run the free preview tonight, and if it shows competitors I recognize I'd pay the $149 to see the full list and the why.",
+  "objection": "HubSpot gives me an AI grader for free, and crypto-only payment feels sketchy for a business expense. I'd have to move USDC around just to try it, and that makes me wonder why they won't take a card.",
+  "would_change_my_mind": "If the free preview only tells me what HubSpot's free grader already does, I'm out.",
+  "price_too_cheap": 25,
+  "price_cheap": 79,
+  "price_expensive": 299,
+  "price_too_expensive": 600
+}

@@ -57,7 +57,7 @@ describe.skipIf(!DB)("payment processing (database)", () => {
     expect(await send({ orderId: order, status: "paid" })).toBe("processed");
     expect(await send({ orderId: order, status: "paid" })).toBe("duplicate");
     const [i] = await q<{ package: string; rechecks_left: number }>(`SELECT package, rechecks_left FROM investigations WHERE id = $1`, [inv]);
-    expect(i).toEqual({ package: "agency", rechecks_left: 1 });
+    expect(i).toEqual({ package: "agency", rechecks_left: 2 });
     const jobs = await q(`SELECT 1 FROM jobs WHERE investigation_id = $1 AND kind = 'full'`, [inv]);
     expect(jobs).toHaveLength(1);
   });

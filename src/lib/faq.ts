@@ -1,7 +1,7 @@
 export const FAQ: { q: string; a: string }[] = [
   {
-    q: "What does StealMySpot actually do?",
-    a: "We ask AI assistants the questions your buyers ask, such as “What is the best CRM for small agencies?”, using the official OpenAI, Google Gemini and Perplexity APIs with web search on. We record every answer and every cited source, find out which competitors get recommended instead of you, and turn that evidence into a ranked plan to win those recommendations.",
+    q: "What does Fifty Worlds actually do?",
+    a: "We ask AI assistants the questions your buyers ask, such as “What is the best CRM for small agencies?”, using the official OpenAI, Anthropic Claude, Google Gemini and Perplexity APIs with web search on. We record every answer and every cited source, find out which competitors get recommended instead of you, and turn that evidence into a ranked plan to win those recommendations.",
   },
   {
     q: "Is this the same as what people see in ChatGPT or Gemini?",
@@ -25,7 +25,19 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "How do I pay?",
-    a: "With cryptocurrency through our payment processor. USDC is the default. Your report unlocks automatically once the payment is confirmed on the blockchain and verified by our server, usually within minutes.",
+    a: "By card (with an invoice and receipt for your bookkeeping) or in crypto (USDC). Your report unlocks automatically as soon as our server verifies the payment with the processor: card payments in seconds, crypto after blockchain confirmation, usually within minutes.",
+  },
+  {
+    q: "AI answers change all the time. Isn't a one-off report stale in a month?",
+    a: "That's why every report includes at least one re-check (Agency: 2, Growth: 4), and you can add more for $49. A re-check asks the same questions again and shows exactly what changed: your visibility, each competitor and which sources now cite you. That before/after is also the clearest way to show a client or boss the work is paying off.",
+  },
+  {
+    q: "What if the report doesn't find anything useful?",
+    a: "If your full report finds no opportunities, meaning no answer where a competitor is recommended instead of you, you get a full refund. The report shows the count, so it's easy to check.",
+  },
+  {
+    q: "Why not just ask ChatGPT myself?",
+    a: "You can, and the free preview does a small version of it for you. The paid report asks dozens of buyer questions on four AI platforms, stores every answer and cited source, and turns the pattern into ranked actions: which sources to get on, which pages to write, which competitor weaknesses AI already mentions. Doing that by hand takes days and is hard to repeat consistently for a re-check.",
   },
   {
     q: "How long does a report take?",
@@ -33,7 +45,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Can agencies use this for clients?",
-    a: "Yes. The Agency Takeover Pack and Growth Intelligence Pack add a “Prepared by” line with your agency name on the PDF, and include re-check runs so you can show progress.",
+    a: "Yes. The Agency Pack and Growth Pack add a “Prepared by” line with your agency name on the PDF, and include re-check runs so you can show progress.",
   },
   {
     q: "What if the investigation fails?",

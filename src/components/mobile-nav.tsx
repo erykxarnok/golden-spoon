@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#what-you-get", label: "What you get" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/methodology", label: "Methodology" },
   { href: "/faq", label: "FAQ" },
 ];
 
@@ -16,7 +17,7 @@ export function MobileNav() {
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -39,7 +40,7 @@ export function MobileNav() {
             ))}
           </nav>
           <Link href="/investigate" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-medium text-white">
-            Check My Competitors
+            Run my free AI check
           </Link>
         </div>
       )}

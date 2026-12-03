@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "I'd run the free preview this week for sure, but I'm not buying a business report in USDC. I'd have to set up a wallet and then explain a crypto receipt to my accountant, and I can get most of this by asking ChatGPT and Perplexity myself for an afternoon.",
+  "objection": "Crypto-only payment from a brand I've never heard of looks sketchy, and you even admit the API answers can differ from what people actually see in the apps. So what am I paying for that I can't script myself?",
+  "would_change_my_mind": "Let me pay by card with a normal invoice, and have the free preview show me something I couldn't get from a quick manual check, like the sources each platform cites for a competitor. Then I'd probably buy the $499 white-label version to resell to clients.",
+  "price_too_cheap": 29,
+  "price_cheap": 99,
+  "price_expensive": 299,
+  "price_too_expensive": 700
+}

@@ -5,10 +5,68 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { JourneySteps } from "@/components/journey";
 import { Badge, Bar, Button, Card, KindBadge, Notice, btnClass, cx } from "@/components/ui";
 import type { InvestigationState } from "@/lib/investigations";
-import { PACKAGE_LIST, type PackageId } from "@/lib/packages";
+import { PACKAGE_LIST, RECHECK_ADDON, type PackageId } from "@/lib/packages";
 
 const STEPS = ["Reading your website", "Understanding your business", "Writing buyer questions", "Asking AI platforms", "Finding competitors and sources", "Building your report"];
-const PLATFORM: Record<string, string> = { openai: "OpenAI", gemini: "Gemini", perplexity: "Perplexity", simulated: "Simulated" };
+const PLATFORM: Record<string, string> = { openai: "OpenAI", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity", simulated: "Simulated" };
+type Method = "card" | "crypto";
+const METHOD_LABEL: Record<Method, string> = { card: "Card", crypto: "Crypto (USDC)" };
+
+/** Creates an order and sends the buyer to the processor's checkout page. */
+async function startCheckout(token: string, body: Record<string, unknown>): Promise<void> {
+  const res = await fetch(`/api/i/${token}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.invoiceUrl) throw new Error(data.error ?? "Could not start checkout.");
+  try {
+    const map = JSON.parse(localStorage.getItem("sms:orders") ?? "{}");
+    map[data.orderId] = token;
+    localStorage.setItem("sms:orders", JSON.stringify(map));
+  } catch {
+    /* storage unavailable: the return page explains how to come back */
+  }
+  window.location.assign(data.invoiceUrl);
+}
+
+/** Lets the buyer verify the finding in the consumer apps themselves (the panel's top doubt). */
+function CheckYourself({ question }: { question: string }) {
+  const [copied, setCopied] = useState(false);
+  const q = question.replace(/\s*\(I am based in [^)]*\)\s*$/, "");
+  return (
+    <div className="mt-4 flex flex-col gap-2 rounded-xl bg-white/[0.06] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-white/70">
+        Check it yourself: ask <span className="text-white">{"\u201c"}{q}{"\u201d"}</span> in ChatGPT, Claude, Gemini or Perplexity. Consumer apps personalise answers, so expect some differences.
+      </p>
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(q);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          } catch {
+            /* clipboard blocked: the question is visible to copy by hand */
+          }
+        }}
+        className="flex-none rounded-full border border-white/20 px-3 py-1 text-xs text-white hover:bg-white/10"
+      >
+        {copied ? "Copied" : "Copy question"}
+      </button>
+    </div>
+  );
+}
+
+function MethodPicker({ methods, value, onChange }: { methods: Method[]; value: Method; onChange: (m: Method) => void }) {
+  if (methods.length < 2) return null;
+  return (
+    <div className="inline-flex rounded-full border border-line bg-surface p-1" role="radiogroup" aria-label="Payment method">
+      {methods.map((m) => (
+        <button key={m} type="button" role="radio" aria-checked={value === m} onClick={() => onChange(m)} className={cx("rounded-full px-4 py-1.5 text-sm transition-colors", value === m ? "bg-ink text-white" : "text-muted hover:text-fg")}>
+          {METHOD_LABEL[m]}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function InvestigationView({ token, initial }: { token: string; initial: InvestigationState }) {
   const [s, setS] = useState(initial);
@@ -48,7 +106,7 @@ export function InvestigationView({ token, initial }: { token: string; initial: 
         </div>
         {s.packageName && (
           <span className="self-start sm:self-auto">
-            <Badge tone="lime">{s.packageName}</Badge>
+            <Badge tone="brand">{s.packageName}</Badge>
           </span>
         )}
       </div>
@@ -162,7 +220,7 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
   return (
     <Card className="mt-8 p-6 sm:p-8">
       <div className="flex items-center gap-3">
-        <span className="size-2 animate-pulse-dot rounded-full bg-lime" aria-hidden />
+        <span className="size-2 animate-pulse-dot rounded-full bg-brand" aria-hidden />
         <h2 className="text-lg font-semibold">{paid ? "Payment confirmed. Building your full report." : "Investigating…"}</h2>
       </div>
       <p className="mt-1 text-sm text-muted">
@@ -173,7 +231,7 @@ function Progress({ s, paid }: { s: InvestigationState; paid?: boolean }) {
           const state = idx < 0 ? (i === 0 && step !== "Queued" ? "active" : "todo") : i < idx ? "done" : i === idx ? "active" : "todo";
           return (
             <li key={label} className="flex items-center gap-3 text-sm">
-              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-lime bg-lime text-lime-ink" : state === "active" ? "border-lime text-accent" : "border-line-strong text-subtle")} aria-hidden>
+              <span className={cx("grid size-5 place-items-center rounded-full border text-[10px]", state === "done" ? "border-brand bg-brand text-brand-ink" : state === "active" ? "border-brand text-accent" : "border-line-strong text-subtle")} aria-hidden>
                 {state === "done" ? "✓" : i + 1}
               </span>
               <span className={state === "todo" ? "text-subtle" : "text-fg"}>
@@ -209,6 +267,38 @@ function Preview({ s }: { s: InvestigationState }) {
         </p>
       </div>
       <p className="mt-2 text-lg text-muted">{p.headline}</p>
+
+      {p.heroFinding && (
+        <div className="space mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-float)] sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Your biggest gap</p>
+            <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {p.heroFinding.score}</span>
+          </div>
+          <p className="mt-3 text-balance text-xl font-medium leading-snug sm:text-2xl">{p.heroFinding.headline}</p>
+          {p.heroFinding.evidence && (
+            <blockquote className="mt-4 border-l-2 border-brand/60 pl-3 text-sm text-white/70">
+              {p.heroFinding.evidence.quote.slice(0, 260)}
+              {p.heroFinding.evidence.quote.length > 260 ? "\u2026" : ""}
+              <span className="mt-1 block text-xs text-white/45">{PLATFORM[p.heroFinding.evidence.platform] ?? p.heroFinding.evidence.platform} answer, quoted as returned</span>
+            </blockquote>
+          )}
+          {p.heroFinding.question && <CheckYourself question={p.heroFinding.question} />}
+          <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+            {p.heroFinding.source && (
+              <div className="rounded-xl bg-white/[0.06] px-4 py-3">
+                <p className="text-xs text-white/50">Source behind it</p>
+                <p className="mt-0.5 font-mono">{p.heroFinding.source}</p>
+              </div>
+            )}
+            {p.heroFinding.firstAction && (
+              <div className="rounded-xl bg-brand px-4 py-3 text-brand-ink">
+                <p className="text-xs opacity-70">Do this first</p>
+                <p className="mt-0.5 font-medium">{p.heroFinding.firstAction}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr] [&>*]:min-w-0">
         <Card className="p-6">
@@ -362,6 +452,7 @@ function Preview({ s }: { s: InvestigationState }) {
 
 function Checkout({ token, s, onChange }: { token: string; s: InvestigationState; onChange: () => void }) {
   const [pkg, setPkg] = useState<PackageId>("spot");
+  const [method, setMethod] = useState<Method>(s.checkout.methods[0] ?? "card");
   const [preparedBy, setPreparedBy] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -372,18 +463,8 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
     setBusy(true);
     setErr(null);
     try {
-      const res = await fetch(`/api/i/${token}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ package: pkg, preparedBy: preparedBy || undefined }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.invoiceUrl) throw new Error(data.error ?? "Could not start checkout.");
-      try {
-        const map = JSON.parse(localStorage.getItem("sms:orders") ?? "{}");
-        map[data.orderId] = token;
-        localStorage.setItem("sms:orders", JSON.stringify(map));
-      } catch {
-        /* storage unavailable: the return page explains how to come back */
-      }
       onChange();
-      window.location.assign(data.invoiceUrl);
+      await startCheckout(token, { package: pkg, method, preparedBy: preparedBy || undefined });
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not start checkout.");
       setBusy(false);
@@ -395,7 +476,16 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
       <h2 id="unlock-h" className="text-3xl font-medium tracking-tight">
         Unlock the full report
       </h2>
-      <p className="mt-2 text-muted">One-time payment in crypto (USDC preferred). Your report unlocks automatically once the payment is confirmed.</p>
+      <p className="mt-2 text-muted">
+        One-time payment{s.checkout.methods.length > 1 ? " by card or crypto" : s.checkout.methods[0] === "crypto" ? " in crypto (USDC)" : " by card"}, no subscription. Your report unlocks automatically once the payment is verified.
+      </p>
+      <p className="mt-2 text-sm text-fg">
+        <span className="mr-1.5 inline-block size-1.5 rounded-full bg-brand align-middle ring-2 ring-brand/30" />
+        Findings guarantee: if the full report finds no opportunities, you get a full refund.{" "}
+        <Link href="/refunds" className="text-muted underline underline-offset-2">
+          Details
+        </Link>
+      </p>
 
       {open && (
         <div className="mt-6">
@@ -420,12 +510,12 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
             role="radio"
             aria-checked={pkg === p.id}
             onClick={() => setPkg(p.id)}
-            className={cx("rounded-[var(--radius-card)] border p-5 text-left transition-colors", pkg === p.id ? "border-lime bg-surface-2" : "border-line bg-surface hover:border-line-strong")}
+            className={cx("rounded-[var(--radius-card)] border p-5 text-left transition-colors", pkg === p.id ? "border-brand bg-surface-2" : "border-line bg-surface hover:border-line-strong")}
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold">{p.name}</span>
-              <span className={cx("grid size-4 place-items-center rounded-full border", pkg === p.id ? "border-lime" : "border-line-strong")} aria-hidden>
-                {pkg === p.id && <span className="size-2 rounded-full bg-lime" />}
+              <span className={cx("grid size-4 place-items-center rounded-full border", pkg === p.id ? "border-brand" : "border-line-strong")} aria-hidden>
+                {pkg === p.id && <span className="size-2 rounded-full bg-brand" />}
               </span>
             </div>
             <p className="mt-3 text-2xl font-semibold tabular-nums">${p.priceUsd}</p>
@@ -451,7 +541,7 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
           <label htmlFor="preparedBy" className="mb-2 block text-sm font-medium">
             “Prepared by” name on the PDF <span className="font-normal text-subtle">(optional)</span>
           </label>
-          <input id="preparedBy" maxLength={80} value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your agency name" className="block w-full rounded-[10px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] focus:border-lime/60 focus:outline-none focus:ring-2 focus:ring-lime/40" />
+          <input id="preparedBy" maxLength={80} value={preparedBy} onChange={(e) => setPreparedBy(e.target.value)} placeholder="Your agency name" className="block w-full rounded-[10px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/40" />
         </div>
       )}
 
@@ -469,8 +559,9 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
       )}
       <div className={cx("mt-6 flex flex-col gap-3 sm:flex-row sm:items-center", !s.checkout.open && "hidden")}>
         <Button size="lg" onClick={pay} disabled={busy || !s.checkout.open}>
-          {busy ? "Creating invoice…" : `Pay $${selected.priceUsd} with crypto${s.checkout.testMode ? " (test mode)" : ""} →`}
+          {busy ? "Opening checkout\u2026" : `Pay $${selected.priceUsd} ${method === "card" ? "by card" : "in crypto"}${s.checkout.testMode ? " (test mode)" : ""} \u2192`}
         </Button>
+        <MethodPicker methods={s.checkout.methods} value={method} onChange={setMethod} />
         <p className="text-xs text-subtle">
           Secure checkout by our payment processor. See the <Link href="/refunds" className="underline underline-offset-2">refund policy</Link>.
         </p>
@@ -482,9 +573,10 @@ function Checkout({ token, s, onChange }: { token: string; s: InvestigationState
 function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationState; onRecheck: () => void }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [addonMethod, setAddonMethod] = useState<Method>(s.checkout.methods[0] ?? "card");
   const canRecheck = s.rechecksLeft > 0 && s.status === "full_ready" && (!s.recheckUntil || new Date(s.recheckUntil) > new Date());
   return (
-    <Card className="mt-8 border-lime/40 p-6 sm:p-8">
+    <Card className="mt-8 border-brand/40 p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-accent">Payment verified{s.testPayment ? " (TEST MODE: no real payment)" : ""}</p>
@@ -521,6 +613,33 @@ function FullReady({ token, s, onRecheck }: { token: string; s: InvestigationSta
           >
             Start re-check
           </Button>
+        </div>
+      )}
+      {s.checkout.open && s.status !== "full_running" && (
+        <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted">
+            {s.rechecksLeft > 0 ? "Need more?" : "No re-checks left."} Buy an extra re-check for <strong className="text-fg">${RECHECK_ADDON.priceUsd}</strong>: same questions, fresh answers, and a before/after comparison.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <MethodPicker methods={s.checkout.methods} value={addonMethod} onChange={setAddonMethod} />
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setMsg(null);
+                try {
+                  await startCheckout(token, { package: "recheck", method: addonMethod });
+                } catch (e) {
+                  setMsg(e instanceof Error ? e.message : "Could not start checkout.");
+                  setBusy(false);
+                }
+              }}
+            >
+              Buy re-check
+            </Button>
+          </div>
         </div>
       )}
       {msg && <p className="mt-3 text-sm text-muted" role="status">{msg}</p>}

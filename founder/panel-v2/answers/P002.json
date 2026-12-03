@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd run the free preview, because that's enough to answer my boss's question about whether we show up. I wouldn't put $149 on the company card for a tool from a company I can't find a single review of.",
+  "objection": "Who is behind this? I can't find any reviews, and they say themselves the API answers can differ from what people see in the apps. So I'm not sure the report reflects what our clients actually see.",
+  "would_change_my_mind": "If the free preview showed a specific competitor being recommended over us for a question our clients really ask, plus some named customers or reviews I could check, I'd expense the $149 tier.",
+  "price_too_cheap": 29,
+  "price_cheap": 79,
+  "price_expensive": 199,
+  "price_too_expensive": 400
+}

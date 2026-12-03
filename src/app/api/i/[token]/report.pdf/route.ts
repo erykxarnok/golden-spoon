@@ -14,7 +14,7 @@ export const GET = route("api.i.pdf", async (req: Request, ctx: { params: Promis
   const full = await getFullReport(id);
   if (!full) return errorJson("The full report is not unlocked yet.", 403);
   const pdf = await renderReportPdf(full.report, { testPayment: full.testPayment });
-  const name = `StealMySpot-${full.report.business.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 40)}.pdf`;
+  const name = `FiftyWorlds-${full.report.business.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 40)}.pdf`;
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",

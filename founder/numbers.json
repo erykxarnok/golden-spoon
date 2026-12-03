@@ -1,0 +1,87 @@
+{
+  "business": "StealMySpot (AI Spot Report after the founder-pack upgrade)",
+  "unit": "paid AI Spot Report",
+  "price": 149.0,
+  "variable": [
+    {
+      "label": "OpenAI answers with web search, 15 x ~$0.07 (estimate)",
+      "cost": 1.05
+    },
+    {
+      "label": "Claude answers with web search, 15 x ~$0.09 (estimate: $10/1K searches + Opus 5.5 tokens at $4/$20 per MTok)",
+      "cost": 1.35
+    },
+    {
+      "label": "Gemini grounded answers, 15 x ~$0.04 (published $35/1K prompts + tokens)",
+      "cost": 0.6
+    },
+    {
+      "label": "Perplexity Sonar answers, 15 x ~$0.01 (estimate)",
+      "cost": 0.15
+    },
+    {
+      "label": "Analysis calls, 4 x ~$0.03 (estimate)",
+      "cost": 0.12
+    },
+    {
+      "label": "Included re-check: same API cost again, assuming every buyer uses it (estimate)",
+      "cost": 3.27
+    },
+    {
+      "label": "Free previews behind each sale: 10 previews x ~$0.87 (10% preview-to-paid; panel v2 said 25%, an upper bound)",
+      "cost": 8.7
+    },
+    {
+      "label": "Stripe card fee, 2.9% + $0.30 (published)",
+      "cost": 4.62
+    }
+  ],
+  "fixed_monthly": [
+    {
+      "label": "Vercel Pro (published $20/mo)",
+      "cost": 20
+    },
+    {
+      "label": "Neon Postgres, typical small spend (Neon's own estimate)",
+      "cost": 15
+    },
+    {
+      "label": "Domain, ~$15/year (estimate)",
+      "cost": 1.25
+    },
+    {
+      "label": "Marketing (assumed $500/mo; founder had no preference)",
+      "cost": 500
+    },
+    {
+      "label": "Salaries (assumed none in year 1; founder had no preference)",
+      "cost": 0
+    }
+  ],
+  "startup": [
+    {
+      "label": "Lawyer review of privacy, terms, refunds + launch costs (assumed; founder had no preference)",
+      "cost": 2500
+    },
+    {
+      "label": "10 real end-to-end test reports before launch (board condition), API cost (estimate)",
+      "cost": 20
+    }
+  ],
+  "days_per_month": 30,
+  "plan_per_day": 1,
+  "ramp_per_day": [
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.0
+  ]
+}
