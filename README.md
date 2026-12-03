@@ -6,6 +6,18 @@ Fifty Worlds is an AI search visibility and competitive intelligence product. A 
 
 Pricing: AI Visibility Report $149 (1 re-check), Agency Pack $299 (2 re-checks, white-label PDF), Growth Pack $499 (4 re-checks), extra re-check $49. Findings guarantee: full refund if the report finds no opportunities. The reasoning for these choices is in `founder/` (board review, competitor map, simulated buyer panel, pricing and CFO model).
 
+## Repository layout
+
+| Path | What |
+|---|---|
+| `apps/web` | The Next.js app: website, audit funnel, payments, admin. **Run all `npm` commands below from here** |
+| `infra/compose.yaml` | Local Postgres 16 and Redis 7 (and optionally the web app) |
+| `.github/workflows/ci.yml` | CI: typecheck, unit and Postgres integration tests, build |
+| `docs/architecture` | Architecture plan and decision records (ADRs) |
+| `founder` | Business research: board, competitors, buyer panel, pricing, CFO, strategy |
+
+Unless a path starts with `apps/`, `docs/`, `infra/` or `founder/`, paths in this README are relative to `apps/web`. A Python intelligence service (`services/intelligence`) is planned. See `docs/architecture/0001-assessment-and-plan.md`.
+
 ## Company model and services
 
 Fifty Worlds is positioned as an AI visibility and brand intelligence company (`founder/strategy.md`). The self-serve **AI Visibility Audit** ($149–$499, free preview first) is the product this codebase sells and delivers. The done-for-you services (improvement project $1,000–$2,500, monthly management $750–$2,000/month, enterprise custom) are sold by proposal. `/services` collects enquiries into the `enquiries` table (`migrations/004_enquiries.sql`), and the team works them at `/admin/enquiries` (new → contacted → proposal sent → won/lost). Set `ENQUIRY_WEBHOOK_URL` (Slack or Discord incoming webhook) to get a heads-up for each new enquiry. That alert is untested until a real webhook has received one. Service copy and prices live in `src/lib/services.ts`; the company story is at `/company`.
@@ -66,9 +78,10 @@ Competitors are either the ones the user listed or names found in collected answ
 
 ## Local setup
 
-Requirements: Node 22+ and PostgreSQL 14+.
+Requirements: Node 22+ and PostgreSQL 14+ (or Docker: `docker compose -f infra/compose.yaml up -d postgres redis` gives you both, plus a `fifty_worlds_test` database for integration tests).
 
 ```bash
+cd apps/web
 npm install
 cp .env.example .env          # fill in DATABASE_URL, TOKEN_SECRET, ADMIN_PASSWORD
 npm run migrate
@@ -128,6 +141,7 @@ The next chunk is started by:
 
 Setup:
 
+0. In the Vercel project settings, set **Root Directory** to `apps/web`.
 1. **Fluid compute** must be on (the default for new projects). The job routes use `maxDuration = 300`.
 2. Set `CRON_SECRET` (16+ random characters, e.g. `openssl rand -hex 24`). It authorises `/api/jobs/run` for the cron and for the self-chained calls, so long paid reports keep running after the customer closes the tab.
 3. Set `APP_URL` to the production URL: it is used for self-chaining and payment callbacks.

@@ -1,0 +1,57 @@
+# Local development services. Not for staging or production.
+#
+#   docker compose -f infra/compose.yaml up -d postgres redis     # services only, run the web app with npm
+#   docker compose -f infra/compose.yaml --profile web up --build # everything in containers
+#
+# Credentials here are local-only defaults. Real secrets never go in this file.
+
+name: fifty-worlds
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fw
+      POSTGRES_PASSWORD: fw
+      POSTGRES_DB: fifty_worlds
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fw"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Not used by the web app yet. Reserved for the intelligence service's job broker,
+  # rate limits and cache (docs/architecture/0004).
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    profiles: [web]
+    build:
+      context: ../apps/web
+    environment:
+      DATABASE_URL: postgres://fw:fw@postgres:5432/fifty_worlds
+      APP_URL: http://localhost:3000
+      TOKEN_SECRET: local-only-token-secret-change-me-0123456789
+      ADMIN_PASSWORD: local-only-admin
+      SIMULATED_RESEARCH: "true"
+      PAYMENT_PROVIDER: test
+      ALLOW_TEST_PAYMENTS: "true"
+      RUN_WORKER_IN_PROCESS: "true"
+    ports: ["3000:3000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

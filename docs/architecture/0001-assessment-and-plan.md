@@ -1,6 +1,6 @@
 # 0001: Fifty Worlds Intelligence, architecture assessment and plan
 
-- **Status:** Proposed. Awaiting approval. No architectural change has been made.
+- **Status:** Accepted 2026-12-03. Decisions recorded in §9 and ADRs 0002–0007.
 - **Date:** 2026-12-03
 - **Scope:** the current repository, and the plan to turn it into *Fifty Worlds Intelligence*, a multi-tenant platform for AI mention, citation, competitor and gap tracking.
 
@@ -302,3 +302,15 @@ Estimates are for **one experienced full-stack engineer**, in engineer-weeks. Th
 3. **Container hosting** for the API, workers, Postgres and Redis (e.g. Fly.io, Render, Railway, AWS). This depends on budget and region requirements.
 4. **Dramatiq vs Celery:** Dramatiq recommended (§3).
 5. **Internal-tool-first sequencing** (§7): build Phases 0–2 for your own team first, and gate Phase 4 on paying monthly clients.
+
+### Decision record (2026-12-03)
+
+| # | Decision | Outcome |
+|---|---|---|
+| 1 | Monorepo move | **Approved, done in Phase 0** (ADR 0002). The Vercel Root Directory must be changed to `apps/web` by the project owner |
+| 2 | Identity provider | **Managed IdP approved in principle.** The vendor choice stays open until Phase 1 starts |
+| 3 | Container hosting | **Open.** Needed before the first staging deploy of the Python service (Phase 1) |
+| 4 | Dramatiq vs Celery | **Dramatiq** (ADR 0004) |
+| 5 | Internal-tool-first sequencing | **Approved.** Phase 4 is gated on paying monthly clients |
+
+ADRs: 0002 monorepo layout · 0003 Python service via strangler · 0004 Dramatiq + Redis, Postgres as source of truth · 0005 tenant isolation with RLS · 0006 measurement method · 0007 no Rust yet.
