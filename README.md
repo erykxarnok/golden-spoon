@@ -145,7 +145,7 @@ Setup:
 1. **Fluid compute** must be on (the default for new projects). The job routes use `maxDuration = 300`.
 2. Set `CRON_SECRET` (16+ random characters, e.g. `openssl rand -hex 24`). It authorises `/api/jobs/run` for the cron and for the self-chained calls, so long paid reports keep running after the customer closes the tab.
 3. Set `APP_URL` to the production URL: it is used for self-chaining and payment callbacks.
-4. Use a **pooled** Postgres connection string (Neon, Supabase or Vercel Postgres pooler). The app uses at most 3 connections per function instance.
+4. Use a **pooled** Postgres connection string (Neon, Supabase or Vercel Postgres pooler). The app uses at most 3 connections per function instance. For Supabase, use the transaction pooler (port 6543) and set `DATABASE_CA_CERT` to Supabase's CA certificate: its pooler certificate is signed by Supabase's own CA, so verification fails without it.
 5. The `vercel-build` script runs `scripts/migrate.ts` before `next build`, so schema changes apply on every deploy (it skips with a warning if `DATABASE_URL` isn't available at build time).
 6. Client IP detection for rate limits is automatic on Vercel. You don't need to set `TRUST_PROXY`.
 7. On the Pro plan you can change the cron schedule in `vercel.json` to every minute (`* * * * *`) for faster recovery. Hobby only allows daily crons.
