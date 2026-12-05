@@ -100,7 +100,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   return (
     <AdminShell active="/admin" msg={msg}>
-      <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">Overview</h1>
+      <h1 className="font-display text-[2rem] font-medium leading-tight tracking-[-0.02em]">Overview</h1>
       {warnings.length > 0 && (
         <div className="mt-4 space-y-2">
           {warnings.map((w) => (
@@ -111,7 +111,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <Card className="mt-6 overflow-x-auto p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Production configuration</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Production configuration</h2>
           <p className="text-xs text-subtle">
             {process.env.VERCEL === "1" ? `Vercel (${process.env.VERCEL_ENV ?? "unknown"}) · jobs run in-request · Fluid compute and pooling can’t be detected here` : "Self-hosted"} · values are never shown
           </p>
@@ -146,7 +146,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <Card className="mt-6 overflow-x-auto p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Gemini API spend</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Gemini API spend</h2>
           <p className="text-xs text-subtle">Estimated from reported tokens at {usd(env.geminiInputUsdPerM)} in / {usd(env.geminiOutputUsdPerM)} out per 1M tokens. Google’s invoice is the source of truth.</p>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-4">
@@ -183,43 +183,45 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">API status</h2>
-          <table className="mt-3 w-full text-sm">
-            <thead>
-              <tr>
-                <Th>Platform</Th>
-                <Th>Configured</Th>
-                <Th>24h ok / err</Th>
-                <Th>Avg latency</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {platforms.map((p) => {
-                const a = api.find((x) => x.platform === p.platform);
-                return (
-                  <tr key={p.platform}>
-                    <Td>
-                      {p.label}
-                      <span className="block text-xs text-subtle">{p.model}</span>
-                      {a?.last_error && <span className="block max-w-xs truncate text-xs text-danger" title={a.last_error}>{a.last_error}</span>}
-                    </Td>
-                    <Td>{p.configured ? <StatusPill s="ok" /> : <span className="text-subtle">no key</span>}</Td>
-                    <Td>{a ? `${a.ok} / ${a.err}` : "–"}</Td>
-                    <Td>{a?.avg_ms ? `${a.avg_ms} ms` : "–"}</Td>
-                  </tr>
-                );
-              })}
-              <tr>
-                <Td>Payments</Td>
-                <Td>{checkout.open ? <StatusPill s={checkout.testMode ? "test" : "ok"} /> : <StatusPill s="error" />}</Td>
-                <Td>{env.paymentProvider === "test" ? "test mode" : checkout.methods.join(" + ") || "closed"}</Td>
-                <Td>card USD · crypto {env.payCurrency.toUpperCase()}</Td>
-              </tr>
-            </tbody>
-          </table>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">API status</h2>
+          <div className="mt-3 overflow-x-auto" role="region" aria-label="API status" tabIndex={0}>
+            <table className="w-full text-sm">
+              <thead>
+                <tr>
+                  <Th>Platform</Th>
+                  <Th>Configured</Th>
+                  <Th>24h ok / err</Th>
+                  <Th>Avg latency</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {platforms.map((p) => {
+                  const a = api.find((x) => x.platform === p.platform);
+                  return (
+                    <tr key={p.platform}>
+                      <Td>
+                        {p.label}
+                        <span className="block text-xs text-subtle">{p.model}</span>
+                        {a?.last_error && <span className="block max-w-xs truncate text-xs text-danger" title={a.last_error}>{a.last_error}</span>}
+                      </Td>
+                      <Td>{p.configured ? <StatusPill s="ok" /> : <span className="text-subtle">no key</span>}</Td>
+                      <Td>{a ? `${a.ok} / ${a.err}` : "–"}</Td>
+                      <Td>{a?.avg_ms ? `${a.avg_ms} ms` : "–"}</Td>
+                    </tr>
+                  );
+                })}
+                <tr>
+                  <Td>Payments</Td>
+                  <Td>{checkout.open ? <StatusPill s={checkout.testMode ? "test" : "ok"} /> : <StatusPill s="error" />}</Td>
+                  <Td>{env.paymentProvider === "test" ? "test mode" : checkout.methods.join(" + ") || "closed"}</Td>
+                  <Td>card USD · crypto {env.payCurrency.toUpperCase()}</Td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </Card>
         <Card className="p-5">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Pipeline</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Pipeline</h2>
           <div className="mt-4 grid grid-cols-3 gap-4">
             <Stat label="Running" value={count(invStats, "running") + count(invStats, "full_running")} />
             <Stat label="Queued jobs (7d)" value={count(queue, "queued")} />
@@ -232,7 +234,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </div>
 
       <Card className="mt-6 overflow-x-auto p-5">
-        <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Failed investigations</h2>
+        <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Failed investigations</h2>
         {failed.length === 0 ? (
           <p className="mt-3 text-sm text-subtle">None.</p>
         ) : (
@@ -265,7 +267,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="overflow-x-auto p-5">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Recent investigations</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Recent investigations</h2>
           <table className="mt-3 w-full text-sm">
             <tbody>
               {recent.map((r) => (
@@ -287,7 +289,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </table>
         </Card>
         <Card className="overflow-x-auto p-5">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Error log</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Error log</h2>
           {errors.length === 0 ? (
             <p className="mt-3 text-sm text-subtle">No errors.</p>
           ) : (

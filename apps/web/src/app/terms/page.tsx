@@ -31,7 +31,7 @@ export default function Terms() {
       </ul>
       <h2>Payment</h2>
       <p>
-        Prices are in US dollars and paid by card or in cryptocurrency through {paymentProcessors() ?? <mark className="rounded-md bg-warn/15 px-1 font-medium text-[#7d4500]">[PAYMENT PROCESSORS]</mark>}. A report unlocks only after our server verifies the payment with the processor. For crypto payments, network fees and exchange-rate differences are your responsibility unless stated otherwise on the invoice, and underpaid invoices do not unlock a report until completed. Applicable sales tax or VAT may be added at checkout.
+        Prices are in US dollars and paid by card or in cryptocurrency through {paymentProcessors() ?? <mark className="rounded-md bg-warn/15 px-1 font-medium text-warn">[PAYMENT PROCESSORS]</mark>}. A report unlocks only after our server verifies the payment with the processor. For crypto payments, network fees and exchange-rate differences are your responsibility unless stated otherwise on the invoice, and underpaid invoices do not unlock a report until completed. Applicable sales tax or VAT may be added at checkout.
       </p>
       <h2>Refunds</h2>
       <p>

@@ -19,10 +19,10 @@ Every AI assistant is its own world, with its own shortlist. ChatGPT, Claude, Ge
 
 ## Look
 
-*Updated 2026-12-03: "Bold Play" replaced the earlier "Aurora" and "Quiet" looks. Rules and contrast checks: `docs/design/0002-bold-play.md`.*
+*Updated 2026-12-05: "Night Desk" (dark) replaced "Bold Play", which replaced the earlier "Aurora" and "Quiet" looks. Rules and contrast checks: `docs/design/0003-night-desk.md`.*
 
-- **Palette:** white paper, near-black ink `#141414`, and five bright colours for cards, stickers and illustrations: sun `#ffe03b`, bubble `#ffa9ea`, sky `#5d7dff`, mint `#86ebb7`, lilac `#cbbcff`. Ink text only on the bright colours. Text-safe blue on white: `#3a54e0`.
-- **Type:** Inter Tight Black/ExtraBold for headlines (big, tight, often uppercase), Geist Sans for reading text.
+- **Palette:** a near-black page `#0b0b0c`, dark grey rounded cards `#1e1e21`, off-white text `#f4f4f2` with grey `#b8b8be` for secondary text. One golden-yellow gradient (`#fbe58a` to `#f1c43f`) for the single most important card or band on a screen. Bright colours for dots, tags, stickers and illustrations: sun `#f6d04d`, bubble `#f28ad9`, sky `#5b84ff`, mint `#3dd68c`, tangerine `#ff9f2e`, always with ink `#141414` text on them. "You" in reports: `#8eabff`.
+- **Type:** Outfit (geometric sans) at regular and medium weights for headlines and reading text, in sentence case; thin (200–300) for big numbers and the homepage headline. Geist Mono for codes.
 - **Mark:** a blue world with a yellow ring (`src/app/icon.svg`, ink tile for the favicon). Mascot: a planet with round glasses and a sprout, drawn in code (`src/components/art.tsx`).
 
 ## Before you spend money on the name (founder actions)

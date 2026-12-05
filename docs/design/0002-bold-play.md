@@ -1,6 +1,6 @@
 # Design direction: "Bold Play"
 
-Status: Implemented across the whole site (marketing pages, investigation and report pages, legal pages, admin). Date: 2026-12-03. Replaces the look in `0001-quiet-premium.md`; its speed rules still apply.
+Status: Superseded on 2026-12-05 by `0003-night-desk.md` (colour and type). Its layout, illustration, honesty, motion and speed rules still apply. Date: 2026-12-03. Replaces the look in `0001-quiet-premium.md`; its speed rules still apply.
 
 ## Why
 

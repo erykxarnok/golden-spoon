@@ -36,7 +36,7 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
             )}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2.5 font-display text-[1.35rem] font-extrabold tracking-[-0.025em]">
+              <h3 className="flex items-center gap-2.5 font-display text-[1.35rem] font-medium tracking-[-0.01em]">
                 <span className={cx("size-3 rounded-full", ["bg-bubble-deep", "bg-sun", "bg-sky"][idx % 3])} aria-hidden />
                 {p.name}
               </h3>
@@ -44,8 +44,8 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
             </div>
             <p className={cx("mt-2 text-sm lg:min-h-10", featured ? "text-white/70" : "text-subtle")}>{p.bestFor}</p>
             <p className="mt-8 flex items-baseline font-display">
-              <span className={cx("mr-0.5 self-start pt-2 text-xl font-bold", featured ? "text-white/80" : "text-muted")}>$</span>
-              <span className="text-[3.6rem] font-black leading-none tracking-[-0.04em] tabular-nums">{p.priceUsd}</span>
+              <span className={cx("mr-0.5 self-start pt-2 text-xl font-medium", featured ? "text-white/80" : "text-muted")}>$</span>
+              <span className="text-[4rem] font-extralight leading-none tracking-[-0.03em] tabular-nums">{p.priceUsd}</span>
               <span className={cx("ml-2 font-sans text-sm", featured ? "text-white/70" : "text-subtle")}>one-time</span>
             </p>
             <p className={cx("mt-4 text-sm leading-relaxed lg:min-h-10", featured ? "text-white/80" : "text-muted")}>{p.blurb}</p>

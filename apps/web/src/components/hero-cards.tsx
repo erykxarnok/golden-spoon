@@ -10,7 +10,7 @@ const CARDS = [
   { t: "Visibility", d: "How often Gemini names you when buyers ask who to choose, and how high.", bg: "bg-sun", Art: Bars, link: "Inside the audit", href: "/#what-you-get" },
   { t: "Competitors", d: "Who Gemini recommends instead of you, for which questions, and how often.", bg: "bg-bubble", Art: Medal, link: "Inside the audit", href: "/#what-you-get" },
   { t: "Sources", d: "The review sites, communities and articles Gemini names in its answers.", bg: "bg-sky", Art: Magnifier, link: "How we measure", href: "/methodology" },
-  { t: "Evidence", d: "Every answer Gemini gave, word for word, with the model and the time.", bg: "bg-lilac", Art: ChatBubble, link: "How we measure", href: "/methodology" },
+  { t: "Evidence", d: "Every answer Gemini gave, word for word, with the model and the time.", bg: "bg-tangerine", Art: ChatBubble, link: "How we measure", href: "/methodology" },
   { t: "Action plan", d: "Your biggest gap first, then a 7-day and a 30-day plan.", bg: "bg-mint", Art: CheckBadge, link: "Audit packages", href: "/pricing" },
 ] as const;
 
@@ -61,7 +61,7 @@ export function HeroCards() {
               onClick={front ? undefined : () => go(i)}
               style={style}
               className={cx(
-                "absolute left-1/2 top-[64px] h-[292px] w-[228px] rounded-[28px] text-ink ring-1 ring-ink/[0.06] sm:top-[72px] sm:h-[300px] sm:w-[218px]",
+                "absolute left-1/2 top-[64px] h-[292px] w-[228px] rounded-[28px] text-ink ring-1 ring-white/[0.06] sm:top-[72px] sm:h-[300px] sm:w-[218px]",
                 c.bg,
                 front ? "shadow-[var(--shadow-float)]" : "cursor-pointer",
                 Math.abs(o) === 2 && "max-sm:opacity-0",
@@ -87,7 +87,7 @@ export function HeroCards() {
               <p
                 aria-hidden
                 className={cx(
-                  "absolute bottom-5 left-3.5 rotate-180 font-display text-[36px] font-black leading-none tracking-[-0.035em] whitespace-nowrap [writing-mode:vertical-rl] transition-opacity duration-200",
+                  "absolute bottom-5 left-3.5 rotate-180 font-display text-[36px] font-medium leading-none tracking-[-0.02em] whitespace-nowrap [writing-mode:vertical-rl] transition-opacity duration-200",
                   front ? "opacity-0" : "opacity-100",
                 )}
               >
@@ -96,9 +96,9 @@ export function HeroCards() {
 
               {/* In front: the full card. Inert while behind, so it is never focused or read out. */}
               <div inert={!front} className={cx("absolute inset-x-0 bottom-0 p-5 pb-6 transition-[opacity,translate] duration-300 ease-out", front ? "opacity-100" : "translate-y-2 opacity-0")}>
-                <p className="font-display text-[30px] font-black leading-[0.95] tracking-[-0.035em]">{c.t}</p>
+                <p className="font-display text-[30px] font-medium leading-[0.95] tracking-[-0.02em]">{c.t}</p>
                 <p className="mt-2.5 text-[14.5px] leading-snug">{c.d}</p>
-                <Link href={c.href} className="group/link mt-4 inline-flex items-center gap-1.5 rounded-full font-display text-[14px] font-bold underline decoration-2 underline-offset-[5px]">
+                <Link href={c.href} className="group/link mt-4 inline-flex items-center gap-1.5 rounded-full font-display text-[14px] font-medium underline decoration-2 underline-offset-[5px]">
                   {c.link} <Arrow />
                 </Link>
               </div>
@@ -111,7 +111,7 @@ export function HeroCards() {
         <button type="button" onClick={() => go(active - 1)} aria-label="Previous card" className={ARROW_BTN}>
           <SideArrow dir="left" />
         </button>
-        <p className="min-w-[5.5rem] text-center font-display text-[15px] font-bold tabular-nums" aria-hidden>
+        <p className="min-w-[5.5rem] text-center font-display text-[15px] font-medium tabular-nums" aria-hidden>
           {String(active + 1).padStart(2, "0")} <span className="text-subtle">/ {String(N).padStart(2, "0")}</span>
         </p>
         <button type="button" onClick={() => go(active + 1)} aria-label="Next card" className={ARROW_BTN}>
@@ -126,4 +126,4 @@ export function HeroCards() {
 }
 
 const ARROW_BTN =
-  "grid size-14 place-items-center rounded-full border-2 border-ink text-ink transition-[background-color,color,scale] duration-150 ease-out hover:bg-ink hover:text-white active:scale-90";
+  "grid size-14 place-items-center rounded-full border-[1.5px] border-white/35 text-fg transition-[background-color,border-color,color,scale] duration-150 ease-out hover:border-fg hover:bg-fg hover:text-ink active:scale-90";

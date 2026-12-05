@@ -18,7 +18,7 @@ export function Pillars() {
               <Art id={`pillar-${i}`} className="size-[76px]" />
               <span className="font-mono text-[11px] text-subtle">{p.n}</span>
             </div>
-            <h3 className="mt-8 font-display text-[1.4rem] font-extrabold leading-[1.05] tracking-[-0.025em]">{p.t}</h3>
+            <h3 className="mt-8 font-display text-[1.4rem] font-medium leading-[1.05] tracking-[-0.01em]">{p.t}</h3>
             <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{p.d}</p>
           </div>
         );
@@ -27,27 +27,27 @@ export function Pillars() {
   );
 }
 
-const STEP_TONES = ["bg-sun text-ink", "bg-bubble text-ink", "bg-sky text-ink", "bg-mint text-ink", "bg-ink text-white"];
+const STEP_TONES = ["bg-sun text-ink", "bg-bubble text-ink", "bg-sky text-ink", "bg-mint text-ink", "bg-fg text-ink"];
 
 /** The five-step engagement, told with a fictional client. */
 export function EngagementSteps() {
   return (
     <div>
-      <p className="mb-8 inline-flex rounded-full bg-white px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Illustrative client · “ABC CRM”, a software company</p>
+      <p className="mb-8 inline-flex rounded-full bg-surface-3 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.1em] text-muted">Illustrative client · “ABC CRM”, a software company</p>
       <ol>
         {ENGAGEMENT.map((s, i) => (
           <li key={s.t} className="relative grid grid-cols-[3rem_1fr] gap-5 pb-9 last:pb-0">
             {i < ENGAGEMENT.length - 1 && <span className="absolute bottom-0 left-6 top-12 border-l-2 border-dashed border-line-strong" aria-hidden />}
-            <span className={cx("relative grid size-12 place-items-center rounded-full font-display text-[17px] font-black tabular-nums", STEP_TONES[i % STEP_TONES.length])}>{i + 1}</span>
+            <span className={cx("relative grid size-12 place-items-center rounded-full font-display text-[17px] font-medium tabular-nums", STEP_TONES[i % STEP_TONES.length])}>{i + 1}</span>
             <div className="pt-2">
-              <h3 className="font-display text-[1.35rem] font-extrabold leading-tight tracking-[-0.025em] sm:text-[1.55rem]">{s.t}</h3>
+              <h3 className="font-display text-[1.35rem] font-medium leading-tight tracking-[-0.01em] sm:text-[1.55rem]">{s.t}</h3>
               <p className={cx("mt-2 max-w-xl text-[15px] leading-relaxed", s.quote ? "font-medium text-fg" : "text-muted")}>{s.d}</p>
             </div>
           </li>
         ))}
       </ol>
-      <div className="mt-10 rounded-[24px] bg-sun p-6 text-[15px] leading-relaxed text-ink">
-        <p className="font-display text-[17px] font-extrabold tracking-[-0.015em]">What we can and can’t promise</p>
+      <div className="golden mt-10 rounded-[24px] p-6 text-[15px] leading-relaxed">
+        <p className="font-display text-[17px] font-medium tracking-[-0.01em]">What we can and can’t promise</p>
         <p className="mt-1.5">
           We cannot guarantee that an AI platform will recommend you. We can improve the signals and information that help it understand and discover your business, and show you, with the same questions, what changed.
         </p>
@@ -98,9 +98,9 @@ export function ServiceCards({ detailed = false }: { detailed?: boolean }) {
               </span>
               {dark && <Sticker>Start here</Sticker>}
             </div>
-            <h3 className="mt-7 font-display text-[1.4rem] font-extrabold leading-[1.05] tracking-[-0.025em] xl:min-h-[2.95rem]">{s.name}</h3>
+            <h3 className="mt-7 font-display text-[1.4rem] font-medium leading-[1.05] tracking-[-0.01em] xl:min-h-[2.95rem]">{s.name}</h3>
             <p className={cx("mt-2 text-sm xl:min-h-10", dark ? "text-white/70" : "text-subtle")}>{s.bestFor}</p>
-            <p className="mt-7 whitespace-nowrap font-display text-[2rem] font-black leading-none tracking-[-0.03em] tabular-nums">{s.price}</p>
+            <p className="mt-7 whitespace-nowrap font-display text-[2rem] font-medium leading-none tracking-[-0.02em] tabular-nums">{s.price}</p>
             <p className={cx("mt-2 text-xs", dark ? "text-white/65" : "text-subtle")}>{s.priceNote}</p>
             <p className={cx("mt-5 text-sm leading-relaxed", dark ? "text-white/80" : "text-muted")}>{s.summary}</p>
             {detailed && (
@@ -138,13 +138,13 @@ export function SeoComparison() {
     <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line">
       <div className="grid grid-cols-[1fr_1fr] text-[14.5px] sm:grid-cols-[0.8fr_1fr_1fr]">
         <div className="hidden px-5 py-4 sm:block" />
-        <div className="px-5 py-4 font-display font-bold text-subtle">Traditional SEO agency</div>
-        <div className="bg-sun px-5 py-4 font-display font-extrabold tracking-[-0.01em] text-ink">Fifty Worlds</div>
+        <div className="px-5 py-4 font-display font-medium text-subtle">Traditional SEO agency</div>
+        <div className="golden px-5 py-4 font-display font-medium tracking-[-0.01em] text-ink">Fifty Worlds</div>
         {SEO_ROWS.map(([label, a, b]) => (
           <div key={label} className="contents">
-            <div className="col-span-2 border-t border-line px-5 pt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-subtle sm:col-span-1 sm:py-4">{label}</div>
+            <div className="col-span-2 border-t border-line px-5 pt-4 font-mono text-[11px] tracking-[0.1em] text-subtle sm:col-span-1 sm:py-4">{label}</div>
             <div className="border-line px-5 py-3 text-muted sm:border-t sm:py-4">{a}</div>
-            <div className="border-sun-deep/40 bg-[#fff6c2] px-5 py-3 font-medium text-ink sm:border-t sm:py-4">{b}</div>
+            <div className="border-sun-deep/30 bg-sun/[0.07] px-5 py-3 font-medium text-fg sm:border-t sm:py-4">{b}</div>
           </div>
         ))}
       </div>
@@ -153,14 +153,14 @@ export function SeoComparison() {
   );
 }
 
-const SEGMENT_DOTS = ["bg-sun-deep", "bg-bubble-deep", "bg-sky", "bg-[#3fcf8e]", "bg-lilac", "bg-ink"];
+const SEGMENT_DOTS = ["bg-sun-deep", "bg-bubble-deep", "bg-sky", "bg-mint", "bg-tangerine", "bg-fg"];
 
 export function Segments() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {SEGMENTS.map((s, i) => (
         <div key={s.t} className="rounded-[24px] bg-surface p-6 ring-1 ring-line">
-          <p className="flex items-center gap-2.5 font-display text-[17px] font-extrabold tracking-[-0.015em]">
+          <p className="flex items-center gap-2.5 font-display text-[17px] font-medium tracking-[-0.01em]">
             <span className={cx("size-2.5 flex-none rounded-full", SEGMENT_DOTS[i % SEGMENT_DOTS.length])} aria-hidden />
             {s.t}
           </p>
@@ -176,15 +176,15 @@ export function AskAiBubbles() {
   return (
     <div className="relative rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-float)] ring-1 ring-line sm:p-7" aria-label="Examples of questions people now ask AI">
       <ChatBubble id="ask-bubble" className="pointer-events-none absolute -right-2 -top-8 w-16 rotate-[10deg] sm:-right-6 sm:-top-11 sm:w-[88px]" />
-      <p className="inline-flex rounded-full bg-pill px-3 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Now people ask AI</p>
+      <p className="inline-flex rounded-full bg-pill px-3 py-1 font-mono text-[11px] tracking-[0.1em] text-muted">Now people ask AI</p>
       <ul className="mt-5 space-y-2.5">
         {EXAMPLE_QUESTIONS.map((q, i) => (
           <li key={q} className={cx("flex", i % 2 ? "justify-end" : "justify-start")}>
-            <span className={cx("max-w-[85%] rounded-[22px] px-4 py-3 text-[15px] leading-snug", i % 2 ? "rounded-br-md bg-ink text-white" : "rounded-bl-md bg-pill text-fg")}>“{q}”</span>
+            <span className={cx("max-w-[85%] rounded-[22px] px-4 py-3 text-[15px] leading-snug", i % 2 ? "rounded-br-md bg-fg text-ink" : "rounded-bl-md bg-pill text-fg")}>“{q}”</span>
           </li>
         ))}
       </ul>
-      <p className="mt-6 flex items-center gap-2.5 border-t border-line pt-4 font-display text-[15px] font-bold tracking-[-0.01em] text-fg">
+      <p className="mt-6 flex items-center gap-2.5 border-t border-line pt-4 font-display text-[15px] font-medium tracking-[-0.01em] text-fg">
         <span className="size-2.5 rounded-full bg-sun-deep" aria-hidden />
         AI answers with a shortlist. Are you on it?
       </p>

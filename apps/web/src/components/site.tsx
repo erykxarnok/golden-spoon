@@ -21,7 +21,7 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 
 /** "fifty worlds", set heavy and lowercase. */
 export function Wordmark({ inverted = false, className = "text-[21px]" }: { inverted?: boolean; className?: string }) {
-  return <span className={cx("font-display font-extrabold lowercase leading-none tracking-[-0.06em]", inverted ? "text-white" : "text-fg", className)}>fifty worlds</span>;
+  return <span className={cx("font-display font-medium lowercase leading-none tracking-[-0.02em]", inverted ? "text-white" : "text-fg", className)}>fifty worlds</span>;
 }
 
 export function Logo({ inverted = false }: { inverted?: boolean }) {
@@ -56,9 +56,9 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 justify-self-end">
           {/* Wrapper carries the breakpoint: the link's own inline-flex would override `hidden`. */}
           <span className="hidden sm:inline-flex">
-            <Link href={cta.href} className="group/link inline-flex h-11 items-center gap-2.5 rounded-full pl-1 font-display text-[15px] font-bold tracking-[-0.015em] text-fg">
+            <Link href={cta.href} className="group/link inline-flex h-11 items-center gap-2.5 rounded-full pl-1 font-display text-[15px] font-medium tracking-[-0.01em] text-fg">
               {cta.label}
-              <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-[scale] duration-150 ease-out group-hover/link:scale-110 group-active/link:scale-95">
+              <span className="grid size-9 place-items-center rounded-full bg-fg text-ink transition-[scale] duration-150 ease-out group-hover/link:scale-110 group-active/link:scale-95">
                 <Arrow />
               </span>
             </Link>
@@ -87,7 +87,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           <>
             <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-14 pt-16 sm:px-10 md:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-14">
               <Sparkle id="ft-sparkle" className="pointer-events-none absolute right-6 top-8 size-12 rotate-12 sm:right-12 sm:size-16 lg:right-[44%] lg:top-14" />
-              <h2 className="font-display text-[2.6rem] font-black uppercase leading-[0.9] tracking-[-0.03em] sm:text-[3.6rem] lg:text-[4.4rem]">
+              <h2 className="font-display text-[2.6rem] font-medium leading-[0.9] tracking-[-0.02em] sm:text-[3.6rem] lg:text-[4.4rem]">
                 Who does AI
                 <br />
                 recommend <span className="text-sun">instead of you?</span>
@@ -120,7 +120,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           </div>
           {footerCols(primaryCta()).map((c) => (
             <div key={c.title}>
-              <p className="font-display text-[15px] font-bold tracking-[-0.01em] text-white">{c.title}</p>
+              <p className="font-display text-[15px] font-medium tracking-[-0.01em] text-white">{c.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {c.links.map(([label, href]) => (
                   <li key={href}>
@@ -138,7 +138,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
         </p>
         <div aria-hidden className="pointer-events-none relative select-none">
           <MiniPlanet id="ft-planet" tone="bubble" className="absolute right-[7%] top-[-8%] w-[11%] min-w-14 rotate-6" />
-          <p className="-mb-[0.2em] text-center font-display text-[clamp(4.5rem,19.5vw,17.5rem)] font-black lowercase leading-none tracking-[-0.07em] text-white/[0.06]">fifty worlds</p>
+          <p className="-mb-[0.2em] text-center font-display text-[clamp(4.5rem,19.5vw,17.5rem)] font-medium lowercase leading-none tracking-[-0.02em] text-white/[0.06]">fifty worlds</p>
         </div>
       </div>
     </footer>

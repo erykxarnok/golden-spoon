@@ -13,7 +13,7 @@ function CheckNotOpenYet() {
   return (
     <div>
       <Sticker>Opening soon</Sticker>
-      <h2 className="mt-4 font-display text-[1.6rem] font-extrabold leading-tight tracking-[-0.025em]">The free check isn’t open yet</h2>
+      <h2 className="mt-4 font-display text-[1.6rem] font-medium leading-tight tracking-[-0.01em]">The free check isn’t open yet</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
         It will ask Google Gemini your buyers’ questions through the official Gemini API, and it opens as soon as that connection is live. If you’d like an AI visibility audit now, tell us about your business and we’ll reply with what we can do.
       </p>
@@ -41,7 +41,7 @@ export default function InvestigatePage() {
         <JourneySteps current={0} />
         <div className="relative mt-10">
           <Magnifier id="inv-magnifier" className="pointer-events-none absolute -right-2 -top-8 hidden w-24 -rotate-12 sm:block" />
-          <h1 className="max-w-[30rem] font-display text-[2.6rem] font-extrabold leading-[0.98] tracking-[-0.036em] sm:text-[3.6rem]">Tell us about your business</h1>
+          <h1 className="max-w-[30rem] font-display text-[2.6rem] font-medium leading-[0.98] tracking-[-0.02em] sm:text-[3.6rem]">Tell us about your business</h1>
         </div>
         <p className="mt-5 text-[17px] leading-relaxed text-muted">We use this to ask AI the same questions your buyers ask. The free preview takes a few minutes. No account needed.</p>
         <div className="mt-10 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-float)] ring-1 ring-line sm:p-8">

@@ -65,13 +65,13 @@ export function EnquiryForm({ initialService = "", checkOpen = true }: { initial
 
   if (state === "sent") {
     return (
-      <div role="status" className="rounded-[24px] bg-[#e9fbf1] p-6 text-center sm:p-10">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-ink text-white" aria-hidden>
+      <div role="status" className="rounded-[24px] bg-accent/[0.1] p-6 text-center sm:p-10">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-fg text-ink" aria-hidden>
           <svg viewBox="0 0 12 12" className="size-4">
             <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <h3 className="mt-5 font-display text-2xl font-extrabold tracking-[-0.025em]">Thanks, {f.name.split(" ")[0]}. We have your enquiry.</h3>
+        <h3 className="mt-5 font-display text-2xl font-medium tracking-[-0.01em]">Thanks, {f.name.split(" ")[0]}. We have your enquiry.</h3>
         {checkOpen ? (
           <>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
@@ -115,7 +115,7 @@ export function EnquiryForm({ initialService = "", checkOpen = true }: { initial
         </Field>
       </div>
       <fieldset>
-        <legend className="mb-2 font-display text-[14.5px] font-bold tracking-[-0.01em] text-fg">What are you interested in?</legend>
+        <legend className="mb-2 font-display text-[14.5px] font-medium tracking-[-0.01em] text-fg">What are you interested in?</legend>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-invalid={Boolean(errors.service)}>
           {ENQUIRY_SERVICES.map((s, i) => (
             <button
@@ -127,7 +127,7 @@ export function EnquiryForm({ initialService = "", checkOpen = true }: { initial
               onClick={() => set("service", s)}
               className={cx(
                 "rounded-full border-2 px-4 py-2 font-display text-[14px] font-semibold transition-[background-color,border-color,color,scale] duration-150 active:scale-[0.97]",
-                f.service === s ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-muted hover:border-[#bdbdb8] hover:text-fg",
+                f.service === s ? "border-fg bg-fg text-ink" : "border-line-strong bg-surface text-muted hover:border-field hover:text-fg",
               )}
             >
               {SERVICE_LABELS[s]}

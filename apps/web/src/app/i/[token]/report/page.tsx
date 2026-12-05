@@ -31,7 +31,7 @@ function H({ n, id, title, kind }: { n: number; id: string; title: string; kind?
   return (
     <div id={id} className="flex scroll-mt-24 flex-wrap items-center gap-3 border-t border-line pt-10">
       <span className="font-mono text-xs text-accent">{String(n).padStart(2, "0")}</span>
-      <h2 className="font-display text-[1.9rem] font-extrabold leading-tight tracking-[-0.03em] sm:text-[2.3rem]">{title}</h2>
+      <h2 className="font-display text-[1.9rem] font-medium leading-tight tracking-[-0.02em] sm:text-[2.3rem]">{title}</h2>
       {kind && <KindBadge kind={kind} />}
     </div>
   );
@@ -64,7 +64,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
 
         <header>
           <Eyebrow className="mb-0">AI competitor report</Eyebrow>
-          <h1 className="mt-4 font-display text-[2.8rem] font-extrabold leading-[0.96] tracking-[-0.036em] sm:text-[4.4rem]">{r.business.name}</h1>
+          <h1 className="mt-4 font-display text-[2.8rem] font-medium leading-[0.96] tracking-[-0.02em] sm:text-[4.4rem]">{r.business.name}</h1>
           <p className="mt-3 text-muted">
             {r.business.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} · {r.business.industry} · {r.business.country} · category “{r.business.category}”
           </p>
@@ -114,14 +114,14 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             {r.progress && (
               <section id="changes" className="scroll-mt-24 rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-[var(--shadow-soft)] sm:p-8">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h2 className="font-display text-[1.9rem] font-extrabold leading-tight tracking-[-0.03em] sm:text-[2.3rem]">What changed since {new Date(r.progress.previousGeneratedAt).toLocaleDateString()}</h2>
+                  <h2 className="font-display text-[1.9rem] font-medium leading-tight tracking-[-0.02em] sm:text-[2.3rem]">What changed since {new Date(r.progress.previousGeneratedAt).toLocaleDateString()}</h2>
                   <KindBadge kind="calculated" />
                 </div>
                 {!r.progress.sameQuestions && <p className="mt-2 text-sm text-warn">The question set differs from the previous run, so changes are indicative.</p>}
                 <div className="mt-6 grid gap-4 sm:grid-cols-3">
                   <div className="rounded-[18px] bg-surface-2 p-4">
                     <p className="text-xs text-subtle">Your visibility</p>
-                    <p className="mt-1 font-display text-3xl font-black tracking-[-0.03em] tabular-nums">
+                    <p className="mt-1 font-display text-3xl font-medium tracking-[-0.02em] tabular-nums">
                       {r.progress.brandRate.before}% <span className="text-subtle">{"\u2192"}</span> {r.progress.brandRate.after}%
                     </p>
                     <p className={cx("mt-1 text-sm font-medium", r.progress.brandRate.after > r.progress.brandRate.before ? "text-accent" : r.progress.brandRate.after < r.progress.brandRate.before ? "text-danger" : "text-subtle")}>
@@ -145,7 +145,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                 </div>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <div>
-                    <p className="font-display text-[15px] font-bold tracking-[-0.01em]">Competitors (answers naming them)</p>
+                    <p className="font-display text-[15px] font-medium tracking-[-0.01em]">Competitors (answers naming them)</p>
                     <ul className="mt-2 space-y-1 text-sm">
                       {r.progress.competitors.slice(0, 8).map((c) => (
                         <li key={c.name} className="flex justify-between gap-3">
@@ -181,14 +181,14 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             {/* 1 */}
             <section>
               <H n={1} id="summary" title="Executive summary" />
-              <p className="mt-5 font-display text-xl font-bold leading-snug tracking-[-0.015em] text-fg sm:text-2xl">{r.executiveSummary.headline}</p>
+              <p className="mt-5 font-display text-xl font-medium leading-snug tracking-[-0.01em] text-fg sm:text-2xl">{r.executiveSummary.headline}</p>
               {r.heroFinding && (
                 <div className="space mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-float)]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand">Your biggest gap</p>
+                    <p className="font-mono text-[11px] tracking-[0.16em] text-brand">Your biggest gap</p>
                     <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {r.heroFinding.score}</span>
                   </div>
-                  <p className="mt-3 text-balance font-display text-[1.4rem] font-bold leading-snug tracking-[-0.02em]">{r.heroFinding.headline}</p>
+                  <p className="mt-3 text-balance font-display text-[1.4rem] font-medium leading-snug tracking-[-0.01em]">{r.heroFinding.headline}</p>
                   {r.heroFinding.evidence && (
                     <p className="mt-3 border-l-2 border-brand/60 pl-3 text-sm text-white/70">
                       {r.heroFinding.evidence.quote.slice(0, 300)}{" "}
@@ -246,7 +246,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
               <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.4fr]">
                 <Card className="p-6">
                   <p className="text-sm text-subtle">Mentioned in buyer-question answers</p>
-                  <p className="mt-2 font-display text-6xl font-black tracking-[-0.04em] tabular-nums">
+                  <p className="mt-2 font-display text-6xl font-medium tracking-[-0.02em] tabular-nums">
                     {r.brandVisibility.rate}
                     <span className="text-2xl text-subtle">%</span>
                   </p>
@@ -296,7 +296,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
               {r.brandVisibility.brandKnowledge.length > 0 && (
                 <Card className="mt-4 p-5">
                   <div className="flex items-center gap-2">
-                    <p className="font-display text-[15px] font-bold tracking-[-0.01em]">What AI says when asked about you by name</p>
+                    <p className="font-display text-[15px] font-medium tracking-[-0.01em]">What AI says when asked about you by name</p>
                     <KindBadge kind="observed" />
                   </div>
                   <ul className="mt-3 space-y-3">
@@ -334,7 +334,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-t border-line bg-sun/20">
+                      <tr className="border-t border-line bg-sky/[0.12]">
                         <td className="px-5 py-3 font-semibold text-sky-deep">{r.business.name} (you)</td>
                         <td className="tabular-nums">{r.brandVisibility.mentioned}</td>
                         <td className="pr-6">
@@ -475,7 +475,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                   {r.contentGaps.map((g) => (
                     <Card key={g.title} className="p-5">
                       <KindBadge kind={g.kind} />
-                      <p className="mt-3 font-display text-[17px] font-bold tracking-[-0.015em]">{g.title}</p>
+                      <p className="mt-3 font-display text-[17px] font-medium tracking-[-0.01em]">{g.title}</p>
                       <p className="mt-1.5 text-sm text-muted">{g.detail}</p>
                       <ul className="mt-3 space-y-1 text-xs text-subtle">
                         {g.evidence.map((e) => (
@@ -500,7 +500,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                 <ul className="mt-5 space-y-3">
                   {r.weaknesses.map((w) => (
                     <li key={w.quote} className="rounded-[18px] border border-line bg-surface p-4">
-                      <p className="font-display text-[15px] font-bold tracking-[-0.01em]">{w.competitor}</p>
+                      <p className="font-display text-[15px] font-medium tracking-[-0.01em]">{w.competitor}</p>
                       <blockquote className="mt-1.5 border-l-2 border-line-strong pl-3 text-sm text-muted">“{w.quote}”</blockquote>
                       <p className="mt-2 text-xs text-subtle">
                         {PLATFORM[w.platform] ?? w.platform} ·{" "}
@@ -534,10 +534,10 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                           <p className="text-xs text-subtle">
                             #{i + 1} · {o.type === "question" ? `Question · ${INTENT_LABELS[o.intent ?? "best"]}` : "Source"}
                           </p>
-                          <p className="mt-1 font-display text-[16.5px] font-bold tracking-[-0.01em]">{o.title}</p>
+                          <p className="mt-1 font-display text-[16.5px] font-medium tracking-[-0.01em]">{o.title}</p>
                           <p className="mt-1.5 text-sm text-muted">{o.explanation}</p>
                         </div>
-                        <span className="flex-none rounded-full bg-sun px-3 py-1 font-display text-lg font-black tabular-nums text-ink">{o.score}</span>
+                        <span className="flex-none rounded-full bg-sun px-3 py-1 font-display text-lg font-medium tabular-nums text-ink">{o.score}</span>
                       </div>
                       <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                         {(
@@ -581,7 +581,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                   <Card key={a.id} className="p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs text-accent">{a.id.toUpperCase()}</span>
-                      <p className="font-display text-[17px] font-bold tracking-[-0.015em]">{a.title}</p>
+                      <p className="font-display text-[17px] font-medium tracking-[-0.01em]">{a.title}</p>
                       <span className={cx("rounded-full border px-2 py-0.5 text-[11px]", a.effort === "low" ? "border-accent/40 text-accent" : a.effort === "medium" ? "border-line-strong text-muted" : "border-warn/40 text-warn")}>{a.effort} effort</span>
                     </div>
                     <p className="mt-2 text-sm text-subtle">Why: {a.why}</p>
@@ -619,7 +619,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                 {r.plan30.map((w) => (
                   <Card key={w.week} className="p-5">
                     <p className="font-mono text-xs text-accent">{w.week}</p>
-                    <p className="mt-1 font-display text-[17px] font-bold tracking-[-0.015em]">{w.focus}</p>
+                    <p className="mt-1 font-display text-[17px] font-medium tracking-[-0.01em]">{w.focus}</p>
                     <ul className="mt-3 space-y-2 text-sm text-muted">
                       {w.tasks.map((t, i) => (
                         <li key={i} className="flex gap-2">
@@ -635,7 +635,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             </section>
 
             <section id="limitations" className="scroll-mt-24 border-t border-line pt-10">
-              <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">Limitations</h2>
+              <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Limitations</h2>
               <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-subtle">
                 {r.limitations.map((l) => (
                   <li key={l}>{l}</li>

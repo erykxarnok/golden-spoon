@@ -17,11 +17,11 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
   const back = `/admin/enquiries${status ? `?status=${status}` : ""}`;
   return (
     <AdminShell active="/admin/enquiries" msg={sp.msg}>
-      <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">Service enquiries</h1>
+      <h1 className="font-display text-[2rem] font-medium leading-tight tracking-[-0.02em]">Service enquiries</h1>
       <p className="mt-1 text-sm text-muted">From the form on /services. Contact details are only for replying; delete on request.</p>
       <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {["all", ...ENQUIRY_STATUSES].map((f) => (
-          <Link key={f} href={f === "all" ? "/admin/enquiries" : `/admin/enquiries?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-ink bg-ink text-white" : "border-line-strong text-muted hover:text-fg"}`}>
+          <Link key={f} href={f === "all" ? "/admin/enquiries" : `/admin/enquiries?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-fg bg-fg text-ink" : "border-line-strong text-muted hover:text-fg"}`}>
             {f.replace("_", " ")}
           </Link>
         ))}

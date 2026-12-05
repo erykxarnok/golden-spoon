@@ -31,7 +31,7 @@ export default function ServicesPage() {
       </section>
 
       <section id="process" className="scroll-mt-20 px-2 sm:px-3">
-        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-white">
+        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-surface-3">
           <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-20 sm:px-6 md:grid-cols-[0.85fr_1.3fr] md:py-28">
             <div className="md:sticky md:top-28 md:self-start">
               <SectionHeading
@@ -54,7 +54,7 @@ export default function ServicesPage() {
                 <span className="size-2 rounded-full bg-sun" aria-hidden />
                 Talk to us
               </p>
-              <h2 className="font-display text-[2.3rem] font-extrabold leading-[0.98] tracking-[-0.036em] sm:text-[3.25rem]">
+              <h2 className="font-display text-[2.3rem] font-medium leading-[0.98] tracking-[-0.02em] sm:text-[3.25rem]">
                 Tell us where you want <span className="text-sun">to be recommended.</span>
               </h2>
               <ol className="mt-10 space-y-5 text-[15px] text-white/75">
@@ -64,9 +64,9 @@ export default function ServicesPage() {
                   ["A written proposal", "with fixed scope, price and timeline. Nothing starts before you approve it."],
                 ].map(([t, d], i) => (
                   <li key={t} className="flex gap-4">
-                    <span className={`grid size-9 flex-none place-items-center rounded-full font-display text-[15px] font-black text-ink ${["bg-sun", "bg-bubble", "bg-mint"][i]}`}>{i + 1}</span>
+                    <span className={`grid size-9 flex-none place-items-center rounded-full font-display text-[15px] font-medium text-ink ${["bg-sun", "bg-bubble", "bg-mint"][i]}`}>{i + 1}</span>
                     <p className="pt-1.5">
-                      <span className="font-display font-bold text-white">{t}</span> {d}
+                      <span className="font-display font-medium text-white">{t}</span> {d}
                     </p>
                   </li>
                 ))}

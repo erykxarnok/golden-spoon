@@ -37,7 +37,7 @@ export default function PricingPage() {
         {open ? <PricingCards /> : <PricingCards cta="Request an audit" href="/services?service=audit#enquire" />}
         <PricingNotes />
 
-        <h2 className="mt-24 text-center font-display text-[2rem] font-extrabold leading-none tracking-[-0.036em] sm:text-[2.6rem]">Compare packages</h2>
+        <h2 className="mt-24 text-center font-display text-[2rem] font-medium leading-none tracking-[-0.02em] sm:text-[2.6rem]">Compare packages</h2>
         <p className="mt-3 text-center text-[13px] text-subtle sm:hidden">Scroll the table sideways to see every package.</p>
         {/* Focusable, so keyboard users can scroll it too. On phones the row labels stay put while the packages scroll. */}
         <div tabIndex={0} role="region" aria-label="Package comparison" className="mt-5 overflow-x-auto rounded-[var(--radius-card)] bg-surface ring-1 ring-line sm:mt-8">
@@ -46,8 +46,8 @@ export default function PricingPage() {
               <tr className="text-left">
                 <th className="bg-pill px-5 py-4 font-display text-[13px] font-semibold text-muted max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:w-[136px] max-sm:border-r max-sm:border-line max-sm:px-4">What you get</th>
                 {PACKAGE_LIST.map((p) => (
-                  <th key={p.id} className={p.id === "agency" ? "bg-sun px-5 py-4" : "bg-pill px-5 py-4"}>
-                    <span className="block font-display text-[16px] font-extrabold tracking-[-0.015em] text-fg">{p.name}</span>
+                  <th key={p.id} className={p.id === "agency" ? "golden px-5 py-4" : "bg-pill px-5 py-4"}>
+                    <span className="block font-display text-[16px] font-medium tracking-[-0.01em] text-fg">{p.name}</span>
                     <span className={p.id === "agency" ? "block font-normal text-ink" : "block font-normal text-subtle"}>${p.priceUsd}</span>
                   </th>
                 ))}
@@ -58,7 +58,7 @@ export default function PricingPage() {
                 <tr key={label}>
                   <td className="border-t border-line bg-surface px-5 py-3.5 text-muted max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:border-r max-sm:px-4">{label}</td>
                   {PACKAGE_LIST.map((p) => (
-                    <td key={p.id} className={p.id === "agency" ? "border-t border-line bg-[#fff8d6] px-5 py-3.5 font-medium text-fg" : "border-t border-line px-5 py-3.5 text-fg"}>
+                    <td key={p.id} className={p.id === "agency" ? "border-t border-line bg-sun/[0.08] px-5 py-3.5 font-medium text-fg" : "border-t border-line px-5 py-3.5 text-fg"}>
                       {fn(p)}
                     </td>
                   ))}
@@ -77,7 +77,7 @@ export default function PricingPage() {
           ].map((n, i) =>
             n ? (
               <div key={n[0]} className="rounded-[24px] bg-surface-2 p-6">
-                <p className="flex items-center gap-2.5 font-display text-[16px] font-extrabold tracking-[-0.015em] text-fg">
+                <p className="flex items-center gap-2.5 font-display text-[16px] font-medium tracking-[-0.01em] text-fg">
                   <span className={`size-2.5 rounded-full ${n[2]}`} aria-hidden />
                   {n[0]}
                 </p>
@@ -85,7 +85,7 @@ export default function PricingPage() {
               </div>
             ) : (
               <div key={i} className="rounded-[24px] bg-surface-2 p-6">
-                <p className="flex items-center gap-2.5 font-display text-[16px] font-extrabold tracking-[-0.015em] text-fg">
+                <p className="flex items-center gap-2.5 font-display text-[16px] font-medium tracking-[-0.01em] text-fg">
                   <span className="size-2.5 rounded-full bg-sky" aria-hidden />
                   Want the work done for you?
                 </p>

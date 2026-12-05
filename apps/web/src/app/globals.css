@@ -1,64 +1,68 @@
 @import "tailwindcss";
 
 /*
- * Fifty Worlds design tokens: "Bold Play". Rules and reasons: docs/design/0002-bold-play.md.
- * White paper and near-black ink carry every page. Five bright colours (sun, bubble, sky, mint, lilac) are for
- * cards, stickers, tags and illustrations, always with full-strength ink text on them (never muted grey: on sky it
- * fails contrast). Headlines are Inter Tight at 800-900 with tight tracking; reading text is Geist. Status colours
- * (accent, danger, warn, info) keep their meaning in reports.
- * Contrast (WCAG 2, checked): fg 18.4:1 on white; muted 8.7:1; subtle 5.4:1 (4.9:1 on surface-2, 4.6:1 on pill);
- * ink on sun 14.0:1, bubble 10.6:1, sky 5.1:1, mint 12.8:1, lilac 10.7:1; white on sky-deep 6.0:1;
- * sun on ink 14.0:1; accent 5.8:1 and danger 5.5:1 on white. Form-field borders (`field`) 3.5:1 on white.
+ * Fifty Worlds design tokens: "Night Desk". Rules and reasons: docs/design/0003-night-desk.md.
+ * A near-black page with dark grey rounded cards, white text in Outfit at regular and medium weights, sentence case,
+ * thin oversized numerals, and one golden-yellow gradient for the thing that matters most on a screen. Bright
+ * colours (sun, bubble, sky, mint, tangerine) are for dots, tags, stickers and illustrations, always with ink
+ * (#141414) text on them. Selected and primary states are white with dark text, like a lit-up button.
+ * Contrast (WCAG 2, checked with scratch cr.py): fg 15.1:1 on surface; muted 8.4:1; subtle 5.5:1 on surface,
+ * 4.75:1 on surface-3; ink on sun 12.3:1, bubble 8.3:1, sky 5.4:1, mint 9.8:1, tangerine 9.0:1; sky-text 7.5:1,
+ * accent 9.1:1, danger 7.2:1, warn 9.1:1 on surface. Form-field borders (`field`) 4.0:1 on surface, 3.45:1 on surface-3.
  */
 @theme {
-  --color-bg: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-2: #f4f4f2;
-  --color-surface-3: #e9e9e6;
-  --color-pill: #ededeb;
-  --color-pill-hover: #e1e1de;
-  --color-line: #e7e7e4;
-  --color-line-strong: #d2d2ce;
-  /* Borders that identify a form field: 3.5:1 on white, 3.2:1 on surface-2 (WCAG 1.4.11 asks 3:1). */
-  --color-field: #8a8a85;
-  --color-orbit: #d6d6d2;
-  --color-fg: #141414;
-  --color-muted: #4b4b50;
-  --color-subtle: #6a6a70;
+  --color-bg: #0b0b0c;
+  --color-surface: #1e1e21;
+  --color-surface-2: #161618;
+  --color-surface-3: #2a2a2e;
+  --color-pill: #28282c;
+  --color-pill-hover: #333338;
+  --color-line: #2c2c30;
+  --color-line-strong: #3e3e44;
+  /* Borders that identify a form field: 4.0:1 on surface, 3.45:1 on surface-3 (WCAG 1.4.11 asks 3:1). */
+  --color-field: #7c7c84;
+  --color-orbit: #3a3a40;
+  --color-fg: #f4f4f2;
+  --color-muted: #b8b8be;
+  --color-subtle: #94949c;
+  /* Dark text for bright fills (sun, bubble, sky, mint, tangerine, white buttons). */
   --color-ink: #141414;
   --color-ink-2: #1f1f22;
   --color-ink-line: #313136;
 
-  /* The playful layer. Ink text only on these. */
-  --color-sun: #ffe03b;
-  --color-sun-deep: #ffcf0f;
-  --color-bubble: #ffa9ea;
-  --color-bubble-deep: #ff8ade;
-  --color-sky: #5d7dff;
-  --color-sky-deep: #3a54e0;
-  --color-mint: #86ebb7;
-  --color-lilac: #cbbcff;
+  /* The bright layer. Ink text only on these. */
+  --color-sun: #f6d04d;
+  --color-sun-hi: #fbe58a;
+  --color-sun-deep: #f1c43f;
+  --color-bubble: #f28ad9;
+  --color-bubble-deep: #ec6fcd;
+  --color-sky: #5b84ff;
+  /* "You" in text and bars on dark: 7.5:1 on surface. */
+  --color-sky-deep: #8eabff;
+  --color-mint: #3dd68c;
+  --color-tangerine: #ff9f2e;
 
-  /* Brand light on dark panels (the "Your biggest gap" cards, progress dots): sun with ink text. */
-  --color-brand: #ffe03b;
-  --color-brand-dim: #ffd30f;
+  /* The golden card and the main action on dark panels: sun with ink text. */
+  --color-brand: #f6d04d;
+  --color-brand-dim: #f1c43f;
   --color-brand-ink: #141414;
 
-  /* Meaning, not decoration. */
-  --color-accent: #0b7458;
-  --color-accent-fill: #12a37f;
-  --color-danger: #c4320a;
-  --color-warn: #a15c07;
-  --color-info: #2652c9;
+  /* Meaning, not decoration. Lightened for dark surfaces. */
+  --color-accent: #4fd69c;
+  --color-accent-fill: #1fa45b;
+  --color-danger: #ff8a6b;
+  --color-warn: #f2b54a;
+  --color-info: #8eabff;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter-tight), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-outfit), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --radius-card: 28px;
+  --radius-card: 30px;
   --radius-panel: 40px;
-  --shadow-soft: 0 1px 2px rgb(20 20 20 / 0.05);
-  --shadow-float: 0 1px 2px rgb(20 20 20 / 0.05), 0 28px 56px -28px rgb(20 20 20 / 0.28);
+  /* On black, depth comes from a faint lit top edge rather than a shadow. */
+  --shadow-soft: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 60px -30px rgb(0 0 0 / 0.8);
 
   /* One easing for the whole site: fast start, soft landing. Also what Tailwind's `ease-out` uses. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -71,7 +75,7 @@
 /* Element defaults sit in the base layer, so Tailwind utilities (tracking, colours) can override them. */
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   html {
@@ -87,11 +91,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Inter Tight's word space is narrow; tight tracking narrows it further, so headings get a little back. */
+  /* Outfit headings: regular to medium weight, close to normal tracking, sentence case. */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    word-spacing: 0.04em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
 
   h1, h2 {
@@ -104,13 +108,17 @@
   }
 
   :focus-visible {
-    outline: 2.5px solid var(--color-ink);
+    outline: 2.5px solid var(--color-fg);
     outline-offset: 3px;
     border-radius: 10px;
   }
 
   .dark-panel :focus-visible {
     outline-color: var(--color-sun);
+  }
+
+  .golden :focus-visible {
+    outline-color: var(--color-ink);
   }
 
   /* Instant tap response on touch screens: no double-tap zoom delay, no grey flash. */
@@ -144,32 +152,45 @@
   [data-reveal] { transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
   [data-reveal].reveal-wait { opacity: 0; transform: translateY(18px); transition: none; }
 
-  /* Dark panel: flat ink with faint dashed orbits, painted once from a static SVG. Footer, enquiry, report highlights. */
+  /*
+   * Raised panel: a lighter dark card with faint dashed orbits, painted once from a static SVG, and a lit top edge.
+   * Footer, the featured package, "Your biggest gap".
+   */
   .space {
-    background-color: var(--color-ink);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23ffffff' stroke-opacity='0.11' stroke-width='1.4' stroke-dasharray='3 9'%3E%3Ccircle cx='500' cy='500' r='170'/%3E%3Ccircle cx='500' cy='500' r='290'/%3E%3Ccircle cx='500' cy='500' r='410'/%3E%3Ccircle cx='500' cy='500' r='495'/%3E%3C/svg%3E");
+    background-color: #1c1c1f;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='1.4' stroke-dasharray='3 9'%3E%3Ccircle cx='500' cy='500' r='170'/%3E%3Ccircle cx='500' cy='500' r='290'/%3E%3Ccircle cx='500' cy='500' r='410'/%3E%3Ccircle cx='500' cy='500' r='495'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-size: min(1100px, 140%) auto;
     background-position: 92% 30%;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.05);
   }
 
-  /* Light sections with the same dashed orbits, in ink. */
+  /* Sections with the same dashed orbits, in faint white. */
   .orbits-light {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23141414' stroke-opacity='0.13' stroke-width='1.4' stroke-dasharray='3 9'%3E%3Ccircle cx='500' cy='500' r='170'/%3E%3Ccircle cx='500' cy='500' r='290'/%3E%3Ccircle cx='500' cy='500' r='410'/%3E%3Ccircle cx='500' cy='500' r='495'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23ffffff' stroke-opacity='0.1' stroke-width='1.4' stroke-dasharray='3 9'%3E%3Ccircle cx='500' cy='500' r='170'/%3E%3Ccircle cx='500' cy='500' r='290'/%3E%3Ccircle cx='500' cy='500' r='410'/%3E%3Ccircle cx='500' cy='500' r='495'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-size: min(1100px, 150%) auto;
     background-position: 50% 40%;
   }
 
-  /* Text highlighter: a sun-coloured stroke behind a phrase, slightly tilted, like a marker. */
+  /* The golden card: one per screen at most, for the thing that matters most. Ink text on it (11.2:1 or better). */
+  .golden {
+    background-color: var(--color-sun);
+    background-image: linear-gradient(160deg, var(--color-sun-hi) 0%, var(--color-sun) 55%, var(--color-sun-deep) 100%);
+    color: var(--color-ink);
+  }
+
+  /* Text highlighter: a sun-coloured stroke behind a phrase. Text inside it turns ink so it stays readable. */
   .marker {
-    background: linear-gradient(transparent 58%, var(--color-sun) 58%, var(--color-sun) 92%, transparent 92%);
-    padding: 0 0.08em;
+    background: linear-gradient(transparent 12%, var(--color-sun) 12%, var(--color-sun) 92%, transparent 92%);
+    color: var(--color-ink);
+    border-radius: 0.18em;
+    padding: 0 0.12em;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
 
-  .prose-legal h2 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin-top: 2.75rem; margin-bottom: 0.7rem; color: var(--color-fg); scroll-margin-top: 6.5rem; }
+  .prose-legal h2 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; margin-top: 2.75rem; margin-bottom: 0.7rem; color: var(--color-fg); scroll-margin-top: 6.5rem; }
   .prose-legal code { font-family: var(--font-mono); font-size: 0.86em; background: var(--color-pill); padding: 0.1em 0.4em; border-radius: 6px; }
   .prose-legal strong { color: var(--color-fg); }
   .prose-legal p, .prose-legal li { color: var(--color-muted); line-height: 1.75; font-size: 0.975rem; }
@@ -177,6 +198,12 @@
   .prose-legal p + p { margin-top: 0.75rem; }
   .prose-legal a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-sun-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 }
+
+/* On the golden card the main action is ink and the outline is ink, so both read on yellow. Unlayered to beat utilities. */
+.golden .btn-primary { background-color: var(--color-ink); color: #fff; }
+.golden .btn-primary:hover { background-color: #2a2a2e; }
+.golden .btn-outline { border-color: var(--color-ink); color: var(--color-ink); }
+.golden .btn-outline:hover { background-color: var(--color-ink); color: #fff; }
 
 /* FAQ answers open and close smoothly where the browser can animate to `auto` height; elsewhere they snap. */
 @supports (interpolate-size: allow-keywords) {
@@ -212,7 +239,19 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
+/* Reports print on white paper: the dark tokens swap back to light ones for print only. */
 @media print {
+  :root {
+    color-scheme: light;
+    --color-bg: #ffffff; --color-surface: #ffffff; --color-surface-2: #f4f4f2; --color-surface-3: #e9e9e6;
+    --color-pill: #ededeb; --color-pill-hover: #e1e1de; --color-line: #e2e2de; --color-line-strong: #cfcfca;
+    --color-field: #8a8a85; --color-orbit: #d6d6d2; --color-fg: #141414; --color-muted: #4b4b50; --color-subtle: #6a6a70;
+    --color-sky-deep: #3a54e0; --color-accent: #0b7458; --color-danger: #c4320a; --color-warn: #a15c07; --color-info: #2652c9;
+  }
   html, body { background: #fff !important; color: #111 !important; }
+  .space { background-color: #f4f4f2 !important; background-image: none !important; box-shadow: none !important; color: #111 !important; }
+  .space * { color: inherit !important; }
+  /* White pills turn near-black in print, so their ink text turns white. */
+  .bg-fg.text-ink { color: #fff !important; }
   .no-print { display: none !important; }
 }

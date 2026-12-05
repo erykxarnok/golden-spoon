@@ -24,7 +24,7 @@ const DELIVERABLES = [
   { t: "Plans and re-checks", d: "A transparent priority score, 7-day and 30-day plans, a PDF, and automatic re-checks that show what changed.", k: "recommendation" as const },
 ];
 
-const NUMBER_TONES = ["bg-sun", "bg-bubble", "bg-sky", "bg-lilac", "bg-mint", "bg-ink text-white"];
+const NUMBER_TONES = ["bg-sun", "bg-bubble", "bg-sky", "bg-tangerine", "bg-mint", "bg-fg"];
 
 export default function Home() {
   const open = freeCheckOpen();
@@ -33,17 +33,17 @@ export default function Home() {
       {/* Hero: a giant promise with Orbi in the middle of it, then what an audit shows, as a fan of cards. */}
       <section className="relative overflow-clip">
         <div className="mx-auto grid max-w-[1240px] gap-x-12 px-4 pt-6 sm:px-6 sm:pt-10 lg:grid-cols-[1fr_minmax(0,25rem)] lg:pt-10">
-          <p className="relative z-10 font-display text-[19px] font-bold leading-[1.08] tracking-[-0.03em] text-fg sm:text-[24px] lg:col-start-1 lg:row-start-1">
+          <p className="relative z-10 font-display text-[19px] font-medium leading-[1.08] tracking-[-0.02em] text-fg sm:text-[24px] lg:col-start-1 lg:row-start-1">
             Does AI recommend you,
             <br />
             or your competitor?
           </p>
 
-          <h1 className="relative z-0 mx-auto mt-[0.62em] w-fit font-display text-[clamp(4.25rem,20vw,13rem)] font-black uppercase leading-[0.8] tracking-[-0.04em] text-fg lg:col-span-2 lg:row-start-2 lg:mt-[0.3em]">
+          <h1 className="relative z-0 mx-auto mt-[0.62em] w-fit font-display text-[clamp(4.25rem,20vw,13rem)] font-light leading-[0.84] tracking-[-0.035em] text-fg lg:col-span-2 lg:row-start-2 lg:mt-[0.3em]">
             <span className="sr-only">Be the answer AI gives your buyers</span>
             <span aria-hidden className="block">
               {/* Orbi stands in the gap between the words, with the orbits centred on it. */}
-              <span className="grid grid-cols-[auto_1fr_auto]">
+              <span className="grid grid-cols-[auto_minmax(1.45em,1fr)_auto]">
                 <span>Be</span>
                 <span className="relative">
                   <Orbits className="pointer-events-none absolute left-1/2 top-[0.3em] -z-10 w-[4.6em] -translate-x-1/2 -translate-y-1/2" />
@@ -70,7 +70,7 @@ export default function Home() {
                 <ButtonLink href="/services?service=audit#enquire" size="xl" className="-rotate-[4deg] hover:rotate-0">
                   Request an audit <Arrow className="size-4" />
                 </ButtonLink>
-                <Link href="#how-it-works" className="group/link inline-flex items-center gap-1.5 rounded-full font-display text-[15px] font-bold text-fg underline decoration-sun-deep decoration-[3px] underline-offset-[6px]">
+                <Link href="#how-it-works" className="group/link inline-flex items-center gap-1.5 rounded-full font-display text-[15px] font-medium text-fg underline decoration-sun-deep decoration-[3px] underline-offset-[6px]">
                   How it works
                 </Link>
               </div>
@@ -85,7 +85,7 @@ export default function Home() {
 
         <div className="mx-auto mt-14 max-w-[1240px] px-4 sm:px-6">
           <div className="flex flex-col gap-2 rounded-[28px] bg-pill px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:rounded-full sm:px-8">
-            <p className="font-display text-[15px] font-bold tracking-[-0.01em] text-fg">
+            <p className="font-display text-[15px] font-medium tracking-[-0.01em] text-fg">
               Measured today: <span className="marker">Google Gemini</span>, through the official Gemini API
             </p>
             <p className="text-[13px] leading-relaxed text-muted sm:max-w-md sm:text-right">
@@ -116,8 +116,8 @@ export default function Home() {
         <div className="mt-16 grid gap-4 md:grid-cols-3" data-reveal>
           {SHIFT.map((s) => (
             <div key={s.n} className={cx("flex flex-col rounded-[var(--radius-card)] p-7 text-ink sm:p-8", s.bg)}>
-              <p className="font-display text-[3.5rem] font-black leading-none tracking-[-0.05em]">{s.n}</p>
-              <h3 className="mt-10 font-display text-[1.6rem] font-extrabold leading-[1.05] tracking-[-0.028em]">{s.t}</h3>
+              <p className="font-display text-[4rem] font-extralight leading-none tracking-[-0.03em]">{s.n}</p>
+              <h3 className="mt-10 font-display text-[1.6rem] font-medium leading-[1.05] tracking-[-0.01em]">{s.t}</h3>
               <p className="mt-2.5 text-[15px] leading-relaxed">{s.d}</p>
             </div>
           ))}
@@ -126,7 +126,7 @@ export default function Home() {
 
       {/* What we do */}
       <section id="what-we-do" className="scroll-mt-20 px-2 sm:px-3">
-        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-white">
+        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-surface-3">
           <div className="mx-auto max-w-[1240px] px-4 py-20 sm:px-6 md:py-28">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-reveal>
               <SectionHeading eyebrow="What we do" dot="sky" title="Visible, understood, trusted, recommended." sub="Four capabilities, from measuring where you stand to growing what AI says about you." />
@@ -157,13 +157,13 @@ export default function Home() {
                 <KindBadge kind="interpretation" />
                 <KindBadge kind="recommendation" />
               </div>
-              <Link href="/methodology" className="group/link mt-6 inline-flex items-center gap-1.5 rounded-full font-display text-[15px] font-bold text-fg underline decoration-sun-deep decoration-[3px] underline-offset-[6px]">
+              <Link href="/methodology" className="group/link mt-6 inline-flex items-center gap-1.5 rounded-full font-display text-[15px] font-medium text-fg underline decoration-sun-deep decoration-[3px] underline-offset-[6px]">
                 Read the methodology <Arrow />
               </Link>
             </div>
           </div>
 
-          <div className="orbits-light relative mt-14 rounded-[32px] bg-sky px-3 py-8 sm:rounded-[var(--radius-panel)] sm:px-10 sm:py-14 lg:px-14" data-reveal>
+          <div className="orbits-light relative mt-14 rounded-[32px] bg-surface-2 ring-1 ring-line px-3 py-8 sm:rounded-[var(--radius-panel)] sm:px-10 sm:py-14 lg:px-14" data-reveal>
             <Sparkle id="aud-sparkle" className="pointer-events-none absolute -right-1 -top-8 w-16 rotate-12 sm:-right-5 sm:-top-10 sm:w-24" />
             <MiniPlanet id="aud-planet" tone="mint" className="pointer-events-none absolute -bottom-8 -left-3 w-24 -rotate-6 sm:-bottom-10 sm:-left-6 sm:w-36" />
             <div className="relative grid items-start gap-5 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
@@ -177,8 +177,8 @@ export default function Home() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
             {DELIVERABLES.map((d, i) => (
               <div key={d.t} className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-7">
-                <span className={cx("grid size-11 place-items-center rounded-full font-display text-[15px] font-extrabold tabular-nums", NUMBER_TONES[i])}>{i + 1}</span>
-                <h3 className="mt-7 font-display text-[1.35rem] font-extrabold leading-tight tracking-[-0.025em]">{d.t}</h3>
+                <span className={cx("grid size-11 place-items-center rounded-full font-display text-[15px] font-medium tabular-nums text-ink", NUMBER_TONES[i])}>{i + 1}</span>
+                <h3 className="mt-7 font-display text-[1.35rem] font-medium leading-tight tracking-[-0.01em]">{d.t}</h3>
                 <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted">{d.d}</p>
                 <div className="mt-6">
                   <KindBadge kind={d.k} />
@@ -191,7 +191,7 @@ export default function Home() {
 
       {/* How it works */}
       <section id="how-it-works" className="scroll-mt-20 px-2 sm:px-3">
-        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-white">
+        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-surface-3">
           <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-20 sm:px-6 md:grid-cols-[0.85fr_1.3fr] md:py-28">
             <div className="md:sticky md:top-28 md:self-start" data-reveal>
               <SectionHeading eyebrow="How it works" dot="mint" title="Measure, fix, measure again." sub="The same buyer questions before and after, so progress is something you can check, not something we claim." />
@@ -236,7 +236,7 @@ export default function Home() {
 
       {/* Services & pricing */}
       <section id="pricing" className="scroll-mt-20 px-2 sm:px-3">
-        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-white">
+        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-surface-3">
           <div className="mx-auto max-w-[1240px] px-4 py-20 sm:px-6 md:py-28">
             <div data-reveal>
               <SectionHeading
@@ -260,7 +260,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-24 sm:px-6 md:grid-cols-[0.85fr_1.3fr] md:py-32">
           <div data-reveal>
             <SectionHeading eyebrow="FAQ" dot="sky" title="Questions, answered." />
-            <Link href="/faq" className="group/link mt-6 inline-flex items-center gap-1.5 rounded-full font-display text-[15px] font-bold text-fg underline decoration-sun-deep decoration-[3px] underline-offset-[6px]">
+            <Link href="/faq" className="group/link mt-6 inline-flex items-center gap-1.5 rounded-full font-display text-[15px] font-medium text-fg underline decoration-sun-deep decoration-[3px] underline-offset-[6px]">
               See all questions <Arrow />
             </Link>
           </div>

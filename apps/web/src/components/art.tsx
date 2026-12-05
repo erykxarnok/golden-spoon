@@ -285,9 +285,9 @@ export function CheckBadge({ id = "check", className, style }: ArtProps) {
 }
 
 /** Another world: a small planet with a ring. */
-export function MiniPlanet({ id = "planet", className, style, tone = "lilac" }: ArtProps & { tone?: "lilac" | "bubble" | "mint" }) {
+export function MiniPlanet({ id = "planet", className, style, tone = "tangerine" }: ArtProps & { tone?: "tangerine" | "bubble" | "mint" }) {
   const u = (s: string) => `${id}-${s}`;
-  const tones = { lilac: ["#efe9ff", "#cbbcff", "#9277f0"], bubble: ["#ffe3f7", "#ffa9ea", "#e86ccc"], mint: ["#dcfdeb", "#86ebb7", "#38b37a"] }[tone];
+  const tones = { tangerine: ["#ffe2bd", "#ff9f2e", "#d9700a"], bubble: ["#ffe3f7", "#ffa9ea", "#e86ccc"], mint: ["#dcfdeb", "#86ebb7", "#38b37a"] }[tone];
   return (
     <svg viewBox="0 0 140 110" className={cx("overflow-visible", className)} style={style} aria-hidden>
       <defs>

@@ -177,7 +177,7 @@ export function InvestigationForm() {
           {competitors.map((c) => (
             <span key={c} className="inline-flex items-center gap-1 rounded-full bg-pill py-1 pl-3 pr-1 text-sm font-medium">
               {c}
-              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-6 place-items-center rounded-full text-subtle hover:bg-white hover:text-fg" aria-label={`Remove ${c}`}>
+              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-6 place-items-center rounded-full text-subtle hover:bg-surface-3 hover:text-fg" aria-label={`Remove ${c}`}>
                 ×
               </button>
             </span>

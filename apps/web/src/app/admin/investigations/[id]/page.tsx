@@ -31,7 +31,7 @@ export default async function AdminInvestigation({ params, searchParams }: { par
     <AdminShell active="" msg={sp.msg} link={sp.link}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">{inv.business_name}</h1>
+          <h1 className="font-display text-[2rem] font-medium leading-tight tracking-[-0.02em]">{inv.business_name}</h1>
           <p className="text-sm text-subtle">
             {inv.website_url} · created {inv.created_at.toISOString().slice(0, 16).replace("T", " ")} · <span className="font-mono">{id}</span>
           </p>
@@ -53,7 +53,7 @@ export default async function AdminInvestigation({ params, searchParams }: { par
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="overflow-x-auto p-4">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Input</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Input</h2>
           <dl className="mt-2 grid grid-cols-[120px_1fr] gap-y-1 text-sm">
             {(["industry", "country", "description"] as const).map((k) => (
               <div key={k} className="contents">
@@ -68,7 +68,7 @@ export default async function AdminInvestigation({ params, searchParams }: { par
           </dl>
         </Card>
         <Card className="overflow-x-auto p-4">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Jobs</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Jobs</h2>
           <table className="mt-2 w-full text-sm">
             <thead>
               <tr>
@@ -95,7 +95,7 @@ export default async function AdminInvestigation({ params, searchParams }: { par
           </table>
         </Card>
         <Card className="overflow-x-auto p-4">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Orders</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Orders</h2>
           <table className="mt-2 w-full text-sm">
             <tbody>
               {orders.map((o) => (
@@ -113,7 +113,7 @@ export default async function AdminInvestigation({ params, searchParams }: { par
           {orders.length === 0 && <p className="text-sm text-subtle">No orders.</p>}
         </Card>
         <Card className="overflow-x-auto p-4">
-          <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">Reports & access links</h2>
+          <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">Reports & access links</h2>
           <ul className="mt-2 space-y-1 text-sm text-muted">
             {reports.map((r) => (
               <li key={r.id}>
@@ -132,7 +132,7 @@ export default async function AdminInvestigation({ params, searchParams }: { par
       </div>
 
       <Card className="mt-4 overflow-x-auto p-4">
-        <h2 className="font-display text-[17px] font-bold tracking-[-0.015em]">AI queries ({queries.length})</h2>
+        <h2 className="font-display text-[17px] font-medium tracking-[-0.01em]">AI queries ({queries.length})</h2>
         <table className="mt-2 w-full text-sm">
           <thead>
             <tr>

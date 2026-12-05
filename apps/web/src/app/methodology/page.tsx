@@ -74,7 +74,7 @@ export default function MethodologyPage() {
         </ul>
         <div className="not-prose mt-6 grid gap-4 rounded-[24px] bg-surface-2 p-5 sm:grid-cols-2 sm:p-6">
           <table className="w-full text-sm">
-            <caption className="mb-2 text-left font-display text-[13px] font-bold text-fg">Source accessibility</caption>
+            <caption className="mb-2 text-left font-display text-[13px] font-medium text-fg">Source accessibility</caption>
             <tbody>
               {(Object.entries(SCORING_CONFIG.accessibility) as [SourceType, number][]).map(([k, v]) => (
                 <tr key={k} className="border-t border-line">
@@ -85,7 +85,7 @@ export default function MethodologyPage() {
             </tbody>
           </table>
           <table className="w-full text-sm">
-            <caption className="mb-2 text-left font-display text-[13px] font-bold text-fg">Buyer intent weight</caption>
+            <caption className="mb-2 text-left font-display text-[13px] font-medium text-fg">Buyer intent weight</caption>
             <tbody>
               {(Object.entries(INTENT_WEIGHTS) as [Intent, number][]).map(([k, v]) => (
                 <tr key={k} className="border-t border-line">
@@ -111,7 +111,7 @@ export default function MethodologyPage() {
       </article>
       <nav aria-label="On this page" className="hidden lg:block">
         <div className="sticky top-28 rounded-[24px] bg-surface-2 p-6">
-          <p className="font-display text-[15px] font-extrabold tracking-[-0.01em]">On this page</p>
+          <p className="font-display text-[15px] font-medium tracking-[-0.01em]">On this page</p>
           <ol className="mt-4 space-y-1 text-sm">
             {[
               ["scope", "What we measure"],
@@ -123,7 +123,7 @@ export default function MethodologyPage() {
               ["limits", "What we do not claim"],
             ].map(([id, label]) => (
               <li key={id}>
-                <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-white hover:text-fg">
+                <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-surface-3 hover:text-fg">
                   {label}
                 </a>
               </li>
