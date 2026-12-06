@@ -3,7 +3,6 @@ import { PageShell } from "@/components/site";
 import { FaqList } from "@/components/faq-list";
 import { Arrow, ButtonLink, CtaBand } from "@/components/ui";
 import { PageHero } from "@/components/page-hero";
-import { ChatBubble } from "@/components/art";
 import { freeCheckOpen } from "@/lib/free-check";
 
 export const metadata: Metadata = { title: "FAQ", description: "How Fifty Worlds measures AI recommendations, what the reports contain, and how payment works." };
@@ -12,7 +11,7 @@ export default function FaqPage() {
   const open = freeCheckOpen();
   return (
     <PageShell>
-      <PageHero eyebrow="FAQ" dot="sky" title="Frequently asked questions" art={<ChatBubble id="faq-bubble" className="w-[78%] rotate-[8deg]" />} />
+      <PageHero eyebrow="FAQ" dot="sky" title="Frequently asked questions" />
       <div className="mx-auto max-w-[1240px] px-4 pb-24 sm:px-6">
         <div className="max-w-3xl">
           <FaqList />

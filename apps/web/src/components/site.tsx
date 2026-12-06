@@ -77,37 +77,35 @@ const footerCols = (cta: { href: string; label: string }) => [
 export function SiteFooter({ cta = true }: { cta?: boolean }) {
   const open = freeCheckOpen();
   return (
-    <footer className="mt-10">
-      <div className="space dark-panel relative overflow-hidden text-white">
-        {cta && (
-          <>
-            <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-14 pt-16 sm:px-10 md:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-14">
-              <h2 className="font-display text-[2.5rem] leading-[1] tracking-[-0.02em] sm:text-[3.4rem] lg:text-[4rem]">
-                Who does AI
-                <br />
-                recommend <span className="text-sand">instead of you?</span>
-              </h2>
-              <div>
-                <p className="mb-6 max-w-md text-[15px] leading-relaxed text-white/70">
-                  {open ? "Enter your website for a free preview. No account, no card, results in minutes." : "Tell us about your business and the questions you want to win. We reply by email with what an audit would cover."}
-                </p>
-                {open ? (
-                  <CheckForm id="footer-url" dark />
-                ) : (
-                  <div className="flex flex-wrap gap-2.5">
-                    <ButtonLink href="/services?service=audit#enquire" variant="brand" size="lg">
-                      Request an audit <Arrow />
-                    </ButtonLink>
-                    <ButtonLink href="/pricing" variant="inverse" size="lg">
-                      Audit pricing
-                    </ButtonLink>
-                  </div>
-                )}
-              </div>
+    <footer className="bg-ink">
+      {/* The white page ends in rounded corners over the black footer, with one last call to action. */}
+      <div className="rounded-b-[28px] bg-bg sm:rounded-b-[40px]">
+        {cta ? (
+          <div className="mx-auto max-w-[1240px] px-4 pb-24 pt-10 text-center sm:px-6 md:pb-32">
+            <h2 className="mx-auto max-w-[13em] font-display text-[clamp(2.3rem,10vw,2.9rem)] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[3.75rem] lg:text-[4.25rem]">
+              Who does AI recommend instead of you?
+            </h2>
+            <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-muted">
+              {open ? "Enter your website for a free preview. No account, no card, results in minutes." : "Tell us about your business and the questions you want to win. We reply by email with what an audit would cover."}
+            </p>
+            <div className="mt-8 flex flex-col items-center">
+              {open ? (
+                <CheckForm id="footer-url" className="max-w-lg" />
+              ) : (
+                <ButtonLink href="/services?service=audit#enquire" size="lg">
+                  Request an audit <Arrow />
+                </ButtonLink>
+              )}
+              <Link href="/services#enquire" className="mt-4 text-[13px] text-muted underline-offset-2 hover:text-fg hover:underline">
+                or talk to us
+              </Link>
             </div>
-            <div className="mx-6 border-t border-white/10 sm:mx-10" />
-          </>
+          </div>
+        ) : (
+          <div className="h-16" />
         )}
+      </div>
+      <div className="dark-panel relative overflow-hidden text-white">
         <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 py-12 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr_0.8fr]">
           <div>
             <Logo inverted />

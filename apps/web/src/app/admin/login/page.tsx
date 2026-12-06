@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false, fo
 export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
-    <main className="orbits-light grid min-h-screen place-items-center px-4">
+    <main className="grid min-h-screen bg-surface-2 place-items-center px-4">
       <Card className="w-full max-w-sm p-8">
         <Logo />
         <h1 className="mt-6 font-display text-2xl font-medium tracking-[-0.005em]">Operator sign in</h1>

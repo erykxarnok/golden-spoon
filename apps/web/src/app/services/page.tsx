@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageShell } from "@/components/site";
-import { SectionHeading } from "@/components/ui";
+import { Frame, SectionHeading } from "@/components/ui";
 import { PageHero } from "@/components/page-hero";
-import { Medal, Sparkle } from "@/components/art";
 import { EngagementSteps, ServiceCards } from "@/components/marketing";
 import { EnquiryForm, EnquiryFormFromUrl } from "@/components/enquiry-form";
 import { freeCheckOpen } from "@/lib/free-check";
@@ -23,62 +22,55 @@ export default function ServicesPage() {
         dot="sun"
         title="From first audit to ongoing growth."
         sub="Start with evidence: a self-serve AI visibility audit with a free preview. When you want the work done for you, we scope an improvement project or monthly management in a written proposal."
-        art={<Medal id="sv-medal" className="mx-auto w-[64%] rotate-[10deg]" />}
       />
-      <section className="mx-auto max-w-[1240px] px-4 pb-20 sm:px-6">
-        <ServiceCards detailed />
-        <p className="mt-6 text-xs text-subtle">Prices are starting ranges in US dollars, before tax. Project and monthly prices are fixed in your written proposal before any work starts.</p>
+      <section className="mx-auto max-w-[1240px] px-4 pb-24 sm:px-6 md:pb-32">
+        <Frame>
+          <ServiceCards detailed />
+        </Frame>
+        <p className="mt-6 text-[12.5px] text-subtle">Prices are starting ranges in US dollars, before tax. Project and monthly prices are fixed in your written proposal before any work starts.</p>
       </section>
 
-      <section id="process" className="scroll-mt-20 px-2 sm:px-3">
-        <div className="mx-auto max-w-[1440px] rounded-[24px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-white">
-          <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-20 sm:px-6 md:grid-cols-[0.85fr_1.3fr] md:py-28">
-            <div className="md:sticky md:top-28 md:self-start">
-              <SectionHeading
-                eyebrow="How an engagement works"
-                dot="mint"
-                title="Measure, fix, measure again."
-                sub="Every engagement uses the same buyer questions before and after, so progress is something you can check, not something we claim."
-              />
-            </div>
-            <EngagementSteps />
+      <section id="process" className="scroll-mt-20">
+        <div className="mx-auto grid max-w-[1240px] items-start gap-12 px-4 pb-24 sm:px-6 md:pb-32 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="lg:sticky lg:top-28">
+            <SectionHeading
+              eyebrow="How an engagement works"
+              title="Measure, fix, measure again."
+              sub="Every engagement uses the same buyer questions before and after, so progress is something you can check, not something we claim."
+            />
           </div>
+          <Frame>
+            <EngagementSteps />
+          </Frame>
         </div>
       </section>
 
-      <section id="enquire" className="scroll-mt-20 px-2 pb-4 pt-3 sm:px-3">
-        <div className="space dark-panel relative mx-auto max-w-[1440px] overflow-hidden rounded-[24px] sm:rounded-[var(--radius-panel)]">
-          <div className="relative mx-auto grid max-w-[1240px] gap-10 px-4 py-16 sm:px-10 md:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-            <div className="text-white">
-              <p data-eyebrow className="mb-5 inline-flex h-8 items-center gap-2 rounded-full bg-white/10 px-3.5 font-display text-[13px] font-semibold tracking-[-0.005em] text-white">
-                <span className="size-2 rounded-full bg-sun" aria-hidden />
-                Talk to us
-              </p>
-              <h2 className="font-display text-[2.3rem] font-medium leading-[0.98] tracking-[-0.01em] sm:text-[3.25rem]">
-                Tell us where you want <span className="text-sand">to be recommended.</span>
-              </h2>
-              <ol className="mt-10 space-y-5 text-[15px] text-white/75">
-                {[
-                  ["We reply by email", "with a few questions about your market and goals."],
-                  ["A short call", "to agree what success looks like and which questions matter."],
-                  ["A written proposal", "with fixed scope, price and timeline. Nothing starts before you approve it."],
-                ].map(([t, d], i) => (
-                  <li key={t} className="flex gap-4">
-                    <span className={`grid size-9 flex-none place-items-center rounded-[10px] bg-white font-display text-[15px] text-ink`}>{i + 1}</span>
-                    <p className="pt-1.5">
-                      <span className="font-display font-medium text-white">{t}</span> {d}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              <Sparkle id="sv-sparkle" className="pointer-events-none mt-12 hidden w-20 -rotate-12 lg:block" />
-            </div>
-            <div className="rounded-[var(--radius-card)] bg-surface p-5 text-fg shadow-[var(--shadow-float)] sm:p-8">
+      <section id="enquire" className="scroll-mt-20">
+        <div className="mx-auto grid max-w-[1240px] items-start gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div>
+            <SectionHeading eyebrow="Talk to us" title="Tell us where you want to be recommended." />
+            <ol className="mt-8 max-w-md space-y-2">
+              {[
+                ["We reply by email", "with a few questions about your market and goals."],
+                ["A short call", "to agree what success looks like and which questions matter."],
+                ["A written proposal", "with fixed scope, price and timeline. Nothing starts before you approve it."],
+              ].map(([t, d], i) => (
+                <li key={t} className="flex gap-3 rounded-[12px] bg-surface-2 px-4 py-3 text-[14px] leading-relaxed text-muted">
+                  <span className="grid size-6 flex-none place-items-center rounded-[7px] bg-white font-display text-[12.5px] text-fg ring-1 ring-line">{i + 1}</span>
+                  <p>
+                    <span className="font-display text-fg">{t}</span> {d}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <Frame>
+            <div className="rounded-[var(--radius-card)] bg-surface p-5 text-fg ring-1 ring-line sm:p-8">
               <Suspense fallback={<EnquiryForm checkOpen={checkOpen} />}>
                 <EnquiryFormFromUrl checkOpen={checkOpen} />
               </Suspense>
             </div>
-          </div>
+          </Frame>
         </div>
       </section>
     </PageShell>

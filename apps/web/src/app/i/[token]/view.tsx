@@ -34,9 +34,9 @@ function CheckYourself({ question }: { question: string }) {
   const [copied, setCopied] = useState(false);
   const q = question.replace(/\s*\(I am based in [^)]*\)\s*$/, "");
   return (
-    <div className="mt-4 flex flex-col gap-2 rounded-[12px] bg-white/[0.06] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-white/70">
-        Check it yourself: ask <span className="text-white">{"\u201c"}{q}{"\u201d"}</span> in Gemini. The Gemini app can search the web and personalise its answers, so expect some differences from the Gemini API answers measured here.
+    <div className="mt-4 flex flex-col gap-2 rounded-[12px] bg-surface px-4 py-3 text-sm ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-muted">
+        Check it yourself: ask <span className="text-fg">{"\u201c"}{q}{"\u201d"}</span> in Gemini. The Gemini app can search the web and personalise its answers, so expect some differences from the Gemini API answers measured here.
       </p>
       <button
         type="button"
@@ -49,7 +49,7 @@ function CheckYourself({ question }: { question: string }) {
             /* clipboard blocked: the question is visible to copy by hand */
           }
         }}
-        className="flex-none rounded-full border border-white/20 px-3 py-1 text-xs text-white hover:bg-white/10"
+        className="flex-none rounded-[8px] border border-line-strong bg-white px-3 py-1 text-xs text-fg hover:bg-surface-2"
       >
         {copied ? "Copied" : "Copy question"}
       </button>
@@ -280,30 +280,30 @@ function Preview({ s }: { s: InvestigationState }) {
       <p className="mt-2 text-lg text-muted">{p.headline}</p>
 
       {p.heroFinding && (
-        <div className="space mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-float)] sm:p-8">
+        <div className="mt-6 rounded-[var(--radius-card)] bg-surface-2 p-6 text-fg sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-[11px] text-sand">Your biggest gap</p>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {p.heroFinding.score}</span>
+            <p className="inline-flex h-6 items-center rounded-[6px] bg-white px-2 text-[12px] font-medium text-muted ring-1 ring-line">Your biggest gap</p>
+            <span className="rounded-[7px] bg-white px-2.5 py-1 font-mono text-xs tabular-nums ring-1 ring-line">Opportunity index {p.heroFinding.score}</span>
           </div>
-          <p className="mt-3 text-balance font-display text-xl font-medium leading-snug tracking-[-0.005em] sm:text-2xl">{p.heroFinding.headline}</p>
+          <p className="mt-3 text-balance font-display text-xl leading-snug tracking-[-0.005em] sm:text-2xl">{p.heroFinding.headline}</p>
           {p.heroFinding.evidence && (
-            <blockquote className="mt-4 border-l-2 border-white/30 pl-3 text-sm text-white/70">
+            <blockquote className="mt-4 border-l-2 border-line-strong pl-3 text-sm text-muted">
               {p.heroFinding.evidence.quote.slice(0, 260)}
               {p.heroFinding.evidence.quote.length > 260 ? "\u2026" : ""}
-              <span className="mt-1 block text-xs text-white/45">{PLATFORM[p.heroFinding.evidence.platform] ?? p.heroFinding.evidence.platform} answer, quoted as returned</span>
+              <span className="mt-1 block text-xs text-subtle">{PLATFORM[p.heroFinding.evidence.platform] ?? p.heroFinding.evidence.platform} answer, quoted as returned</span>
             </blockquote>
           )}
           {p.heroFinding.question && <CheckYourself question={p.heroFinding.question} />}
           <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
             {p.heroFinding.source && (
-              <div className="rounded-[12px] bg-white/[0.06] px-4 py-3">
-                <p className="text-xs text-white/50">Source behind it</p>
+              <div className="rounded-[12px] bg-surface px-4 py-3 ring-1 ring-line">
+                <p className="text-xs text-subtle">Source behind it</p>
                 <p className="mt-0.5 font-mono">{p.heroFinding.source}</p>
               </div>
             )}
             {p.heroFinding.firstAction && (
-              <div className="rounded-[12px] bg-white px-4 py-3 text-ink">
-                <p className="text-xs opacity-70">Do this first</p>
+              <div className="rounded-[12px] bg-ink px-4 py-3 text-white">
+                <p className="text-xs text-white/70">Do this first</p>
                 <p className="mt-0.5 font-medium">{p.heroFinding.firstAction}</p>
               </div>
             )}

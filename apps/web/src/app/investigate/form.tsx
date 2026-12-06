@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Button, cx } from "@/components/ui";
+import { Arrow, Button, cx } from "@/components/ui";
 import { Field, inputCls } from "@/components/form-field";
 import { INDUSTRIES, fieldErrors, investigationSchema, normalizeUrl } from "@/lib/validation";
 
@@ -223,7 +223,7 @@ export function InvestigationForm() {
               Starting investigation…
             </>
           ) : (
-            <>Start free investigation →</>
+            <>Start free investigation <Arrow /></>
           )}
         </Button>
         <p className="mt-3 text-xs text-subtle">

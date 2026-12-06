@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { ChatBubble, Mascot } from "@/components/art";
 
 export const alt = "Fifty Worlds: be the answer AI gives your buyers.";
 export const size = { width: 1200, height: 630 };
@@ -44,14 +43,21 @@ export default async function OpengraphImage() {
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flexGrow: 1, paddingBottom: 24 }}>
             <div style={{ display: "flex", alignItems: "center", fontSize: 104, fontWeight: 600, letterSpacing: -4, lineHeight: 1 }}>
               <span>Be the</span>
-              <div style={{ ...chip, width: 150, height: 100, margin: "0 22px" }}>
-                <Mascot id="og-orbi" style={{ width: 92, height: 92 }} />
+              <div style={{ ...chip, width: 150, height: 96, margin: "0 22px", gap: 8 }}>
+                <svg width="46" height="46" viewBox="0 0 24 24">
+                  <circle cx="10.5" cy="10.5" r="6" fill="none" stroke={FG} strokeWidth="2.4" />
+                  <path d="m15 15 5 5" stroke={FG} strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+                <span style={{ fontSize: 26, fontWeight: 600, letterSpacing: 0 }}>#1</span>
               </div>
               <span>answer AI</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", fontSize: 104, fontWeight: 600, letterSpacing: -4, lineHeight: 1, marginTop: 14 }}>
-              <div style={{ ...chip, width: 110, height: 100, marginRight: 22 }}>
-                <ChatBubble id="og-bubble" style={{ width: 70, height: 70 }} />
+              <div style={{ ...chip, width: 110, height: 96, marginRight: 22, background: FG, border: `2px solid ${FG}` }}>
+                <svg width="50" height="50" viewBox="0 0 24 24">
+                  <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M9 8.5h6M9 11.5h4" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+                </svg>
               </div>
               <span>gives your buyers</span>
             </div>

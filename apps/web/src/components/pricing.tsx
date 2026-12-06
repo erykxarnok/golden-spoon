@@ -23,8 +23,8 @@ function Icon({ i, className }: { i: number; className?: string }) {
 
 export function PricingCards({ cta = "Start with a free preview", href = "/investigate" }: { cta?: string; href?: string }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-3 lg:items-stretch">
-      {PACKAGE_LIST.map((p, idx) => {
+    <div className="grid gap-3 lg:grid-cols-3 lg:items-stretch">
+      {PACKAGE_LIST.map((p) => {
         // "Recommended" is our suggestion for most businesses, not a sales statistic.
         const featured = p.id === "agency";
         return (
@@ -32,32 +32,31 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
             key={p.id}
             className={cx(
               "relative flex flex-col rounded-[var(--radius-card)] p-7 sm:p-8",
-              featured ? "space dark-panel text-white shadow-[var(--shadow-float)] lg:-translate-y-3" : "bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line",
+              featured ? "bg-surface shadow-[var(--shadow-float)] ring-2 ring-ink" : "bg-surface ring-1 ring-line",
             )}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2.5 font-display text-[1.35rem] font-medium tracking-[-0.005em]">
-                <span className={cx("size-3 rounded-full", ["bg-bubble-deep", "bg-sun", "bg-sky"][idx % 3])} aria-hidden />
+              <h3 className="font-display text-[1.35rem] tracking-[-0.005em]">
                 {p.name}
               </h3>
               {featured && <Sticker>Recommended</Sticker>}
             </div>
-            <p className={cx("mt-2 text-sm lg:min-h-10", featured ? "text-white/70" : "text-subtle")}>{p.bestFor}</p>
+            <p className={"mt-2 text-sm text-subtle lg:min-h-10"}>{p.bestFor}</p>
             <p className="mt-8 flex items-baseline font-display">
-              <span className={cx("mr-0.5 self-start pt-2 text-xl font-medium", featured ? "text-white/80" : "text-muted")}>$</span>
-              <span className="text-[4rem] font-extralight leading-none tracking-[-0.02em]">{p.priceUsd}</span>
-              <span className={cx("ml-2 font-sans text-sm", featured ? "text-white/70" : "text-subtle")}>one-time</span>
+              <span className={"mr-0.5 self-start pt-2 text-xl text-muted"}>$</span>
+              <span className="text-[4rem] leading-none tracking-[-0.02em]">{p.priceUsd}</span>
+              <span className={"ml-2 font-sans text-sm text-subtle"}>one-time</span>
             </p>
-            <p className={cx("mt-4 text-sm leading-relaxed lg:min-h-10", featured ? "text-white/80" : "text-muted")}>{p.blurb}</p>
-            <ul className={cx("mt-7 flex-1 space-y-3.5 border-t pt-7", featured ? "border-white/15" : "border-line")}>
+            <p className={"mt-4 text-sm leading-relaxed text-muted lg:min-h-10"}>{p.blurb}</p>
+            <ul className={"mt-7 flex-1 space-y-3.5 border-t border-line pt-7"}>
               {p.includes.map((item, i) => (
-                <li key={item} className={cx("flex gap-3 text-sm", featured ? "text-white/85" : "text-muted")}>
-                  <Icon i={i} className={cx("mt-0.5", featured ? "text-sand" : "text-fg")} />
+                <li key={item} className={"flex gap-3 text-sm text-muted"}>
+                  <Icon i={i} className={"mt-0.5 text-fg"} />
                   {item}
                 </li>
               ))}
             </ul>
-            <Link href={href} className={btnClass({ variant: featured ? "brand" : "primary", size: "lg", className: "mt-9 w-full" })}>
+            <Link href={href} className={btnClass({ variant: featured ? "primary" : "outline", size: "lg", className: "mt-9 w-full" })}>
               {cta} <Arrow />
             </Link>
           </div>
@@ -71,8 +70,8 @@ export function PricingNotes() {
   return (
     <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2">
       {["Pay by card or crypto", "Re-check included in every report", "Refund if we find no opportunities", "No subscription, no account"].map((t) => (
-        <li key={t} className="inline-flex h-10 items-center gap-2 rounded-full bg-pill px-4 font-display text-[14px] font-semibold tracking-[-0.005em] text-fg">
-          <svg viewBox="0 0 12 12" className="size-3 text-accent" aria-hidden>
+        <li key={t} className="inline-flex h-9 items-center gap-2 rounded-[9px] bg-pill px-3.5 text-[13.5px] font-medium text-fg">
+          <svg viewBox="0 0 12 12" className="size-3 text-fg" aria-hidden>
             <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           {t}

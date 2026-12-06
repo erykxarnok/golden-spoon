@@ -183,23 +183,23 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
               <H n={1} id="summary" title="Executive summary" />
               <p className="mt-5 font-display text-xl font-medium leading-snug tracking-[-0.005em] text-fg sm:text-2xl">{r.executiveSummary.headline}</p>
               {r.heroFinding && (
-                <div className="space mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-float)]">
+                <div className="mt-6 rounded-[var(--radius-card)] bg-surface-2 p-6 text-fg">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] text-sand">Your biggest gap</p>
-                    <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs tabular-nums">Opportunity index {r.heroFinding.score}</span>
+                    <p className="inline-flex h-6 items-center rounded-[6px] bg-white px-2 text-[12px] font-medium text-muted ring-1 ring-line">Your biggest gap</p>
+                    <span className="rounded-[7px] bg-white px-2.5 py-1 font-mono text-xs tabular-nums ring-1 ring-line">Opportunity index {r.heroFinding.score}</span>
                   </div>
-                  <p className="mt-3 text-balance font-display text-[1.4rem] font-medium leading-snug tracking-[-0.005em]">{r.heroFinding.headline}</p>
+                  <p className="mt-3 text-balance font-display text-[1.4rem] leading-snug tracking-[-0.005em]">{r.heroFinding.headline}</p>
                   {r.heroFinding.evidence && (
-                    <p className="mt-3 border-l-2 border-white/30 pl-3 text-sm text-white/70">
+                    <p className="mt-3 border-l-2 border-line-strong pl-3 text-sm text-muted">
                       {r.heroFinding.evidence.quote.slice(0, 300)}{" "}
-                      <a href={`#ans-${r.heroFinding.evidence.queryId}`} className="text-white/50 underline underline-offset-2">
+                      <a href={`#ans-${r.heroFinding.evidence.queryId}`} className="text-subtle underline underline-offset-2">
                         answer #{r.heroFinding.evidence.queryId}
                       </a>
                     </p>
                   )}
                   <div className="mt-4 flex flex-wrap gap-2 text-sm">
-                    {r.heroFinding.source && <span className="rounded-full bg-white/10 px-3 py-1 font-mono">{r.heroFinding.source}</span>}
-                    {r.heroFinding.firstAction && <span className="rounded-[8px] bg-white px-3 py-1 font-medium text-ink">First: {r.heroFinding.firstAction}</span>}
+                    {r.heroFinding.source && <span className="rounded-[8px] bg-white px-3 py-1 font-mono ring-1 ring-line">{r.heroFinding.source}</span>}
+                    {r.heroFinding.firstAction && <span className="rounded-[8px] bg-ink px-3 py-1 font-medium text-white">First: {r.heroFinding.firstAction}</span>}
                   </div>
                 </div>
               )}

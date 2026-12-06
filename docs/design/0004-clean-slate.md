@@ -1,6 +1,6 @@
 # Design direction: "Clean Slate"
 
-Status: Implemented across the whole site (marketing pages, investigation and report pages, legal pages, admin, share image). Date: 2026-12-06. Replaces the colour, type and component styling of `0003-night-desk.md`. The illustration, honesty, motion and speed rules from `0002-bold-play.md` still apply.
+Status: Implemented across the whole site (marketing pages, investigation and report pages, legal pages, admin, share image). Date: 2026-12-06. Replaces the colour, type and component styling of `0003-night-desk.md`. The honesty, motion and speed rules from `0002-bold-play.md` still apply; its illustrations were removed (see "Closer match" below).
 
 Reference: [SaaSFrame: Cal.com landing page](https://www.saasframe.io/examples/cal-com-landing-page-2). Credit for the visual direction goes to that page's designers.
 
@@ -12,14 +12,14 @@ What we took from the reference, as a visual language:
 
 - A white page with soft grey (`#f1f2f5`) panels and cells, and white cards with a hairline border.
 - A grey rounded navigation bar, with the active link as a white pill and one black button.
-- A centred hero: a small announcement pill, a very large tight headline, small illustrations set inline in the headline, a short paragraph and one main action.
+- A centred hero: a small announcement pill, a very large tight headline, small icon chips set inline in the headline, a short paragraph and one main action.
 - The product shown inside a large rounded grey frame under the hero.
 - Near-black buttons with white text, about 10 px radius; secondary buttons white with a hairline or plain grey.
 - Small grey label chips above headings, in sentence case.
 - A near-black footer.
 - Headings in a geometric display face at one weight, with tight letter spacing; reading text in a neutral grotesque.
 
-What we did not take: the reference's name, logo, wording, images, customer logos, figures or testimonials. The site keeps its own content, structure, mascot and illustrations, and invents no numbers or customers.
+What we did not take: the reference's name, logo, wording, images, customer logos, figures or testimonials. The site keeps its own content and invents no numbers or customers.
 
 ## The rules
 
@@ -36,12 +36,12 @@ What we did not take: the reference's name, logo, wording, images, customer logo
 | `fg` / `ink` | `#111111` | Text; the fill of main actions and selected states |
 | `muted` / `subtle` | `#4b5059` / `#62676f` | Secondary text |
 | `sand` | `#d8d2c4` | Accent words and the giant wordmark on the black footer and panels |
-| `sun`, `bubble`, `sky`, `mint`, `tangerine` | `#ffe03b`, `#ffa9ea`, `#5d7dff`, `#86ebb7`, `#ffb86b` | Small dots and the illustrations only |
+| `sun`, `bubble`, `sky`, `mint`, `tangerine` | `#ffe03b`, `#ffa9ea`, `#5d7dff`, `#86ebb7`, `#ffb86b` | The logo only (kept as tokens; no longer used elsewhere) |
 | `sky-deep` | `#2f5bd3` | "You" (the customer's business) in text and bars |
 | `accent`, `danger`, `warn`, `info` | `#0b7458`, `#c4320a`, `#8f5106`, `#2652c9` | Status meaning |
 
 - **One black action per view.** Main actions are black with white text; on the black panels (`.space`) they turn white with black text. Secondary actions are white with a hairline, or plain grey.
-- **No gradients, no bright fills behind text.** Bright colours appear only as small dots and in the illustrations.
+- **No gradients, no bright colours.** The page is black, white and grey. Colour carries meaning only: `sky-deep` for "you", and the status colours.
 - **Print:** the black panels print light grey with dark text; black labels inside them keep white text.
 
 | Pair | Contrast (WCAG 2) |
@@ -94,9 +94,26 @@ Client navigation from home to `/services`: 210 → 204 ms median. Differences o
 - **Fonts preloaded on the homepage:** 173 KB → 141 KB (Geist Sans 69.5 KB and Outfit 32.3 KB replaced by Inter 48.3 KB and Cal Sans 21.5 KB; Geist Mono unchanged).
 - **Page weight:** homepage HTML 37.5 → 32.5 KB gzipped; CSS 13.8 → 12.5 KB.
 
+## Closer match (2026-12-06, second pass)
+
+The founder asked for the design to be the same as the reference and nothing else. Everything of ours that the reference does not have was removed, and the sections were rebuilt in the reference's layout patterns:
+
+- **No illustrations.** The clay mascot, chat bubbles, dashed orbits, colour dots and sand accent words are gone (`src/components/art.tsx` was deleted). The hero headline carries two small icon chips (a search chip with "#1" and a black chat chip) instead of the mascot. The share image uses the same chips.
+- **Bento cells.** Feature sections are grey cells with a small, monochrome product view inside (`src/components/mini-mocks.tsx`), a title and one line of text under the cell. The product views use the fictional companies from the illustrative report (Northwind, Contoso, Fabrikam) and are labelled "Product views use fictional companies. They are not research results."
+- **Split section headers.** A large heading on the left, a short paragraph and small buttons on the right (`SectionHeading`'s `aside`).
+- **Frames.** Cards, steps and comparisons sit inside large grey rounded frames (`Frame`), white cards inside.
+- **Buttons** end in a small chevron, not an arrow.
+- **No black panels mid-page.** The only black area is the footer. Above it, a white block with rounded bottom corners holds a centred final call to action ("Who does AI recommend instead of you?").
+- **FAQ** items are grey rows with a white round plus button.
+- **Highlighted cards** (the recommended package, the current company stage) are white with a 2 px black ring and a black label, not black cards.
+
+Left out on purpose: the reference's customer-logo strip, testimonials and ratings. We have no real customers or ratings to show, and inventing them would break the honesty rules. They can be added when real, permitted quotes and logos exist.
+
+Checks run after this pass: type check; 77 of 77 unit tests; axe-core (WCAG 2.0–2.2 A and AA) at 1440 px and 390 px on the marketing, legal, 404, investigation, report and admin pages, no violations (one found and fixed: a product view used a list without list items); no horizontal overflow at 320, 360 and 390 px (two grid overflows at 320 px found and fixed); visible focus on every homepage focus stop; nothing animates or stays hidden with reduce motion; print of `/services`; production builds with the free check open and closed, and with it closed no page links to `/investigate` (`/`, `/services`, `/pricing`, `/company`, `/methodology`, `/faq`, 404). Speed was not re-measured after this pass; the speed table above is from the first pass.
+
 ## Keeping it consistent
 
 - Use the tokens in `globals.css`; check the contrast of any new pair first.
 - Grey panels and cells, white cards with hairlines. One black action per view.
-- Bright colours only as small dots and illustrations, never behind text.
+- No bright colours or illustrations; product views and line icons only.
 - Headings in Cal Sans at its single weight; nothing bold-black, thin or uppercase.

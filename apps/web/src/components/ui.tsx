@@ -44,18 +44,15 @@ export function Card({ className, children }: { className?: string; children: Re
   return <div className={cx("rounded-[var(--radius-card)] border border-line bg-surface", className)}>{children}</div>;
 }
 
-/** Up-right arrow (↗) that nudges outward when its button or link is hovered. */
+/** Small chevron (›) that nudges right when its button or link is hovered. */
 export function Arrow({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 16 16"
-      className={cx(
-        "size-3.5 flex-none transition-[translate] duration-150 ease-out group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5",
-        className,
-      )}
+      className={cx("size-3.5 flex-none transition-[translate] duration-150 ease-out group-hover/btn:translate-x-0.5 group-hover/link:translate-x-0.5", className)}
       aria-hidden
     >
-      <path d="M4.5 11.5 11.5 4.5M5.75 4.5h5.75v5.75" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 3.75 10.25 8 6 12.25" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -75,17 +72,32 @@ export type Tone = keyof typeof DOT;
 /** Small grey label above a heading. `dot` is kept for callers; the label is monochrome. */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string; dot?: Tone }) {
   return (
-    <p data-eyebrow className={cx("mb-5 inline-flex h-7 items-center rounded-[8px] bg-pill px-2.5 text-[13px] font-medium text-fg", className)}>
+    <p data-eyebrow className={cx("mb-4 inline-flex h-6 items-center rounded-[6px] bg-pill px-2 text-[12px] font-medium text-muted", className)}>
       {children}
     </p>
   );
 }
 
-/** Section title. Use `as="h1"` for the title of a page. */
-export function SectionHeading({ eyebrow, title, sub, center, as: Tag = "h2", dot }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; center?: boolean; as?: "h1" | "h2"; dot?: Tone }) {
-  return (
+/** Section title. Use `as="h1"` for the title of a page. `aside` puts text and actions in a right-hand column. */
+export function SectionHeading({
+  eyebrow,
+  title,
+  sub,
+  center,
+  as: Tag = "h2",
+  aside,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  sub?: ReactNode;
+  center?: boolean;
+  as?: "h1" | "h2";
+  dot?: Tone;
+  aside?: ReactNode;
+}) {
+  const heading = (
     <div className={cx("max-w-3xl", center && "mx-auto text-center")}>
-      {eyebrow && <Eyebrow dot={dot}>{eyebrow}</Eyebrow>}
+      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Tag
         className={cx(
           // Phone sizes follow the viewport so a long word ("recommendations") still fits a 320px screen;
@@ -98,7 +110,35 @@ export function SectionHeading({ eyebrow, title, sub, center, as: Tag = "h2", do
       >
         {title}
       </Tag>
-      {sub && <p className={cx("mt-6 text-pretty text-base leading-relaxed text-muted sm:text-lg", center && "mx-auto max-w-xl")}>{sub}</p>}
+      {sub && <p className={cx("mt-5 max-w-xl text-pretty text-[15.5px] leading-relaxed text-muted sm:text-[16.5px]", center && "mx-auto")}>{sub}</p>}
+    </div>
+  );
+  if (!aside) return heading;
+  return (
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
+      {heading}
+      <div className="text-[15.5px] leading-relaxed text-muted sm:text-[16.5px] lg:pb-1">{aside}</div>
+    </div>
+  );
+}
+
+/** A flat grey frame that holds product views and white cards. */
+export function Frame({ className, children, ...rest }: ComponentProps<"div">) {
+  return (
+    <div className={cx("rounded-[var(--radius-panel)] bg-surface-2 p-3 sm:p-6 lg:p-8", className)} {...rest}>
+      {children}
+    </div>
+  );
+}
+
+/** A grey cell with a small view inside, and its title and text underneath. */
+export function Cell({ title, children, text, extra, className }: { title: string; text: ReactNode; children: ReactNode; extra?: ReactNode; className?: string }) {
+  return (
+    <div className={cx("flex min-w-0 flex-col", className)}>
+      <div className="grid h-[230px] grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden rounded-[var(--radius-card)] bg-surface-2 p-5 sm:h-[250px] sm:p-7">{children}</div>
+      <h3 className="mt-4 font-display text-[15.5px] tracking-normal text-fg">{title}</h3>
+      <p className="mt-1 max-w-md text-[14px] leading-relaxed text-muted">{text}</p>
+      {extra && <div className="mt-3">{extra}</div>}
     </div>
   );
 }

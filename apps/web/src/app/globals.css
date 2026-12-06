@@ -157,14 +157,6 @@
     background-color: var(--color-ink);
   }
 
-  /* Faint dashed orbits behind a hero illustration. */
-  .orbits-light {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23111111' stroke-opacity='0.08' stroke-width='1.4' stroke-dasharray='3 9'%3E%3Ccircle cx='500' cy='500' r='170'/%3E%3Ccircle cx='500' cy='500' r='290'/%3E%3Ccircle cx='500' cy='500' r='410'/%3E%3Ccircle cx='500' cy='500' r='495'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: min(1100px, 150%) auto;
-    background-position: 50% 40%;
-  }
-
   /* The highlight cell: a light grey block for the one thing to notice (page-end band, the promise box, our column). */
   .highlight {
     background-color: var(--color-surface-2);

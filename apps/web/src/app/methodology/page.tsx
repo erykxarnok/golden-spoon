@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/site";
 import { KindBadge } from "@/components/ui";
 import { PageHero } from "@/components/page-hero";
-import { Magnifier } from "@/components/art";
 import { SCORING_CONFIG, SOURCE_TYPE_LABELS, type SourceType } from "@/lib/analysis/scoring";
 import { INTENT_LABELS, INTENT_WEIGHTS, type Intent } from "@/lib/research/questions";
 import { PACKAGES, PREVIEW_LIMITS } from "@/lib/packages";
@@ -14,7 +13,7 @@ export default function MethodologyPage() {
   const w = SCORING_CONFIG.weights;
   return (
     <PageShell>
-      <PageHero eyebrow="Methodology" dot="sky" title="How we measure AI recommendations" sub="What we collect, what we calculate, and what we will not claim." art={<Magnifier id="me-magnifier" className="mx-auto w-[62%] -rotate-12" />} />
+      <PageHero eyebrow="Methodology" dot="sky" title="How we measure AI recommendations" sub="What we collect, what we calculate, and what we will not claim." />
       <div className="mx-auto grid max-w-[1240px] gap-12 px-4 pb-24 sm:px-6 lg:grid-cols-[minmax(0,48rem)_1fr]">
       <article className="prose-legal min-w-0">
         <h2 id="scope" className="!mt-0">What we measure, and what we don’t</h2>
