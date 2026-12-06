@@ -34,9 +34,9 @@ export function AdminShell({ children, active, msg, link }: { children: React.Re
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {msg && <div className="mb-4 golden rounded-[18px] px-4 py-3 text-sm" role="status">{msg}</div>}
+        {msg && <div className="mb-4 highlight rounded-[12px] px-4 py-3 text-sm" role="status">{msg}</div>}
         {link && (
-          <div className="mb-4 rounded-[18px] border border-warn/40 bg-warn/[0.06] px-4 py-3 text-sm">
+          <div className="mb-4 rounded-[12px] border border-warn/40 bg-warn/[0.06] px-4 py-3 text-sm">
             <p className="text-warn">New customer link (shown once):</p>
             <code className="mt-1 block break-all font-mono text-xs">{link}</code>
           </div>

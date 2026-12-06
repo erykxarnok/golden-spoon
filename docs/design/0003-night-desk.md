@@ -1,6 +1,6 @@
 # Design direction: "Night Desk"
 
-Status: Implemented across the whole site (marketing pages, investigation and report pages, legal pages, admin, share image). Date: 2026-12-05. Replaces the colour and type of `0002-bold-play.md`. The layout, illustrations, honesty, motion and speed rules from `0002` still apply.
+Status: Superseded on 2026-12-06 by `0004-clean-slate.md` (colour, type and component styling). Date: 2026-12-05. Replaces the colour and type of `0002-bold-play.md`. The layout, illustrations, honesty, motion and speed rules from `0002` still apply.
 
 ## Why
 

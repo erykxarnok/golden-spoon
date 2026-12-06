@@ -31,7 +31,7 @@ export default function ServicesPage() {
       </section>
 
       <section id="process" className="scroll-mt-20 px-2 sm:px-3">
-        <div className="mx-auto max-w-[1440px] rounded-[32px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-surface-3">
+        <div className="mx-auto max-w-[1440px] rounded-[24px] bg-surface-2 sm:rounded-[var(--radius-panel)] [&_[data-eyebrow]]:bg-white">
           <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-20 sm:px-6 md:grid-cols-[0.85fr_1.3fr] md:py-28">
             <div className="md:sticky md:top-28 md:self-start">
               <SectionHeading
@@ -47,15 +47,15 @@ export default function ServicesPage() {
       </section>
 
       <section id="enquire" className="scroll-mt-20 px-2 pb-4 pt-3 sm:px-3">
-        <div className="space dark-panel relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] sm:rounded-[var(--radius-panel)]">
+        <div className="space dark-panel relative mx-auto max-w-[1440px] overflow-hidden rounded-[24px] sm:rounded-[var(--radius-panel)]">
           <div className="relative mx-auto grid max-w-[1240px] gap-10 px-4 py-16 sm:px-10 md:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
             <div className="text-white">
-              <p data-eyebrow className="mb-5 inline-flex h-8 items-center gap-2 rounded-full bg-white/10 px-3.5 font-display text-[13px] font-semibold tracking-[-0.01em] text-white">
+              <p data-eyebrow className="mb-5 inline-flex h-8 items-center gap-2 rounded-full bg-white/10 px-3.5 font-display text-[13px] font-semibold tracking-[-0.005em] text-white">
                 <span className="size-2 rounded-full bg-sun" aria-hidden />
                 Talk to us
               </p>
-              <h2 className="font-display text-[2.3rem] font-medium leading-[0.98] tracking-[-0.02em] sm:text-[3.25rem]">
-                Tell us where you want <span className="text-sun">to be recommended.</span>
+              <h2 className="font-display text-[2.3rem] font-medium leading-[0.98] tracking-[-0.01em] sm:text-[3.25rem]">
+                Tell us where you want <span className="text-sand">to be recommended.</span>
               </h2>
               <ol className="mt-10 space-y-5 text-[15px] text-white/75">
                 {[
@@ -64,7 +64,7 @@ export default function ServicesPage() {
                   ["A written proposal", "with fixed scope, price and timeline. Nothing starts before you approve it."],
                 ].map(([t, d], i) => (
                   <li key={t} className="flex gap-4">
-                    <span className={`grid size-9 flex-none place-items-center rounded-full font-display text-[15px] font-medium text-ink ${["bg-sun", "bg-bubble", "bg-mint"][i]}`}>{i + 1}</span>
+                    <span className={`grid size-9 flex-none place-items-center rounded-[10px] bg-white font-display text-[15px] text-ink`}>{i + 1}</span>
                     <p className="pt-1.5">
                       <span className="font-display font-medium text-white">{t}</span> {d}
                     </p>

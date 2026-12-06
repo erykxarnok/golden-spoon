@@ -36,7 +36,7 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
             )}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2.5 font-display text-[1.35rem] font-medium tracking-[-0.01em]">
+              <h3 className="flex items-center gap-2.5 font-display text-[1.35rem] font-medium tracking-[-0.005em]">
                 <span className={cx("size-3 rounded-full", ["bg-bubble-deep", "bg-sun", "bg-sky"][idx % 3])} aria-hidden />
                 {p.name}
               </h3>
@@ -45,14 +45,14 @@ export function PricingCards({ cta = "Start with a free preview", href = "/inves
             <p className={cx("mt-2 text-sm lg:min-h-10", featured ? "text-white/70" : "text-subtle")}>{p.bestFor}</p>
             <p className="mt-8 flex items-baseline font-display">
               <span className={cx("mr-0.5 self-start pt-2 text-xl font-medium", featured ? "text-white/80" : "text-muted")}>$</span>
-              <span className="text-[4rem] font-extralight leading-none tracking-[-0.03em] tabular-nums">{p.priceUsd}</span>
+              <span className="text-[4rem] font-extralight leading-none tracking-[-0.02em]">{p.priceUsd}</span>
               <span className={cx("ml-2 font-sans text-sm", featured ? "text-white/70" : "text-subtle")}>one-time</span>
             </p>
             <p className={cx("mt-4 text-sm leading-relaxed lg:min-h-10", featured ? "text-white/80" : "text-muted")}>{p.blurb}</p>
             <ul className={cx("mt-7 flex-1 space-y-3.5 border-t pt-7", featured ? "border-white/15" : "border-line")}>
               {p.includes.map((item, i) => (
                 <li key={item} className={cx("flex gap-3 text-sm", featured ? "text-white/85" : "text-muted")}>
-                  <Icon i={i} className={cx("mt-0.5", featured ? "text-sun" : "text-fg")} />
+                  <Icon i={i} className={cx("mt-0.5", featured ? "text-sand" : "text-fg")} />
                   {item}
                 </li>
               ))}
@@ -71,7 +71,7 @@ export function PricingNotes() {
   return (
     <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2">
       {["Pay by card or crypto", "Re-check included in every report", "Refund if we find no opportunities", "No subscription, no account"].map((t) => (
-        <li key={t} className="inline-flex h-10 items-center gap-2 rounded-full bg-pill px-4 font-display text-[14px] font-semibold tracking-[-0.01em] text-fg">
+        <li key={t} className="inline-flex h-10 items-center gap-2 rounded-full bg-pill px-4 font-display text-[14px] font-semibold tracking-[-0.005em] text-fg">
           <svg viewBox="0 0 12 12" className="size-3 text-accent" aria-hidden>
             <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

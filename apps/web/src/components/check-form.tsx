@@ -25,13 +25,13 @@ export function CheckForm({ id, dark = false, className }: { id: string; dark?: 
         autoComplete="url"
         placeholder="yourcompany.com"
         className={cx(
-          "h-14 min-w-0 rounded-full border-2 px-6 text-[16px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-4 sm:flex-1",
+          "h-12 min-w-0 rounded-[10px] border px-4 text-[16px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-4 sm:flex-1",
           dark
-            ? "border-white/40 bg-white/[0.06] text-white placeholder:text-white/55 hover:border-white/60 focus:border-sun focus:ring-sun/20"
+            ? "border-white/40 bg-white/[0.06] text-white placeholder:text-white/55 hover:border-white/60 focus:border-white focus:ring-white/20"
             : "border-field bg-surface text-fg placeholder:text-subtle hover:border-subtle focus:border-fg focus:ring-fg/[0.14]",
         )}
       />
-      <button type="submit" className={btnClass({ variant: dark ? "brand" : "primary", size: "lg", className: "h-14" })}>
+      <button type="submit" className={btnClass({ variant: dark ? "brand" : "primary", size: "lg", className: "h-12" })}>
         Run free check <Arrow />
       </button>
     </form>

@@ -116,7 +116,7 @@ export function InvestigationForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       {formError && (
-        <div role="alert" className="rounded-[18px] border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+        <div role="alert" className="rounded-[12px] border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
           {formError}
         </div>
       )}

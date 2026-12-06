@@ -17,7 +17,8 @@
     "vercel-build": "tsx scripts/migrate.ts && next build"
   },
   "dependencies": {
-    "@fontsource-variable/outfit": "^5.2.8",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource/cal-sans": "^5.2.3",
     "cheerio": "^1.2.0",
     "geist": "^1.9.2",
     "next": "^15.5.29",

@@ -26,8 +26,8 @@ export function TestCheckout({ orderId, packageName, price, currency, status }: 
       </div>
       <Card className="mt-6 p-8">
         <p className="text-sm text-subtle">Invoice for</p>
-        <h1 className="mt-1 font-display text-2xl font-medium tracking-[-0.01em]">Fifty Worlds {packageName}</h1>
-        <p className="mt-4 font-display text-6xl font-extralight tracking-[-0.03em] tabular-nums">${price.toFixed(2)}</p>
+        <h1 className="mt-1 font-display text-2xl font-medium tracking-[-0.005em]">Fifty Worlds {packageName}</h1>
+        <p className="mt-4 font-display text-6xl font-extralight tracking-[-0.02em]">${price.toFixed(2)}</p>
         <p className="mt-1 text-sm text-subtle">Payable in {currency.toUpperCase()} · current status: {status}</p>
         <div className="mt-8 grid gap-2">
           <Button size="lg" onClick={() => simulate("paid")} disabled={!!busy}>

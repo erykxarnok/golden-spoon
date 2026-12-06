@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Arrow, ButtonLink, cx } from "./ui";
 import { MobileNav, NavLinks } from "./mobile-nav";
 import { CheckForm } from "./check-form";
-import { MiniPlanet, Sparkle } from "./art";
 import { freeCheckOpen, primaryCta } from "@/lib/free-check";
 
 /** A small world with its ring: the ring passes behind the planet and back in front of it. Reads at 16px. */
@@ -21,7 +20,7 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 
 /** "fifty worlds", set heavy and lowercase. */
 export function Wordmark({ inverted = false, className = "text-[21px]" }: { inverted?: boolean; className?: string }) {
-  return <span className={cx("font-display font-medium lowercase leading-none tracking-[-0.02em]", inverted ? "text-white" : "text-fg", className)}>fifty worlds</span>;
+  return <span className={cx("font-display lowercase leading-none tracking-[-0.02em]", inverted ? "text-white" : "text-fg", className)}>fifty worlds</span>;
 }
 
 export function Logo({ inverted = false }: { inverted?: boolean }) {
@@ -45,23 +44,20 @@ export function SiteHeader() {
   const cta = primaryCta();
   return (
     // Near-opaque on phones; translucent with blur on desktop, where it is cheap.
-    <header className="sticky top-0 z-40 bg-bg/95 lg:bg-bg/80 lg:backdrop-blur-md">
-      <div className="mx-auto grid h-[72px] max-w-[1240px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 lg:h-20 lg:grid-cols-[1fr_auto_1fr]">
+    <header className="sticky top-0 z-40 bg-bg/95 px-2 pt-2 sm:px-4 lg:bg-bg/80 lg:backdrop-blur-md">
+      <div className="mx-auto grid h-14 max-w-[1240px] grid-cols-[1fr_auto] items-center gap-4 rounded-[14px] bg-pill pl-4 pr-2 lg:grid-cols-[auto_1fr_auto]">
         <div className="justify-self-start">
           <Logo />
         </div>
-        <nav className="hidden items-center gap-0.5 rounded-full bg-pill p-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
           <NavLinks links={NAV} />
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
           {/* Wrapper carries the breakpoint: the link's own inline-flex would override `hidden`. */}
           <span className="hidden sm:inline-flex">
-            <Link href={cta.href} className="group/link inline-flex h-11 items-center gap-2.5 rounded-full pl-1 font-display text-[15px] font-medium tracking-[-0.01em] text-fg">
+            <ButtonLink href={cta.href} size="sm">
               {cta.label}
-              <span className="grid size-9 place-items-center rounded-full bg-fg text-ink transition-[scale] duration-150 ease-out group-hover/link:scale-110 group-active/link:scale-95">
-                <Arrow />
-              </span>
-            </Link>
+            </ButtonLink>
           </span>
           <MobileNav links={NAV} cta={cta} />
         </div>
@@ -81,16 +77,15 @@ const footerCols = (cta: { href: string; label: string }) => [
 export function SiteFooter({ cta = true }: { cta?: boolean }) {
   const open = freeCheckOpen();
   return (
-    <footer className="px-2 pb-2 pt-10 sm:px-3 sm:pb-3">
-      <div className="space dark-panel relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] text-white sm:rounded-[var(--radius-panel)]">
+    <footer className="mt-10">
+      <div className="space dark-panel relative overflow-hidden text-white">
         {cta && (
           <>
             <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-14 pt-16 sm:px-10 md:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-14">
-              <Sparkle id="ft-sparkle" className="pointer-events-none absolute right-6 top-8 size-12 rotate-12 sm:right-12 sm:size-16 lg:right-[44%] lg:top-14" />
-              <h2 className="font-display text-[2.6rem] font-medium leading-[0.9] tracking-[-0.02em] sm:text-[3.6rem] lg:text-[4.4rem]">
+              <h2 className="font-display text-[2.5rem] leading-[1] tracking-[-0.02em] sm:text-[3.4rem] lg:text-[4rem]">
                 Who does AI
                 <br />
-                recommend <span className="text-sun">instead of you?</span>
+                recommend <span className="text-sand">instead of you?</span>
               </h2>
               <div>
                 <p className="mb-6 max-w-md text-[15px] leading-relaxed text-white/70">
@@ -120,7 +115,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           </div>
           {footerCols(primaryCta()).map((c) => (
             <div key={c.title}>
-              <p className="font-display text-[15px] font-medium tracking-[-0.01em] text-white">{c.title}</p>
+              <p className="text-[14px] font-medium text-white">{c.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {c.links.map(([label, href]) => (
                   <li key={href}>
@@ -137,8 +132,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           © {new Date().getFullYear()} Fifty Worlds. Not affiliated with or endorsed by Google or any other AI provider. Reports measure Google Gemini through the official Gemini API, without web search; results can differ from the Gemini app and from other AI assistants.
         </p>
         <div aria-hidden className="pointer-events-none relative select-none">
-          <MiniPlanet id="ft-planet" tone="bubble" className="absolute right-[7%] top-[-8%] w-[11%] min-w-14 rotate-6" />
-          <p className="-mb-[0.2em] text-center font-display text-[clamp(4.5rem,19.5vw,17.5rem)] font-medium lowercase leading-none tracking-[-0.02em] text-white/[0.06]">fifty worlds</p>
+          <p className="-mb-[0.22em] text-center font-display text-[clamp(4.5rem,19.5vw,17.5rem)] lowercase leading-none tracking-[-0.025em] text-sand">fifty worlds</p>
         </div>
       </div>
     </footer>

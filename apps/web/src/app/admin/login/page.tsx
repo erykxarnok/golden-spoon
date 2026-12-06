@@ -10,13 +10,13 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
     <main className="orbits-light grid min-h-screen place-items-center px-4">
       <Card className="w-full max-w-sm p-8">
         <Logo />
-        <h1 className="mt-6 font-display text-2xl font-medium tracking-[-0.01em]">Operator sign in</h1>
+        <h1 className="mt-6 font-display text-2xl font-medium tracking-[-0.005em]">Operator sign in</h1>
         <form method="post" action="/api/admin/login" className="mt-6 space-y-4">
           <div>
             <label htmlFor="password" className="mb-2 block font-display text-[14.5px] font-medium">
               Password
             </label>
-            <input id="password" name="password" type="password" autoComplete="current-password" required className="block w-full rounded-[18px] border-2 border-field bg-surface px-4 py-3 text-[16px] focus:border-fg focus:outline-none focus:ring-4 focus:ring-fg/[0.14]" />
+            <input id="password" name="password" type="password" autoComplete="current-password" required className="block w-full rounded-[10px] border border-field bg-surface px-4 py-3 text-[16px] focus:border-fg focus:outline-none focus:ring-4 focus:ring-fg/[0.14]" />
           </div>
           {error && (
             <p className="text-sm text-danger" role="alert">

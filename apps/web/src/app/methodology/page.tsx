@@ -72,7 +72,7 @@ export default function MethodologyPage() {
           <li><strong>Buyer intent</strong>: a fixed weight per question type (below).</li>
           <li><strong>Content gap</strong>: whether your fetched pages already cover the topic (for example, an alternatives or pricing page, or the question’s key terms). If your site could not be fetched, we use {SCORING_CONFIG.unknownContentGap}.</li>
         </ul>
-        <div className="not-prose mt-6 grid gap-4 rounded-[24px] bg-surface-2 p-5 sm:grid-cols-2 sm:p-6">
+        <div className="not-prose mt-6 grid gap-4 rounded-[16px] bg-surface-2 p-5 sm:grid-cols-2 sm:p-6">
           <table className="w-full text-sm">
             <caption className="mb-2 text-left font-display text-[13px] font-medium text-fg">Source accessibility</caption>
             <tbody>
@@ -110,8 +110,8 @@ export default function MethodologyPage() {
         </ul>
       </article>
       <nav aria-label="On this page" className="hidden lg:block">
-        <div className="sticky top-28 rounded-[24px] bg-surface-2 p-6">
-          <p className="font-display text-[15px] font-medium tracking-[-0.01em]">On this page</p>
+        <div className="sticky top-28 rounded-[16px] bg-surface-2 p-6">
+          <p className="font-display text-[15px] font-medium tracking-[-0.005em]">On this page</p>
           <ol className="mt-4 space-y-1 text-sm">
             {[
               ["scope", "What we measure"],
