@@ -57,7 +57,7 @@ export function OrderReturn({ orderId, cancelled }: { orderId: string; cancelled
     <div className="mx-auto max-w-xl px-4 py-20 sm:px-6">
       <Card className="p-8">
         <p className="text-sm text-subtle">Order {orderId.slice(0, 8)}{testMode ? " · TEST MODE" : ""}</p>
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">{cancelled && status !== "paid" ? "Payment not completed" : status ? LABEL[status] ?? status : "Checking payment…"}</h1>
+        <h1 className="mt-2 font-display text-[2rem] font-medium leading-tight tracking-[-0.01em]">{cancelled && status !== "paid" ? "Payment not completed" : status ? LABEL[status] ?? status : "Checking payment…"}</h1>
         <p className="mt-3 text-sm text-muted">
           {status === "paid"
             ? "Your full report is being generated. It usually takes 5 to 20 minutes."

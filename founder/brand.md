@@ -19,11 +19,11 @@ Every AI assistant is its own world, with its own shortlist. ChatGPT, Claude, Ge
 
 ## Look
 
-*Updated 2026-12-03: "Bold Play" replaced the earlier "Aurora" and "Quiet" looks. Rules and contrast checks: `docs/design/0002-bold-play.md`.*
+*Updated 2026-12-06: "Clean Slate" (light, after the [SaaSFrame Cal.com landing page example](https://www.saasframe.io/examples/cal-com-landing-page-2)) replaced "Night Desk", which replaced "Bold Play", "Aurora" and "Quiet". Rules and contrast checks: `docs/design/0004-clean-slate.md`.*
 
-- **Palette:** white paper, near-black ink `#141414`, and five bright colours for cards, stickers and illustrations: sun `#ffe03b`, bubble `#ffa9ea`, sky `#5d7dff`, mint `#86ebb7`, lilac `#cbbcff`. Ink text only on the bright colours. Text-safe blue on white: `#3a54e0`.
-- **Type:** Inter Tight Black/ExtraBold for headlines (big, tight, often uppercase), Geist Sans for reading text.
-- **Mark:** a blue world with a yellow ring (`src/app/icon.svg`, ink tile for the favicon). Mascot: a planet with round glasses and a sprout, drawn in code (`src/components/art.tsx`).
+- **Palette:** a white page, soft grey panels and cells `#f1f2f5`, white cards with hairline borders `#e6e8ec`, near-black `#111111` text and buttons, grey `#4b5059` for secondary text. A near-black footer with warm grey `#d8d2c4` accents. Bright colours only as small dots and in illustrations: sun `#ffe03b`, bubble `#ffa9ea`, sky `#5d7dff`, mint `#86ebb7`, tangerine `#ffb86b`. "You" in reports: `#2f5bd3`.
+- **Type:** Cal Sans (geometric display face, one weight) for headings, with tight letter spacing; Inter for reading text; sentence case. Geist Mono for codes.
+- **Mark:** two overlapping worlds, one solid and one outlined, on a rounded black tile (white tile on dark backgrounds). Drawn in code in `LogoMark` (`src/components/site.tsx`); the favicon is `src/app/icon.svg`. Black and white only. No mascot or illustrations.
 
 ## Before you spend money on the name (founder actions)
 

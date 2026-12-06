@@ -42,7 +42,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
 
   return (
     <AdminShell active="/admin/orders" msg={sp.msg}>
-      <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">Orders & payments</h1>
+      <h1 className="font-display text-[2rem] font-medium leading-tight tracking-[-0.01em]">Orders & payments</h1>
       <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {filters.map((f) => (
           <Link key={f} href={f === "all" ? "/admin/orders" : `/admin/orders?status=${f}`} className={`rounded-full border px-2.5 py-1 ${(status ?? "all") === f ? "border-ink bg-ink text-white" : "border-line-strong text-muted hover:text-fg"}`}>
@@ -124,7 +124,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       <p className="mt-2 text-xs text-subtle">Setting a refund to “refunded” marks the order refunded and removes report access unless another paid order exists. Send the actual crypto refund from your payment provider or wallet first.</p>
 
       <Card className="mt-8 overflow-x-auto p-2">
-        <h2 className="px-3 pt-3 font-display text-[17px] font-bold tracking-[-0.015em]">Webhook deliveries</h2>
+        <h2 className="px-3 pt-3 font-display text-[17px] font-medium tracking-[-0.005em]">Webhook deliveries</h2>
         <table className="mt-2 w-full text-sm">
           <thead>
             <tr>

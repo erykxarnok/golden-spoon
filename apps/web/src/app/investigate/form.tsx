@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Button, cx } from "@/components/ui";
+import { Arrow, Button, cx } from "@/components/ui";
 import { Field, inputCls } from "@/components/form-field";
 import { INDUSTRIES, fieldErrors, investigationSchema, normalizeUrl } from "@/lib/validation";
 
@@ -116,7 +116,7 @@ export function InvestigationForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       {formError && (
-        <div role="alert" className="rounded-[18px] border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+        <div role="alert" className="rounded-[12px] border border-danger/40 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
           {formError}
         </div>
       )}
@@ -177,7 +177,7 @@ export function InvestigationForm() {
           {competitors.map((c) => (
             <span key={c} className="inline-flex items-center gap-1 rounded-full bg-pill py-1 pl-3 pr-1 text-sm font-medium">
               {c}
-              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-6 place-items-center rounded-full text-subtle hover:bg-white hover:text-fg" aria-label={`Remove ${c}`}>
+              <button type="button" onClick={() => setCompetitors((l) => l.filter((x) => x !== c))} className="grid size-6 place-items-center rounded-full text-subtle hover:bg-surface-3 hover:text-fg" aria-label={`Remove ${c}`}>
                 ×
               </button>
             </span>
@@ -223,7 +223,7 @@ export function InvestigationForm() {
               Starting investigation…
             </>
           ) : (
-            <>Start free investigation →</>
+            <>Start free investigation <Arrow /></>
           )}
         </Button>
         <p className="mt-3 text-xs text-subtle">

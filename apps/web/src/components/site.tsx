@@ -2,32 +2,30 @@ import Link from "next/link";
 import { Arrow, ButtonLink, cx } from "./ui";
 import { MobileNav, NavLinks } from "./mobile-nav";
 import { CheckForm } from "./check-form";
-import { MiniPlanet, Sparkle } from "./art";
 import { freeCheckOpen, primaryCta } from "@/lib/free-check";
 
-/** A small world with its ring: the ring passes behind the planet and back in front of it. Reads at 16px. */
-export function LogoMark({ className = "size-8" }: { className?: string }) {
+/** Two overlapping worlds on a rounded tile: one solid, one outlined. Black on light backgrounds, white on dark. Reads at 16px. */
+export function LogoMark({ className = "size-8", inverted = false }: { className?: string; inverted?: boolean }) {
+  const tile = inverted ? "#ffffff" : "var(--color-ink)";
+  const mark = inverted ? "var(--color-ink)" : "#ffffff";
   return (
-    <svg viewBox="0 0 32 32" className={cx("flex-none overflow-visible", className)} aria-hidden>
-      <g transform="rotate(-24 16 16)">
-        <path d="M1.6 16 A14.4 5.2 0 0 1 30.4 16" fill="none" stroke="#e8a900" strokeWidth="2.6" />
-        <circle cx="16" cy="16" r="9.6" fill="var(--color-sky)" />
-        <circle cx="13" cy="12.6" r="3.3" fill="#fff" opacity="0.5" />
-        <path d="M1.6 16 A14.4 5.2 0 0 0 30.4 16" fill="none" stroke="var(--color-sun-deep)" strokeWidth="2.6" strokeLinecap="round" />
-      </g>
+    <svg viewBox="0 0 32 32" className={cx("flex-none", className)} aria-hidden>
+      <rect width="32" height="32" rx="9" fill={tile} />
+      <circle cx="12.5" cy="16" r="6.2" fill={mark} />
+      <circle cx="20.5" cy="16" r="6.2" fill="none" stroke={mark} strokeWidth="2.6" />
     </svg>
   );
 }
 
 /** "fifty worlds", set heavy and lowercase. */
 export function Wordmark({ inverted = false, className = "text-[21px]" }: { inverted?: boolean; className?: string }) {
-  return <span className={cx("font-display font-extrabold lowercase leading-none tracking-[-0.06em]", inverted ? "text-white" : "text-fg", className)}>fifty worlds</span>;
+  return <span className={cx("font-display lowercase leading-none tracking-[-0.02em]", inverted ? "text-white" : "text-fg", className)}>fifty worlds</span>;
 }
 
 export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center gap-2 rounded-full" aria-label="Fifty Worlds home">
-      <LogoMark className="size-[30px]" />
+      <LogoMark className="size-[30px]" inverted={inverted} />
       <Wordmark inverted={inverted} />
     </Link>
   );
@@ -45,23 +43,20 @@ export function SiteHeader() {
   const cta = primaryCta();
   return (
     // Near-opaque on phones; translucent with blur on desktop, where it is cheap.
-    <header className="sticky top-0 z-40 bg-bg/95 lg:bg-bg/80 lg:backdrop-blur-md">
-      <div className="mx-auto grid h-[72px] max-w-[1240px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 lg:h-20 lg:grid-cols-[1fr_auto_1fr]">
+    <header className="sticky top-0 z-40 bg-bg/95 px-2 pt-2 sm:px-4 lg:bg-bg/80 lg:backdrop-blur-md">
+      <div className="mx-auto grid h-14 max-w-[1240px] grid-cols-[1fr_auto] items-center gap-4 rounded-[14px] bg-pill pl-4 pr-2 lg:grid-cols-[auto_1fr_auto]">
         <div className="justify-self-start">
           <Logo />
         </div>
-        <nav className="hidden items-center gap-0.5 rounded-full bg-pill p-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
           <NavLinks links={NAV} />
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
           {/* Wrapper carries the breakpoint: the link's own inline-flex would override `hidden`. */}
           <span className="hidden sm:inline-flex">
-            <Link href={cta.href} className="group/link inline-flex h-11 items-center gap-2.5 rounded-full pl-1 font-display text-[15px] font-bold tracking-[-0.015em] text-fg">
+            <ButtonLink href={cta.href} size="sm">
               {cta.label}
-              <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-[scale] duration-150 ease-out group-hover/link:scale-110 group-active/link:scale-95">
-                <Arrow />
-              </span>
-            </Link>
+            </ButtonLink>
           </span>
           <MobileNav links={NAV} cta={cta} />
         </div>
@@ -81,38 +76,35 @@ const footerCols = (cta: { href: string; label: string }) => [
 export function SiteFooter({ cta = true }: { cta?: boolean }) {
   const open = freeCheckOpen();
   return (
-    <footer className="px-2 pb-2 pt-10 sm:px-3 sm:pb-3">
-      <div className="space dark-panel relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] text-white sm:rounded-[var(--radius-panel)]">
-        {cta && (
-          <>
-            <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 pb-14 pt-16 sm:px-10 md:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-14">
-              <Sparkle id="ft-sparkle" className="pointer-events-none absolute right-6 top-8 size-12 rotate-12 sm:right-12 sm:size-16 lg:right-[44%] lg:top-14" />
-              <h2 className="font-display text-[2.6rem] font-black uppercase leading-[0.9] tracking-[-0.03em] sm:text-[3.6rem] lg:text-[4.4rem]">
-                Who does AI
-                <br />
-                recommend <span className="text-sun">instead of you?</span>
-              </h2>
-              <div>
-                <p className="mb-6 max-w-md text-[15px] leading-relaxed text-white/70">
-                  {open ? "Enter your website for a free preview. No account, no card, results in minutes." : "Tell us about your business and the questions you want to win. We reply by email with what an audit would cover."}
-                </p>
-                {open ? (
-                  <CheckForm id="footer-url" dark />
-                ) : (
-                  <div className="flex flex-wrap gap-2.5">
-                    <ButtonLink href="/services?service=audit#enquire" variant="brand" size="lg">
-                      Request an audit <Arrow />
-                    </ButtonLink>
-                    <ButtonLink href="/pricing" variant="inverse" size="lg">
-                      Audit pricing
-                    </ButtonLink>
-                  </div>
-                )}
-              </div>
+    <footer className="bg-ink">
+      {/* The white page ends in rounded corners over the black footer, with one last call to action. */}
+      <div className="rounded-b-[28px] bg-bg sm:rounded-b-[40px]">
+        {cta ? (
+          <div className="mx-auto max-w-[1240px] px-4 pb-24 pt-10 text-center sm:px-6 md:pb-32">
+            <h2 className="mx-auto max-w-[13em] font-display text-[clamp(2.3rem,10vw,2.9rem)] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[3.75rem] lg:text-[4.25rem]">
+              Who does AI recommend instead of you?
+            </h2>
+            <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-muted">
+              {open ? "Enter your website for a free preview. No account, no card, results in minutes." : "Tell us about your business and the questions you want to win. We reply by email with what an audit would cover."}
+            </p>
+            <div className="mt-8 flex flex-col items-center">
+              {open ? (
+                <CheckForm id="footer-url" className="max-w-lg" />
+              ) : (
+                <ButtonLink href="/services?service=audit#enquire" size="lg">
+                  Request an audit <Arrow />
+                </ButtonLink>
+              )}
+              <Link href="/services#enquire" className="mt-4 text-[13px] text-muted underline-offset-2 hover:text-fg hover:underline">
+                or talk to us
+              </Link>
             </div>
-            <div className="mx-6 border-t border-white/10 sm:mx-10" />
-          </>
+          </div>
+        ) : (
+          <div className="h-16" />
         )}
+      </div>
+      <div className="dark-panel relative overflow-hidden text-white">
         <div className="relative mx-auto grid max-w-[1240px] gap-10 px-6 py-12 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr_0.8fr]">
           <div>
             <Logo inverted />
@@ -120,7 +112,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           </div>
           {footerCols(primaryCta()).map((c) => (
             <div key={c.title}>
-              <p className="font-display text-[15px] font-bold tracking-[-0.01em] text-white">{c.title}</p>
+              <p className="text-[14px] font-medium text-white">{c.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {c.links.map(([label, href]) => (
                   <li key={href}>
@@ -137,8 +129,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           © {new Date().getFullYear()} Fifty Worlds. Not affiliated with or endorsed by Google or any other AI provider. Reports measure Google Gemini through the official Gemini API, without web search; results can differ from the Gemini app and from other AI assistants.
         </p>
         <div aria-hidden className="pointer-events-none relative select-none">
-          <MiniPlanet id="ft-planet" tone="bubble" className="absolute right-[7%] top-[-8%] w-[11%] min-w-14 rotate-6" />
-          <p className="-mb-[0.2em] text-center font-display text-[clamp(4.5rem,19.5vw,17.5rem)] font-black lowercase leading-none tracking-[-0.07em] text-white/[0.06]">fifty worlds</p>
+          <p className="-mb-[0.22em] text-center font-display text-[clamp(4.5rem,19.5vw,17.5rem)] lowercase leading-none tracking-[-0.025em] text-sand">fifty worlds</p>
         </div>
       </div>
     </footer>

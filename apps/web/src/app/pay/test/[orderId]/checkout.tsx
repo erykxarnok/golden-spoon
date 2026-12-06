@@ -21,13 +21,13 @@ export function TestCheckout({ orderId, packageName, price, currency, status }: 
   return (
     <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
       <div className="rounded-[20px] border-2 border-dashed border-warn/60 bg-warn/[0.06] px-4 py-3 text-center">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-warn">Test mode: no real payment</p>
+        <p className="font-mono text-xs font-semibold text-warn">Test mode: no real payment</p>
         <p className="mt-1 text-xs text-muted">This is a simulated invoice. Real deployments use the configured card (Stripe) or crypto (NOWPayments) checkout.</p>
       </div>
       <Card className="mt-6 p-8">
         <p className="text-sm text-subtle">Invoice for</p>
-        <h1 className="mt-1 font-display text-2xl font-extrabold tracking-[-0.025em]">Fifty Worlds {packageName}</h1>
-        <p className="mt-4 font-display text-5xl font-black tracking-[-0.03em] tabular-nums">${price.toFixed(2)}</p>
+        <h1 className="mt-1 font-display text-2xl font-medium tracking-[-0.005em]">Fifty Worlds {packageName}</h1>
+        <p className="mt-4 font-display text-6xl font-extralight tracking-[-0.02em]">${price.toFixed(2)}</p>
         <p className="mt-1 text-sm text-subtle">Payable in {currency.toUpperCase()} · current status: {status}</p>
         <div className="mt-8 grid gap-2">
           <Button size="lg" onClick={() => simulate("paid")} disabled={!!busy}>

@@ -17,7 +17,7 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
   const back = `/admin/enquiries${status ? `?status=${status}` : ""}`;
   return (
     <AdminShell active="/admin/enquiries" msg={sp.msg}>
-      <h1 className="font-display text-[2rem] font-extrabold leading-tight tracking-[-0.03em]">Service enquiries</h1>
+      <h1 className="font-display text-[2rem] font-medium leading-tight tracking-[-0.01em]">Service enquiries</h1>
       <p className="mt-1 text-sm text-muted">From the form on /services. Contact details are only for replying; delete on request.</p>
       <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {["all", ...ENQUIRY_STATUSES].map((f) => (

@@ -26,7 +26,7 @@ const SOURCES = [
 ] as const;
 
 function IllustrativeTag() {
-  return <span className="inline-flex h-6 -rotate-2 items-center rounded-full bg-sun px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-ink">Illustrative</span>;
+  return <span className="inline-flex h-6 items-center rounded-[7px] bg-pill px-2 text-[11.5px] font-medium text-fg ring-1 ring-line">Illustrative</span>;
 }
 
 function Status({ rank }: { rank: number | null }) {
@@ -47,9 +47,9 @@ function Status({ rank }: { rank: number | null }) {
 export function ReportPreview() {
   return (
     <figure className="relative">
-      <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-float)] ring-1 ring-ink/[0.06]">
+      <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-float)] ring-1 ring-line">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          <p className="flex items-center gap-2 font-display text-[14px] font-bold tracking-[-0.01em] text-fg">
+          <p className="flex items-center gap-2 font-display text-[14px] font-medium tracking-[-0.005em] text-fg">
             <LogoMark className="size-5" />
             AI visibility report
           </p>
@@ -90,7 +90,7 @@ export function ReportPreview() {
                 <li key={b.name} className="grid grid-cols-[4.75rem_1fr_1.25rem] items-center gap-2 text-[12px]">
                   <span className={b.name === "You" ? "font-semibold text-sky-deep" : "text-muted"}>{b.name}</span>
                   <span className="h-2 overflow-hidden rounded-full bg-surface-3">
-                    <span className={`animate-bar block h-full rounded-full ${b.name === "You" ? "bg-sky-deep" : "bg-ink/80"}`} style={{ width: `${(b.n / TOTAL) * 100}%` }} />
+                    <span className={`animate-bar block h-full rounded-full ${b.name === "You" ? "bg-sky-deep" : "bg-fg/70"}`} style={{ width: `${(b.n / TOTAL) * 100}%` }} />
                   </span>
                   <span className="text-right tabular-nums text-fg">{b.n}</span>
                 </li>
@@ -118,18 +118,18 @@ export function ReportPreview() {
 /** Example AI answer with the businesses it names highlighted. */
 export function AnswerMock() {
   return (
-    <div className="rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-float)] ring-1 ring-ink/[0.06] sm:p-6">
+    <div className="rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-float)] ring-1 ring-line sm:p-6">
       <div className="flex items-center justify-between gap-2 text-[12px] text-subtle">
         <span className="inline-flex items-center gap-2">
-          <span className="rounded-full bg-pill px-2.5 py-0.5 font-display font-bold text-fg">Gemini</span>
+          <span className="rounded-full bg-pill px-2.5 py-0.5 font-display font-medium text-fg">Gemini</span>
           Gemini API
         </span>
         <IllustrativeTag />
       </div>
-      <p className="mt-4 font-display text-[17px] font-bold leading-snug tracking-[-0.02em]">“What is the best BI tool for a growing startup?”</p>
+      <p className="mt-4 font-display text-[17px] font-medium leading-snug tracking-[-0.005em]">“What is the best BI tool for a growing startup?”</p>
       <p className="mt-3 text-[14px] leading-relaxed text-muted">
-        Popular choices include <mark className="marker text-fg">Northwind Analytics</mark>, which is easy to set up, and <mark className="marker text-fg">Contoso Metrics</mark>, although some teams find it expensive. For
-        lightweight dashboards, <mark className="marker text-fg">Fabrikam BI</mark> is often recommended. Comparison sites such as g2.com and discussions on reddit.com are useful for checking reviews.
+        Popular choices include <mark className="marker">Northwind Analytics</mark>, which is easy to set up, and <mark className="marker">Contoso Metrics</mark>, although some teams find it expensive. For
+        lightweight dashboards, <mark className="marker">Fabrikam BI</mark> is often recommended. Comparison sites such as g2.com and discussions on reddit.com are useful for checking reviews.
       </p>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {SOURCES.slice(0, 2).map(([d]) => (
@@ -141,15 +141,15 @@ export function AnswerMock() {
       <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-[12px]">
         <div>
           <dt className="text-subtle">Businesses named</dt>
-          <dd className="mt-0.5 font-display text-[15px] font-extrabold text-fg">3</dd>
+          <dd className="mt-0.5 font-display text-[15px] font-medium text-fg">3</dd>
         </div>
         <div>
           <dt className="text-subtle">Sites named</dt>
-          <dd className="mt-0.5 font-display text-[15px] font-extrabold text-fg">2</dd>
+          <dd className="mt-0.5 font-display text-[15px] font-medium text-fg">2</dd>
         </div>
         <div>
           <dt className="text-subtle">Your brand</dt>
-          <dd className="mt-0.5 font-display text-[15px] font-extrabold text-danger">Not named</dd>
+          <dd className="mt-0.5 font-display text-[15px] font-medium text-danger">Not named</dd>
         </div>
       </dl>
     </div>
