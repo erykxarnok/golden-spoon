@@ -4,16 +4,15 @@ import { MobileNav, NavLinks } from "./mobile-nav";
 import { CheckForm } from "./check-form";
 import { freeCheckOpen, primaryCta } from "@/lib/free-check";
 
-/** A small world with its ring: the ring passes behind the planet and back in front of it. Reads at 16px. */
-export function LogoMark({ className = "size-8" }: { className?: string }) {
+/** Two overlapping worlds on a rounded tile: one solid, one outlined. Black on light backgrounds, white on dark. Reads at 16px. */
+export function LogoMark({ className = "size-8", inverted = false }: { className?: string; inverted?: boolean }) {
+  const tile = inverted ? "#ffffff" : "var(--color-ink)";
+  const mark = inverted ? "var(--color-ink)" : "#ffffff";
   return (
-    <svg viewBox="0 0 32 32" className={cx("flex-none overflow-visible", className)} aria-hidden>
-      <g transform="rotate(-24 16 16)">
-        <path d="M1.6 16 A14.4 5.2 0 0 1 30.4 16" fill="none" stroke="#e8a900" strokeWidth="2.6" />
-        <circle cx="16" cy="16" r="9.6" fill="var(--color-sky)" />
-        <circle cx="13" cy="12.6" r="3.3" fill="#fff" opacity="0.5" />
-        <path d="M1.6 16 A14.4 5.2 0 0 0 30.4 16" fill="none" stroke="var(--color-sun-deep)" strokeWidth="2.6" strokeLinecap="round" />
-      </g>
+    <svg viewBox="0 0 32 32" className={cx("flex-none", className)} aria-hidden>
+      <rect width="32" height="32" rx="9" fill={tile} />
+      <circle cx="12.5" cy="16" r="6.2" fill={mark} />
+      <circle cx="20.5" cy="16" r="6.2" fill="none" stroke={mark} strokeWidth="2.6" />
     </svg>
   );
 }
@@ -26,7 +25,7 @@ export function Wordmark({ inverted = false, className = "text-[21px]" }: { inve
 export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center gap-2 rounded-full" aria-label="Fifty Worlds home">
-      <LogoMark className="size-[30px]" />
+      <LogoMark className="size-[30px]" inverted={inverted} />
       <Wordmark inverted={inverted} />
     </Link>
   );

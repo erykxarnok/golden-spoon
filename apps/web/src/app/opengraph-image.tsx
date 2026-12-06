@@ -28,12 +28,9 @@ export default async function OpengraphImage() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: PANEL, borderRadius: 22, padding: "14px 16px 14px 26px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <svg width="40" height="40" viewBox="0 0 32 32">
-                <g transform="rotate(-24 16 16)">
-                  <path d="M1.6 16 A14.4 5.2 0 0 1 30.4 16" fill="none" stroke="#e8a900" strokeWidth="2.6" />
-                  <circle cx="16" cy="16" r="9.6" fill="#5d7dff" />
-                  <circle cx="13" cy="12.6" r="3.3" fill="#fff" opacity="0.5" />
-                  <path d="M1.6 16 A14.4 5.2 0 0 0 30.4 16" fill="none" stroke="#ffcf0f" strokeWidth="2.6" strokeLinecap="round" />
-                </g>
+                <rect width="32" height="32" rx="9" fill={FG} />
+                <circle cx="12.5" cy="16" r="6.2" fill="#fff" />
+                <circle cx="20.5" cy="16" r="6.2" fill="none" stroke="#fff" strokeWidth="2.6" />
               </svg>
               <span style={{ fontSize: 30, fontWeight: 600, letterSpacing: -0.8 }}>fifty worlds</span>
             </div>

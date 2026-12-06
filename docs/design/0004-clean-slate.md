@@ -36,7 +36,7 @@ What we did not take: the reference's name, logo, wording, images, customer logo
 | `fg` / `ink` | `#111111` | Text; the fill of main actions and selected states |
 | `muted` / `subtle` | `#4b5059` / `#62676f` | Secondary text |
 | `sand` | `#d8d2c4` | Accent words and the giant wordmark on the black footer and panels |
-| `sun`, `bubble`, `sky`, `mint`, `tangerine` | `#ffe03b`, `#ffa9ea`, `#5d7dff`, `#86ebb7`, `#ffb86b` | The logo only (kept as tokens; no longer used elsewhere) |
+| `sun`, `bubble`, `sky`, `mint`, `tangerine` | `#ffe03b`, `#ffa9ea`, `#5d7dff`, `#86ebb7`, `#ffb86b` | Not used (kept as tokens only) |
 | `sky-deep` | `#2f5bd3` | "You" (the customer's business) in text and bars |
 | `accent`, `danger`, `warn`, `info` | `#0b7458`, `#c4320a`, `#8f5106`, `#2652c9` | Status meaning |
 
@@ -103,6 +103,7 @@ The founder asked for the design to be the same as the reference and nothing els
 - **Split section headers.** A large heading on the left, a short paragraph and small buttons on the right (`SectionHeading`'s `aside`).
 - **Frames.** Cards, steps and comparisons sit inside large grey rounded frames (`Frame`), white cards inside.
 - **Buttons** end in a small chevron, not an arrow.
+- **Logo.** The blue-and-yellow ringed planet was replaced with a black-and-white mark: two overlapping worlds, one solid and one outlined, on a rounded black tile (white tile on the black footer). Same mark in the favicon and share image.
 - **No black panels mid-page.** The only black area is the footer. Above it, a white block with rounded bottom corners holds a centred final call to action ("Who does AI recommend instead of you?").
 - **FAQ** items are grey rows with a white round plus button.
 - **Highlighted cards** (the recommended package, the current company stage) are white with a 2 px black ring and a black label, not black cards.

@@ -23,7 +23,7 @@ Every AI assistant is its own world, with its own shortlist. ChatGPT, Claude, Ge
 
 - **Palette:** a white page, soft grey panels and cells `#f1f2f5`, white cards with hairline borders `#e6e8ec`, near-black `#111111` text and buttons, grey `#4b5059` for secondary text. A near-black footer with warm grey `#d8d2c4` accents. Bright colours only as small dots and in illustrations: sun `#ffe03b`, bubble `#ffa9ea`, sky `#5d7dff`, mint `#86ebb7`, tangerine `#ffb86b`. "You" in reports: `#2f5bd3`.
 - **Type:** Cal Sans (geometric display face, one weight) for headings, with tight letter spacing; Inter for reading text; sentence case. Geist Mono for codes.
-- **Mark:** a blue world with a yellow ring (`src/app/icon.svg`, ink tile for the favicon). Mascot: a planet with round glasses and a sprout, drawn in code (`src/components/art.tsx`).
+- **Mark:** two overlapping worlds, one solid and one outlined, on a rounded black tile (white tile on dark backgrounds). Drawn in code in `LogoMark` (`src/components/site.tsx`); the favicon is `src/app/icon.svg`. Black and white only. No mascot or illustrations.
 
 ## Before you spend money on the name (founder actions)
 
